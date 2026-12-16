@@ -4,9 +4,9 @@
 
 ## Điểm tiếp tục ngày 16/12
 
-**5/29 SubSprint đạt** trên bảng tổng. Sprint 6 đạt 2/4, Sprint 7 đạt 3/5. Sprint 1–5 là nền MVP, không tính vào 29 mục. Mốc mã gần nhất là 9a186ad trên codex/sprint-7-auth, chưa merge main. Việc viết tài liệu không tăng số SubSprint hoàn thành.
+**6/29 SubSprint đạt** trên bảng tổng. Sprint 6 đạt 3/4, Sprint 7 đạt 3/5. Sprint 1–5 là nền MVP, không tính vào 29 mục. Nhánh codex/sprint-7-auth chưa merge main.
 
-- Việc lập trình tiếp theo là 7.4, sau đó 7.5. Chưa bắt đầu Google Login. Hoàn tất 6.3 và 6.4 trước khi tích hợp thanh toán. Không mở thu tiền khi khách còn tự xác nhận đơn.
+- Tiếp theo 6.4, rồi 7.4 và 7.5. Không mở thu tiền khi khách còn tự xác nhận đơn.
 - Ngày dưới đây là mục tiêu của một người phát triển, chưa phải cam kết hoàn thành. Nếu thiếu kết nối miễn phí, tiếp tục kiểm thử tích hợp giả lập và ghi rõ phần chưa chứng minh. Không tự chuyển sang gói trả phí.
 - **Sprint 6–11 chỉ kiểm thử API và tích hợp** với dữ liệu thử. Vẫn xây dựng UI, lint và build. 6.4 kiểm tra điều kiện dịch vụ, cấu hình và kết nối kỹ thuật. Không chạy hành trình trình duyệt hay chuyển tiền thật trước Sprint 12.
 - **Sprint 12** tập trung toàn bộ kiểm thử trình duyệt, Google tương tác, kiểm tra mobile, giao dịch thật giá nhỏ và duyệt bàn giao. Chuẩn bị dữ liệu, tài khoản và thời gian sửa lỗi trước ngày này.
@@ -17,7 +17,7 @@
 
 - [x] **6.2 · Duyệt giao diện** — Đã duyệt hướng của 4 mockup desktop gồm trang chủ, chi tiết, thanh toán và dashboard. Chốt violet, nền sáng, ảnh sự kiện nổi bật. Bản code và mobile thuộc các sprint sau.
 
-- [ ] **6.3 · Kiểm tra hệ thống qua gateway** — Khởi chạy Eureka, ba service và gateway. Ghi lại kết quả gọi danh sách sự kiện qua 8080 và các dịch vụ đăng ký thành công.
+- [x] **6.3 · Kiểm tra hệ thống qua gateway** — Khởi chạy Eureka, ba service và gateway. Ghi lại kết quả gọi danh sách sự kiện qua 8080 và các dịch vụ đăng ký thành công. 16/12 · `scripts/check-gateway.ps1` trên Windows, PostgreSQL thử 55432, cả 4 UP, GET /api/events trả 200 và [] sau khi Eureka đồng bộ. Gọi quá sớm từng trả 500. Lọc nháp chờ 10.2.
 
 - [ ] **6.4 · Kết nối bên ngoài** — Chủ tài khoản kiểm tra SePay Free, hạn mức, liên kết ngân hàng, Google OAuth, email, lưu ảnh và HTTPS. Ghi trạng thái từng dịch vụ và phương án 0 đồng. Ưu tiên kiểm tra webhook sớm.
 
