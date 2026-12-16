@@ -1,5 +1,13 @@
 package com.ticketbooking.user_service.config;
 
+import com.ticketbooking.user_service.repository.UserRepository;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import java.util.List;
+import java.util.UUID;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -13,8 +21,26 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
 	@Bean
-	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-		http.csrf(csrf -> csrf.disable()).authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+	public SecurityFilterChain filterChain(HttpSecurity http, SessionTokens tokens, UserRepository users)
+			throws Exception {
+		http.csrf(csrf -> csrf.disable())
+			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+			.authorizeHttpRequests(
+					auth -> auth.requestMatchers(HttpMethod.POST, "/api/users/login", "/api/users/register")
+						.permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/users/me")
+						.authenticated()
+						.requestMatchers("/api/users", "/api/users/**")
+						.hasRole("ADMIN")
+						.anyRequest()
+						.denyAll())
+			.oauth2ResourceServer(
+					resource -> resource.jwt(jwt -> jwt.decoder(tokens.decoder()).jwtAuthenticationConverter(token -> {
+						var account = users.findById(UUID.fromString(token.getSubject()))
+							.orElseThrow(() -> new InvalidBearerTokenException("Account unavailable"));
+						var role = new SimpleGrantedAuthority("ROLE_" + account.getRole());
+						return new JwtAuthenticationToken(token, List.of(role));
+					})));
 		return http.build();
 	}
 

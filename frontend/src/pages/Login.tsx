@@ -4,7 +4,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { toast } from "sonner";
-import axiosClient from "@/api/axiosClient";
+import { authService } from "@/api/authService";
+import { saveSession } from "@/api/session";
 
 const loginSchema = z.object({
   username: z.string().trim().min(3, "Tên đăng nhập phải có ít nhất 3 ký tự"),
@@ -35,22 +36,7 @@ export default function Login() {
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
     try {
-      const response = await axiosClient.post("/api/users/login", data) as {
-        id?: string;
-        role?: string;
-        token?: string;
-      };
-
-      if (response.id) {
-        localStorage.setItem("userId", response.id);
-      }
-      if (response.role) {
-        localStorage.setItem("userRole", response.role);
-      }
-      if (response.token) {
-        localStorage.setItem("token", response.token);
-      }
-
+      saveSession(await authService.login(data));
       toast.success("Đăng nhập thành công!");
       navigate(redirectTo);
     } catch (error: any) {

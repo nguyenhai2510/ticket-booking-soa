@@ -14,6 +14,8 @@ import java.util.UUID;
 @Repository
 public interface BookingRepository extends JpaRepository<Booking, UUID> {
 
+	boolean existsByIdAndUserId(UUID id, UUID userId);
+
 	@Query("SELECT b FROM Booking b LEFT JOIN FETCH b.items WHERE b.id = :id")
 	Optional<Booking> findByIdWithItems(@Param("id") UUID id);
 

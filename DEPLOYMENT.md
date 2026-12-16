@@ -154,3 +154,11 @@ Mỗi khi có thay đổi logic Java ở các service backend:
    sudo ufw status
    # Đảm bảo chỉ cho phép: 22 (SSH), 80 (HTTP), 443 (HTTPS), và 8761 (Eureka Dashboard - nếu cần demo)
    ```
+
+## Phiên đăng nhập EventPass
+
+Cấu hình `EVENTPASS_JWT_SECRET` bằng chuỗi Base64 của ít nhất 32 byte ngẫu nhiên trên máy chủ, ví dụ tạo bằng `openssl rand -base64 32`. Giữ khóa trong kho bí mật của môi trường triển khai. Docker Compose production yêu cầu khóa này. Khi chạy user-service trực tiếp mà thiếu khóa, ứng dụng dùng khóa ngẫu nhiên theo tiến trình và mọi phiên hết hiệu lực sau khởi động lại.
+
+Phiên mặc định kéo dài 30 phút. Đăng nhập qua `POST /api/users/login` nhận `token` và `expiresAt`. Gửi `Authorization: Bearer <token>` đến gateway. `GET /api/users/me` trả về chủ phiên. Đăng xuất xóa phiên trên trình duyệt. Token đã cấp có hiệu lực đến khi hết hạn nếu tài khoản còn tồn tại.
+
+Để tạo admin đầu tiên, đặt đủ `EVENTPASS_ADMIN_USERNAME`, `EVENTPASS_ADMIN_EMAIL` và `EVENTPASS_ADMIN_PASSWORD`. Bỏ cả ba sau lần khởi tạo. Khi nâng cấp, kiểm tra email trùng nhau sau khi chuyển về chữ thường trước khi chạy migration V1. Rà soát và đổi mật khẩu các tài khoản quản trị cũ.

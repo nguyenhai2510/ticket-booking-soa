@@ -2,7 +2,6 @@ package com.ticketbooking.booking_service.saga;
 
 import com.ticketbooking.booking_service.client.EventInventoryClient;
 import com.ticketbooking.booking_service.client.EventServiceClient;
-import com.ticketbooking.booking_service.client.UserServiceClient;
 import com.ticketbooking.booking_service.client.dto.EventDetailDto;
 import com.ticketbooking.booking_service.dto.BookingResponse;
 import com.ticketbooking.booking_service.dto.ConfirmPaymentRequest;
@@ -34,7 +33,6 @@ public class BookingSagaOrchestrator {
 
 	private final SagaBookingStore sagaBookingStore;
 
-	private final UserServiceClient userServiceClient;
 
 	private final EventServiceClient eventServiceClient;
 
@@ -45,12 +43,12 @@ public class BookingSagaOrchestrator {
 	private final BookingExpiryService bookingExpiryService;
 
 	public BookingSagaOrchestrator(BookingRepository bookingRepository, SagaBookingStore sagaBookingStore,
-			UserServiceClient userServiceClient, EventServiceClient eventServiceClient,
+			EventServiceClient eventServiceClient,
 			EventInventoryClient eventInventoryClient, BookingValidationService bookingValidationService,
 			BookingExpiryService bookingExpiryService) {
 		this.bookingRepository = bookingRepository;
 		this.sagaBookingStore = sagaBookingStore;
-		this.userServiceClient = userServiceClient;
+
 		this.eventServiceClient = eventServiceClient;
 		this.eventInventoryClient = eventInventoryClient;
 		this.bookingValidationService = bookingValidationService;
@@ -62,7 +60,6 @@ public class BookingSagaOrchestrator {
 	 * FAILED).
 	 */
 	public BookingResponse startBooking(CreateBookingRequest request) {
-		userServiceClient.getUser(request.getUserId());
 		EventDetailDto event = eventServiceClient.getEvent(request.getEventId());
 		BookingValidationService.ValidatedBooking validated = bookingValidationService.validateAgainstEvent(request,
 				event);

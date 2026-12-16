@@ -1,5 +1,8 @@
 package com.ticketbooking.user_service.controller;
 
+import com.ticketbooking.user_service.config.SessionTokens;
+import java.security.Principal;
+import java.time.Instant;
 import com.ticketbooking.user_service.dto.CreateUserRequest;
 import com.ticketbooking.user_service.dto.LoginRequest;
 import com.ticketbooking.user_service.dto.RegisterRequest;
@@ -27,7 +30,10 @@ public class UserController {
 
 	private final UserService userService;
 
-	public UserController(UserService userService) {
+	private final SessionTokens tokens;
+
+	public UserController(UserService userService, SessionTokens tokens) {
+		this.tokens = tokens;
 		this.userService = userService;
 	}
 
@@ -68,9 +74,21 @@ public class UserController {
 	}
 
 	@PostMapping("/login")
-	public ResponseEntity<UserResponse> login(@Valid @RequestBody LoginRequest request) {
+	public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
 		UserResponse response = userService.login(request);
-		return ResponseEntity.ok(response);
+		var jwt = tokens.issue(response);
+		return ResponseEntity.ok()
+			.cacheControl(org.springframework.http.CacheControl.noStore())
+			.body(new LoginResponse(response.getId(), response.getUsername(), response.getEmail(), response.getRole(),
+					jwt.getTokenValue(), jwt.getExpiresAt()));
+	}
+
+	public record LoginResponse(UUID id, String username, String email, String role, String token, Instant expiresAt) {
+	}
+
+	@GetMapping("/me")
+	public UserResponse me(Principal principal) {
+		return userService.getUserById(UUID.fromString(principal.getName()));
 	}
 
 }

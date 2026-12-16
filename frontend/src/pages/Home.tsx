@@ -1,11 +1,10 @@
+import { clearSession } from '@/api/session';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { eventService, type Event } from '@/api/eventService';
 import { formatEventDate, cleanDescription } from '@/lib/format';
-import { useRequireAuth } from '@/hooks/useRequireAuth';
 
 export default function Home() {
-  useRequireAuth();
   const navigate = useNavigate();
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
@@ -18,9 +17,7 @@ export default function Home() {
   const userId = localStorage.getItem('userId');
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('username');
+    clearSession();
     navigate('/login');
   };
 

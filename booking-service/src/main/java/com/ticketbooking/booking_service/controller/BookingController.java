@@ -1,5 +1,9 @@
 package com.ticketbooking.booking_service.controller;
 
+import com.ticketbooking.booking_service.client.UserServiceClient;
+import com.ticketbooking.booking_service.client.dto.UserDto;
+import com.ticketbooking.booking_service.repository.BookingRepository;
+import org.springframework.web.server.ResponseStatusException;
 import com.ticketbooking.booking_service.dto.BookingResponse;
 import com.ticketbooking.booking_service.dto.ConfirmPaymentRequest;
 import com.ticketbooking.booking_service.dto.CreateBookingRequest;
@@ -20,32 +24,64 @@ public class BookingController {
 
 	private final BookingQueryService bookingQueryService;
 
-	public BookingController(BookingSagaOrchestrator sagaOrchestrator, BookingQueryService bookingQueryService) {
+	private final UserServiceClient users;
+
+	private final BookingRepository bookings;
+
+	public BookingController(UserServiceClient users, BookingRepository bookings,
+			BookingSagaOrchestrator sagaOrchestrator, BookingQueryService bookingQueryService) {
+		this.users = users;
+		this.bookings = bookings;
 		this.sagaOrchestrator = sagaOrchestrator;
 		this.bookingQueryService = bookingQueryService;
 	}
 
 	@PostMapping
-	public ResponseEntity<BookingResponse> createBooking(@Valid @RequestBody CreateBookingRequest request) {
+	public ResponseEntity<BookingResponse> createBooking(@RequestHeader(value = "Authorization", required = false) String authorization,
+			@Valid @RequestBody CreateBookingRequest request) {
+		UserDto user = authenticate(authorization);
+		if (!user.getId().equals(request.getUserId())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+		}
+		request.setUserId(user.getId());
 		BookingResponse response = sagaOrchestrator.startBooking(request);
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 
 	@GetMapping("/{id}")
-	public ResponseEntity<BookingResponse> getBooking(@PathVariable UUID id) {
+	public ResponseEntity<BookingResponse> getBooking(@RequestHeader(value = "Authorization", required = false) String authorization,
+			@PathVariable UUID id) {
+		requireAccess(authorization, id);
 		return ResponseEntity.ok(bookingQueryService.getById(id));
 	}
 
 	@PostMapping("/{id}/confirm-payment")
-	public ResponseEntity<BookingResponse> confirmPayment(@PathVariable UUID id,
+	public ResponseEntity<BookingResponse> confirmPayment(@RequestHeader(value = "Authorization", required = false) String authorization,
+			@PathVariable UUID id,
 			@RequestBody(required = false) ConfirmPaymentRequest request) {
 		ConfirmPaymentRequest body = request != null ? request : new ConfirmPaymentRequest();
+		requireAccess(authorization, id);
 		return ResponseEntity.ok(sagaOrchestrator.confirmPayment(id, body));
 	}
 
 	@PostMapping("/{id}/cancel")
-	public ResponseEntity<BookingResponse> cancelBooking(@PathVariable UUID id) {
+	public ResponseEntity<BookingResponse> cancelBooking(@RequestHeader(value = "Authorization", required = false) String authorization,
+			@PathVariable UUID id) {
+		requireAccess(authorization, id);
 		return ResponseEntity.ok(sagaOrchestrator.cancelBooking(id));
 	}
 
+	private UserDto authenticate(String authorization) {
+		if (authorization == null || authorization.isBlank()) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+		}
+		return users.currentUser(authorization);
+	}
+
+	private void requireAccess(String authorization, UUID id) {
+		UserDto user = authenticate(authorization);
+		if (!"ADMIN".equals(user.getRole()) && !bookings.existsByIdAndUserId(id, user.getId())) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+		}
+	}
 }

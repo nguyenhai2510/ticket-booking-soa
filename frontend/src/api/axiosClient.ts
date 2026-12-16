@@ -1,3 +1,4 @@
+import { clearSession, currentToken } from './session';
 import axios, { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse, AxiosError } from 'axios';
 
 const axiosClient: AxiosInstance = axios.create({
@@ -11,9 +12,8 @@ const axiosClient: AxiosInstance = axios.create({
 // Request Interceptor
 axiosClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    // Có thể thêm token vào header tại đây
-    const token = localStorage.getItem('token');
-    if (token && config.headers) {
+    const token = currentToken();
+    if (token && !['/api/users/login', '/api/users/register'].includes(config.url ?? '')) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
@@ -29,9 +29,9 @@ axiosClient.interceptors.response.use(
     return response.data;
   },
   (error: AxiosError) => {
-    if (error.response?.status === 401 && error.config?.url !== '/api/users/login') {
+    if (error.response?.status === 401 && error.config?.headers?.Authorization === `Bearer ${localStorage.getItem('token')}`) {
       // Xử lý logout khi token hết hạn
-      localStorage.removeItem('token');
+      clearSession();
       window.location.href = '/login';
     }
     return Promise.reject(error);

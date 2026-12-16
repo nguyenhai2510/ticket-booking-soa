@@ -1,3 +1,4 @@
+import { clearSession, currentToken, type Session } from './session';
 import axiosClient from './axiosClient';
 
 export interface LoginPayload {
@@ -12,35 +13,16 @@ export interface RegisterPayload {
   role: string;
 }
 
-export interface AuthResponse {
-  token?: string;
-  user?: {
-    id: number;
-    username: string;
-    email: string;
-    role: string;
-  };
-  message?: string;
-}
-
 export const authService = {
-  login: async (payload: LoginPayload): Promise<AuthResponse> => {
-    return await axiosClient.post('/api/users/login', payload);
+  login: async (payload: LoginPayload): Promise<Session> => {
+    return await axiosClient.post<LoginPayload, Session>('/api/users/login', payload);
   },
 
-  register: async (payload: RegisterPayload): Promise<AuthResponse> => {
-    return await axiosClient.post('/api/users/register', payload);
+  register: async (payload: RegisterPayload): Promise<Omit<Session, 'token' | 'expiresAt'>> => {
+    return await axiosClient.post<RegisterPayload, Omit<Session, 'token' | 'expiresAt'>>('/api/users/register', payload);
   },
 
-  logout: () => {
-    localStorage.removeItem('token');
-  },
-
-  getToken: () => {
-    return localStorage.getItem('token');
-  },
-
-  isAuthenticated: () => {
-    return !!localStorage.getItem('token');
-  },
+  logout: clearSession,
+  getToken: currentToken,
+  isAuthenticated: () => !!currentToken(),
 };

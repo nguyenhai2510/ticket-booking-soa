@@ -73,12 +73,12 @@ export default function Checkout() {
       if (updated.status === 'CONFIRMED') {
         toast.success('Thanh toán thành công!');
         try {
-          const stored = localStorage.getItem('confirmedBookings');
+          const stored = localStorage.getItem(`confirmedBookings:${updated.userId}`);
           const list = stored ? JSON.parse(stored) : [];
           // Tránh lưu trùng lặp
           if (!list.some((b: any) => b.id === updated.id)) {
             list.push(updated);
-            localStorage.setItem('confirmedBookings', JSON.stringify(list));
+            localStorage.setItem(`confirmedBookings:${updated.userId}`, JSON.stringify(list));
           }
         } catch (err) {
           console.error('Không thể lưu vé đã mua:', err);

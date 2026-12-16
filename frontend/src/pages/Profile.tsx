@@ -1,3 +1,4 @@
+import { clearSession } from '@/api/session';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
@@ -25,22 +26,18 @@ export default function Profile() {
   const [realBookings, setRealBookings] = useState<LocalBooking[]>([]);
   const [eventsMap, setEventsMap] = useState<Record<string, Event>>({});
 
-  const token = localStorage.getItem('token');
   const username = localStorage.getItem('username') || 'Khách hàng';
   const userRole = localStorage.getItem('userRole') || 'USER';
   const isAdmin = userRole === 'ADMIN';
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('username');
-    localStorage.removeItem('userRole');
+    clearSession();
     navigate('/login');
   };
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem('confirmedBookings');
+      const stored = localStorage.getItem(`confirmedBookings:${localStorage.getItem('userId')}`);
       if (stored) {
         const bookings: LocalBooking[] = JSON.parse(stored);
         setRealBookings(bookings);

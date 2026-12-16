@@ -25,6 +25,9 @@ public class FeignConfig {
 		@Override
 		public Exception decode(String methodKey, Response response) {
 			int status = response.status();
+			if (status == 401 && methodKey.contains("UserServiceClient")) {
+				return new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.UNAUTHORIZED);
+			}
 			if (status == 404) {
 				if (methodKey.contains("UserServiceClient")) {
 					return new UserNotFoundException("User not found");

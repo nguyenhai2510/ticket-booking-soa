@@ -1,3 +1,4 @@
+import { currentToken } from '@/api/session';
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -6,7 +7,7 @@ export function useRequireAuth() {
   const location = useLocation();
 
   useEffect(() => {
-    const userId = localStorage.getItem('userId');
+    const userId = getUserId();
     if (!userId) {
       navigate('/login', { replace: true, state: { from: location.pathname } });
     }
@@ -14,5 +15,5 @@ export function useRequireAuth() {
 }
 
 export function getUserId(): string | null {
-  return localStorage.getItem('userId');
+  return currentToken() ? localStorage.getItem('userId') : null;
 }

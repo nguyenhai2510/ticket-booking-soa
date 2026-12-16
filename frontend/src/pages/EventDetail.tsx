@@ -1,3 +1,4 @@
+import { clearSession } from '@/api/session';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -19,9 +20,7 @@ export default function EventDetail() {
   const userId = localStorage.getItem('userId');
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('username');
+    clearSession();
     navigate('/login');
   };
 
@@ -414,7 +413,7 @@ export default function EventDetail() {
                       </>
                     )}
                   </button>
-                  <p className="text-center font-body-sm text-body-sm text-on-surface-variant text-[11px]">Bao gồm các loại phí và giữ chỗ trong vòng 10 phút.</p>
+                  <p className="text-center font-body-sm text-body-sm text-on-surface-variant text-[11px]">Bao gồm các loại phí và giữ chỗ trong vòng 5 phút.</p>
                 </div>
               )}
             </div>
