@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import axiosClient from "@/api/axiosClient";
 
 const loginSchema = z.object({
-  username: z.string().min(3, "Tên đăng nhập phải có ít nhất 3 ký tự"),
+  username: z.string().trim().min(3, "Tên đăng nhập phải có ít nhất 3 ký tự"),
   password: z.string().min(6, "Mật khẩu phải có ít nhất 6 ký tự"),
 });
 
@@ -88,13 +88,13 @@ export default function Login() {
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-stack-gap">
               {/* Tên đăng nhập / Email Input */}
               <div className="flex flex-col gap-2">
-                <label className="font-label-md text-label-md text-on-surface font-semibold" htmlFor="username">Tên đăng nhập</label>
+                <label className="font-label-md text-label-md text-on-surface font-semibold" htmlFor="username">Tên đăng nhập hoặc email</label>
                 <input 
                   className={`w-full h-12 px-4 rounded-xl border bg-surface-container-lowest text-on-surface font-body-base text-body-base focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors ${
                     errors.username ? "border-error" : "border-outline-variant"
                   }`} 
                   id="username" 
-                  placeholder="Nhập tên đăng nhập" 
+                  placeholder="Nhập tên đăng nhập hoặc email"
                   type="text"
                   disabled={isLoading}
                   {...register("username")}

@@ -29,7 +29,7 @@ axiosClient.interceptors.response.use(
     return response.data;
   },
   (error: AxiosError) => {
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 && error.config?.url !== '/api/users/login') {
       // Xử lý logout khi token hết hạn
       localStorage.removeItem('token');
       window.location.href = '/login';

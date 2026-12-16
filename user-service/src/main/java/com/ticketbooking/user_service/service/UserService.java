@@ -33,7 +33,7 @@ public class UserService {
 		if (userRepository.existsByUsername(request.getUsername())) {
 			throw new DuplicateUserException("Username da ton tai!");
 		}
-		if (userRepository.existsByEmail(request.getEmail())) {
+		if (userRepository.existsByEmailIgnoreCase(request.getEmail())) {
 			throw new DuplicateUserException("Email da ton tai!");
 		}
 
@@ -52,7 +52,7 @@ public class UserService {
 		if (userRepository.existsByUsername(request.getUsername())) {
 			throw new DuplicateUserException("Username da ton tai!");
 		}
-		if (userRepository.existsByEmail(request.getEmail())) {
+		if (userRepository.existsByEmailIgnoreCase(request.getEmail())) {
 			throw new DuplicateUserException("Email da ton tai!");
 		}
 
@@ -88,8 +88,8 @@ public class UserService {
 		}
 
 		if (request.getEmail() != null && !request.getEmail().isBlank()
-				&& !request.getEmail().equals(user.getEmail())) {
-			if (userRepository.existsByEmail(request.getEmail())) {
+				&& !request.getEmail().equalsIgnoreCase(user.getEmail())) {
+			if (userRepository.existsByEmailIgnoreCase(request.getEmail())) {
 				throw new DuplicateUserException("Email da ton tai!");
 			}
 			user.setEmail(request.getEmail());
@@ -112,11 +112,14 @@ public class UserService {
 	}
 
 	public UserResponse login(LoginRequest request) {
-		User user = userRepository.findByUsername(request.getUsername())
-			.orElseThrow(() -> new RuntimeException("Sai username hoac password!"));
+		User user = userRepository.findByUsername(request.getUsername().strip())
+			.or(() -> userRepository.findByEmailIgnoreCase(request.getUsername().strip()))
+			.orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException(
+					"Thông tin đăng nhập không đúng."));
 
 		if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-			throw new RuntimeException("Sai username hoac password!");
+			throw new org.springframework.security.authentication.BadCredentialsException(
+					"Thông tin đăng nhập không đúng.");
 		}
 
 		return new UserResponse(user);

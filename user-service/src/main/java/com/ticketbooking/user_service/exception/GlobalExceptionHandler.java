@@ -20,6 +20,17 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", ex.getMessage()));
 	}
 
+	@ExceptionHandler(org.springframework.security.authentication.BadCredentialsException.class)
+	public ResponseEntity<Map<String, String>> invalidCredentials() {
+		return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+			.body(Map.of("message", "Thông tin đăng nhập không đúng."));
+	}
+
+	@ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+	public ResponseEntity<Map<String, String>> duplicateAccount() {
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", "Thông tin tài khoản bị trùng."));
+	}
+
 	@ExceptionHandler(RuntimeException.class)
 	public ResponseEntity<Map<String, String>> handleRuntime(RuntimeException ex) {
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", ex.getMessage()));
