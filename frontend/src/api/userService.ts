@@ -5,6 +5,7 @@ export interface User {
   username: string;
   email: string;
   role: string;
+  emailVerified?: boolean;
   createdAt?: string | null;
 }
 
@@ -22,6 +23,9 @@ export interface UpdateUserPayload {
 }
 
 export const userService = {
+  me: () => axiosClient.get<unknown, User>('/api/users/me'),
+  resendVerification: () => axiosClient.post('/api/users/resend-verification'),
+
   getUsers: async (): Promise<User[]> => {
     return await axiosClient.get('/api/users');
   },

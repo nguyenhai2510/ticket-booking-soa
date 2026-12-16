@@ -25,19 +25,26 @@ public class SecurityConfig {
 			throws Exception {
 		http.csrf(csrf -> csrf.disable())
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-			.authorizeHttpRequests(
-					auth -> auth.requestMatchers(HttpMethod.POST, "/api/users/login", "/api/users/register")
-						.permitAll()
-						.requestMatchers(HttpMethod.GET, "/api/users/me")
-						.authenticated()
-						.requestMatchers("/api/users", "/api/users/**")
-						.hasRole("ADMIN")
-						.anyRequest()
-						.denyAll())
+			.authorizeHttpRequests(auth -> auth
+				.requestMatchers(HttpMethod.POST, "/api/users/login", "/api/users/register", "/api/users/verify-email",
+						"/api/users/forgot-password", "/api/users/reset-password")
+				.permitAll()
+				.requestMatchers(HttpMethod.POST, "/api/users/resend-verification", "/api/users/change-password")
+				.authenticated()
+				.requestMatchers(HttpMethod.GET, "/api/users/me")
+				.authenticated()
+				.requestMatchers("/api/users", "/api/users/**")
+				.hasRole("ADMIN")
+				.anyRequest()
+				.denyAll())
 			.oauth2ResourceServer(
 					resource -> resource.jwt(jwt -> jwt.decoder(tokens.decoder()).jwtAuthenticationConverter(token -> {
 						var account = users.findById(UUID.fromString(token.getSubject()))
 							.orElseThrow(() -> new InvalidBearerTokenException("Account unavailable"));
+						Number version = token.getClaim("version");
+						if (version == null || version.intValue() != account.getSessionVersion()) {
+							throw new InvalidBearerTokenException("Session revoked");
+						}
 						var role = new SimpleGrantedAuthority("ROLE_" + account.getRole());
 						return new JwtAuthenticationToken(token, List.of(role));
 					})));

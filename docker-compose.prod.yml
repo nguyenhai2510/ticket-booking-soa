@@ -54,6 +54,14 @@ services:
       - "8081:8081"
     environment:
       - PORT=8081
+      - EVENTPASS_WEB_URL=${EVENTPASS_WEB_URL:?Set frontend public URL}
+      - EVENTPASS_MAIL_FROM=${EVENTPASS_MAIL_FROM:?Set sender address}
+      - SMTP_HOST=${SMTP_HOST:?Set mail host}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USERNAME=${SMTP_USERNAME:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - SMTP_AUTH=${SMTP_AUTH:-true}
+      - SMTP_TLS=${SMTP_TLS:-true}
       - EVENTPASS_JWT_SECRET=${EVENTPASS_JWT_SECRET:?Set Base64 JWT signing key}
       - EVENTPASS_ADMIN_USERNAME=${EVENTPASS_ADMIN_USERNAME:-}
       - EVENTPASS_ADMIN_EMAIL=${EVENTPASS_ADMIN_EMAIL:-}

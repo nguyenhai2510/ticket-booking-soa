@@ -128,7 +128,7 @@ export default function Login() {
                   />
                   <span className="font-body-sm text-body-sm text-on-surface-variant">Nhớ tài khoản</span>
                 </label>
-                <a className="font-label-sm text-label-sm text-primary hover:text-primary-container transition-colors" href="#">Quên mật khẩu?</a>
+                <a className="font-label-sm text-label-sm text-primary hover:text-primary-container transition-colors" href="/forgot-password">Quên mật khẩu?</a>
               </div>
 
               {/* Primary Action */}

@@ -39,6 +39,9 @@ class BookingSessionTests {
 		assertEquals(HttpStatus.FORBIDDEN, mismatch.getStatusCode());
 		verifyNoInteractions(saga);
 		request.setUserId(user.getId());
+		assertEquals(HttpStatus.FORBIDDEN, controller.createBooking("Bearer session", request).getStatusCode());
+		verifyNoInteractions(saga);
+		user.setEmailVerified(true);
 		controller.createBooking("Bearer session", request);
 		verify(saga).startBooking(request);
 	}

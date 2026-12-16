@@ -43,6 +43,9 @@ public class BookingController {
 		if (!user.getId().equals(request.getUserId())) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN);
 		}
+		if (!user.isEmailVerified()) {
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).header("X-Reason", "EMAIL_UNVERIFIED").build();
+		}
 		request.setUserId(user.getId());
 		BookingResponse response = sagaOrchestrator.startBooking(request);
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);

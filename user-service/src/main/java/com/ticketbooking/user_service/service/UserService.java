@@ -23,7 +23,10 @@ public class UserService {
 
 	private final PasswordEncoder passwordEncoder;
 
-	public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+	private final AccountLinks links;
+
+	public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, AccountLinks links) {
+		this.links = links;
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
 	}
@@ -44,6 +47,8 @@ public class UserService {
 		user.setRole("USER");
 
 		User savedUser = userRepository.save(user);
+		if (!savedUser.isEmailVerified())
+			links.sendVerification(savedUser);
 		return new UserResponse(savedUser);
 	}
 
@@ -63,6 +68,8 @@ public class UserService {
 		user.setRole(request.getRole());
 
 		User savedUser = userRepository.save(user);
+		if (!savedUser.isEmailVerified())
+			links.sendVerification(savedUser);
 		return new UserResponse(savedUser);
 	}
 
@@ -77,7 +84,7 @@ public class UserService {
 
 	@Transactional
 	public UserResponse updateUser(UUID id, UpdateUserRequest request) {
-		User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
+		User user = userRepository.findLockedById(id).orElseThrow(() -> new UserNotFoundException(id));
 
 		if (request.getUsername() != null && !request.getUsername().isBlank()
 				&& !request.getUsername().equals(user.getUsername())) {
@@ -93,6 +100,7 @@ public class UserService {
 				throw new DuplicateUserException("Email da ton tai!");
 			}
 			user.setEmail(request.getEmail());
+			links.sendVerification(user);
 		}
 
 		if (request.getRole() != null && !request.getRole().isBlank()) {

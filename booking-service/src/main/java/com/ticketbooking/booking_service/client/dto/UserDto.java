@@ -5,6 +5,14 @@ import java.util.UUID;
 
 public class UserDto {
 
+	private boolean emailVerified;
+
+	public boolean isEmailVerified() { return emailVerified; }
+
+	public void setEmailVerified(boolean emailVerified) {
+		this.emailVerified = emailVerified;
+	}
+
 	private UUID id;
 
 	private String username;

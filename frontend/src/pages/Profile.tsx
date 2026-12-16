@@ -1,3 +1,5 @@
+import { userService, type User } from '@/api/userService';
+import { toast } from 'sonner';
 import { clearSession } from '@/api/session';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -22,6 +24,27 @@ export default function Profile() {
   useRequireAuth();
   const navigate = useNavigate();
   
+  const [account, setAccount] = useState<User>();
+  const [sending, setSending] = useState(false);
+  useEffect(() => {
+    userService.me().then(setAccount).catch(() => toast.error('Không thể tải hồ sơ.'));
+  }, []);
+
+  async function resend() {
+    setSending(true);
+    try {
+      const latest = await userService.me();
+      setAccount(latest);
+      if (latest.emailVerified) return;
+      await userService.resendVerification();
+      toast.success('Kiểm tra hộp thư và thư rác. Mỗi phút chỉ gửi một liên kết xác minh.');
+    } catch {
+      toast.error('Không thể yêu cầu gửi lại. Hãy thử lại sau.');
+    } finally {
+      setSending(false);
+    }
+  }
+
   const [activeTab, setActiveTab] = useState<'upcoming' | 'past'>('upcoming');
   const [realBookings, setRealBookings] = useState<LocalBooking[]>([]);
   const [eventsMap, setEventsMap] = useState<Record<string, Event>>({});
@@ -149,10 +172,16 @@ export default function Profile() {
               />
             </div>
             <h2 className="font-h3 text-h3 text-primary text-center font-bold">{username}</h2>
-            <p className="font-body-sm text-body-sm text-on-surface-variant text-center mt-1">Thành viên từ 2026</p>
-            <button className="mt-4 w-full bg-surface-container-high border border-outline-variant text-on-surface font-label-md text-label-md py-2 rounded-lg hover:bg-outline-variant/30 transition-colors font-semibold">
-              Nâng cấp Pro
-            </button>
+            <p className="mt-2 text-center break-all">{account?.email}</p>
+            {account && (account.emailVerified ?
+              <p className="mt-2 text-center text-green-700">Email đã xác minh</p> :
+              <div className="mt-4 rounded-xl bg-violet-50 p-4">
+                <p>Xác minh email để đặt vé. Liên kết có hiệu lực 24 giờ.</p>
+                <button className="mt-2 py-2 font-semibold text-violet-700" disabled={sending} onClick={resend}>
+                  {sending ? 'Đang xử lý…' : 'Gửi lại email xác minh'}
+                </button>
+              </div>)}
+            <a className="mt-4 block text-center font-semibold text-violet-700" href="/change-password">Đổi mật khẩu</a>
           </div>
           
           <nav className="flex flex-col gap-2 flex-1">

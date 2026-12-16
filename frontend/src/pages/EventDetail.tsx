@@ -1,3 +1,4 @@
+import { userService } from '@/api/userService';
 import { clearSession } from '@/api/session';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -102,8 +103,14 @@ export default function EventDetail() {
 
     setSubmitting(true);
     try {
+      const account = await userService.me();
+      if (!account.emailVerified) {
+        toast.warning('Vui lòng xác minh email trước khi đặt vé. Bạn có thể gửi lại liên kết trong hồ sơ.');
+        navigate('/profile');
+        return;
+      }
       const booking = await bookingService.createBooking({
-        userId,
+        userId: account.id,
         eventId: event.id,
         items: lineItems.map((line) => ({
           ticketCategoryId: line.category.id,

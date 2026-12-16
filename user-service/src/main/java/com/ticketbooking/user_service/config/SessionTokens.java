@@ -65,6 +65,7 @@ public class SessionTokens {
 		Instant now = clock.instant();
 		var claims = JwtClaimsSet.builder()
 			.issuer(ISSUER)
+			.claim("version", user.sessionVersion())
 			.subject(user.getId().toString())
 			.issuedAt(now)
 			.expiresAt(now.plus(lifetime))

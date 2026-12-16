@@ -31,7 +31,8 @@ class UserLoginTests {
 		when(repository.findByEmailIgnoreCase(request.getUsername())).thenReturn(Optional.of(user));
 		when(encoder.matches("password", "hash")).thenReturn(true);
 
-		UserService service = new UserService(repository, encoder);
+		UserService service = new UserService(repository, encoder,
+				mock(com.ticketbooking.user_service.service.AccountLinks.class));
 		assertEquals("alice", service.login(request).getUsername());
 		request.setPassword("wrong");
 		assertThrows(RuntimeException.class, () -> service.login(request));

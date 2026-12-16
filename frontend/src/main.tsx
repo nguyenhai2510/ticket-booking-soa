@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import './index.css'
+import AccountAction from './pages/AccountAction'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Home from './pages/Home'
@@ -17,6 +18,10 @@ import Users from './pages/admin/Users'
 import { Navigate } from 'react-router-dom'
 
 const router = createBrowserRouter([
+  ...(['verify-email', 'forgot-password', 'reset-password', 'change-password'] as const).map(path => ({
+    path: '/' + path,
+    element: <AccountAction action={path} key={path} />,
+  })),
   {
     path: '/',
     element: <Home />,

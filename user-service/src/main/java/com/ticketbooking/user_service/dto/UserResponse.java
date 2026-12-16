@@ -7,6 +7,18 @@ import java.util.UUID;
 
 public class UserResponse {
 
+	private final boolean emailVerified;
+
+	private final int sessionVersion;
+
+	public boolean isEmailVerified() {
+		return emailVerified;
+	}
+
+	public int sessionVersion() {
+		return sessionVersion;
+	}
+
 	private UUID id;
 
 	private String username;
@@ -18,6 +30,8 @@ public class UserResponse {
 	private LocalDateTime createdAt;
 
 	public UserResponse(User user) {
+		this.emailVerified = user.isEmailVerified();
+		this.sessionVersion = user.getSessionVersion();
 		this.id = user.getId();
 		this.username = user.getUsername();
 		this.email = user.getEmail();

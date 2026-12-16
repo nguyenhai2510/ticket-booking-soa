@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -34,6 +35,54 @@ public class User {
 	@CreationTimestamp
 	@Column(updatable = false)
 	private LocalDateTime createdAt;
+
+	private boolean emailVerified;
+
+	private int sessionVersion;
+
+	private String verificationHash;
+
+	private Instant verificationUntil;
+
+	private String resetHash;
+
+	private Instant resetUntil;
+
+	public boolean isEmailVerified() {
+		return emailVerified;
+	}
+
+	public int getSessionVersion() {
+		return sessionVersion;
+	}
+
+	public Instant getResetUntil() {
+		return resetUntil;
+	}
+
+	public Instant getVerificationUntil() {
+		return verificationUntil;
+	}
+
+	public void verificationLink(String hash, Instant until) {
+		verificationHash = hash;
+		verificationUntil = until;
+	}
+
+	public void resetLink(String hash, Instant until) {
+		resetHash = hash;
+		resetUntil = until;
+	}
+
+	public void verifyEmail() {
+		emailVerified = true;
+		verificationLink(null, null);
+	}
+
+	public void revokeSessions() {
+		sessionVersion++;
+		resetLink(null, null);
+	}
 
 	public User() {
 	}
@@ -67,6 +116,11 @@ public class User {
 	}
 
 	public void setEmail(String email) {
+		if (this.email != null && !this.email.equalsIgnoreCase(email)) {
+			emailVerified = false;
+			verificationLink(null, null);
+			revokeSessions();
+		}
 		this.email = email;
 	}
 

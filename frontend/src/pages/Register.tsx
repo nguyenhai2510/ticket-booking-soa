@@ -48,7 +48,7 @@ export default function Register() {
       };
 
       await axiosClient.post("/api/users/register", payload);
-      toast.success("Đăng ký thành công! Vui lòng đăng nhập.");
+      toast.success("Đăng ký thành công! Kiểm tra email để xác minh trước khi đặt vé.");
       navigate("/login");
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || "Đăng ký thất bại. Vui lòng thử lại.";
