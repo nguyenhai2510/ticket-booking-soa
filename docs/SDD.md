@@ -1,0 +1,143 @@
+# EventPass · SDD — Thiết kế hệ thống
+
+Bản 1.0 · 16/12/2026 · Đối chiếu mã tại [9a186ad](https://github.com/nguyenhai2510/ticket-booking-soa/commit/9a186ad0f83d7009aace5cd8578501645ebfb7aa) trên nhánh codex/sprint-7-auth. Đọc cùng [SRD](SRD.md), [kế hoạch](../plan.md) và [ma trận kiểm thử](TEST-PLAN.md).
+
+## 1. Ranh giới hệ thống
+
+Sơ đồ mô tả kiến trúc đích. Google, SePay, phát QR vé và báo cáo đầy đủ còn thuộc các Sprint tiếp theo. Mọi mũi tên hướng vào Gateway từ bên ngoài đều cần HTTPS khi triển khai công khai.
+
+```mermaid
+flowchart LR
+    Web["React · khách và quản trị"] --> GW["API Gateway · 8080"]
+    Pay["SePay · dự kiến"] -->|webhook| GW
+    GW --> U["User · 8081"]
+    GW --> E["Event · 8082"]
+    GW --> B["Booking · 8083"]
+    B -->|phiên và chủ đơn| U
+    B -->|giá và kho| E
+    U --> DU[(db_user)]
+    E --> DE[(db_event)]
+    B --> DB[(db_booking)]
+    U --> G["Google · dự kiến"]
+    U --> M["SMTP"]
+    B --> M
+    E --> I["Kho ảnh · dự kiến"]
+    GW -.-> D["Eureka · 8761"]
+    U -.-> D
+    E -.-> D
+    B -.-> D
+```
+
+Java 17, Spring Boot, React, TypeScript, Vite và PostgreSQL. Gateway dùng Java RouterFunction. Dịch vụ tìm nhau qua Eureka và client cân bằng tải theo tên, hiện có OpenFeign trong Booking. Mỗi dịch vụ sở hữu giao dịch và migration riêng. Tham chiếu UUID giữa dịch vụ chỉ mang ý nghĩa logic. Báo cáo kết hợp dữ liệu qua API, không nối trực tiếp các DB.
+
+| Thành phần | Đã có ở mốc đối chiếu | Phần cần hoàn thiện |
+|---|---|---|
+| Web · 5173 khi phát triển | Trang khách, quản trị MVP, biểu mẫu tài khoản | Áp dụng 4 mẫu đã duyệt, dữ liệu máy chủ, mobile, thương hiệu, vé và báo cáo |
+| Gateway và Eureka | Ba nhóm route công khai và khám phá dịch vụ | Xác nhận qua 8080, hạn chế truy cập trực tiếp, bảo vệ API nội bộ |
+| User | Đăng ký, đăng nhập, admin ban đầu, BCrypt, JWT, xác minh và mật khẩu qua SMTP | Google, quản lý khóa, phân quyền toàn hệ thống và lịch sử thao tác |
+| Event | CRUD sự kiện, hạng vé, giữ/trả kho, kiểm soát phiên bản | Lịch bán, xuất bản, ghi nhận giữ/trả lặp, quản lý ảnh và thay đổi quan trọng |
+| Booking | Saga, đơn và dòng vé, kiểm tra phiên, hạn giữ 5 phút, hủy, xác nhận mô phỏng | Đảm bảo không trùng khi tranh chấp, nhận tiền thật, đối soát, phát vé, email và số liệu |
+| Vận hành | Compose, khởi tạo DB, hướng dẫn triển khai ban đầu | Dựng sạch, xác minh HTTPS, thử phục hồi, đo tải và bàn giao |
+
+## 2. Biên API và phân quyền · R01–R03
+
+| Hợp đồng hiện có | Trách nhiệm và quy tắc đích |
+|---|---|
+| POST /api/users/register, /login, /verify-email, /forgot-password, /reset-password dưới cùng tiền tố users | Công khai. Đăng ký trả 201. Đăng nhập trả token và expiresAt. Quên mật khẩu trả cùng kết quả cho email tồn tại và không tồn tại. Mã sai, hết hạn, sai mục đích hoặc đã dùng trả 400. |
+| GET /api/users/me, POST /api/users/resend-verification và /api/users/change-password | Lấy danh tính từ Bearer JWT. Đổi mật khẩu cần mật khẩu hiện tại. Phản hồi hồ sơ có emailVerified. |
+| /api/users và /api/users/{id} | Quản trị người dùng dành cho ADMIN. Đích 7.5 bổ sung kiểm soát khóa và lịch sử. |
+| GET /api/events và /api/events/{id} | Danh mục công khai cần lọc nháp. Tạo, sửa, gỡ và xem nháp giới hạn ADMIN. |
+| POST /api/bookings, GET /api/bookings/{id}, POST /api/bookings/{id}/cancel | Kiểm tra chủ đơn. Tạo đơn đối chiếu userId với phiên và emailVerified trước Saga, thành công trả 201. Thiếu phiên trả 401, sai chủ hoặc chưa xác minh trả 403. Hủy chỉ khi còn chờ. |
+| POST /api/inventory/reserve và /api/inventory/release | Nội bộ giữa Booking và Event. Không có route công khai cho inventory. Cần kiểm tra danh tính dịch vụ cả khi gọi trực tiếp. |
+| POST /api/bookings/{id}/confirm-payment | Đường mô phỏng MVP. Phải khóa khỏi người mua ở 7.5 trước khi cho phép nhận tiền. Không sử dụng làm bằng chứng trả tiền. |
+
+Các API Google, webhook, đối soát, danh sách vé, tải vé, gửi lại, báo cáo và CSV là **hợp đồng dự kiến**. Chốt đường dẫn, payload và cơ chế xác thực khi tích hợp. Không để client quyết định vai trò, tiền, giá, số vé đã phát hoặc kết quả thanh toán.
+
+### Phiên và liên kết tài khoản
+
+User kiểm tra chữ ký, hạn JWT và phiên bản phiên trong DB, đọc quyền hiện hành. Role USER hiện tương ứng CUSTOMER trong nghiệp vụ. Không coi giá trị trên trình duyệt là quyền. JWT mặc định 30 phút. Đăng xuất hiện xóa phiên trình duyệt. Đổi email hoặc thay mật khẩu tăng phiên bản để vô hiệu JWT cũ. JWT trước migration V2 cần đăng nhập lại.
+
+Liên kết bí mật sinh từ 32 byte ngẫu nhiên, DB lưu SHA-256 và hạn riêng từng mục đích. Thư gửi bất đồng bộ sau commit. Trang nhận mã trong fragment, người dùng xác nhận bằng POST. Khóa ghi và xóa mã khi thành công để hai yêu cầu đồng thời chỉ một được chấp nhận. Thay email xóa liên kết cũ, đặt lại trạng thái chưa xác minh. Lỗi SMTP cho phép yêu cầu gửi lại sau giới hạn 60 giây.
+
+Google ở 7.4 phải xác thực token tại server, kiểm tra nguồn cấp, ứng dụng nhận, hạn và email đã xác minh. Đề xuất nhận diện bằng định danh nhà cung cấp ổn định, yêu cầu chứng minh quyền tài khoản cũ trước khi liên kết trùng email. Chính sách cụ thể còn mở. Dùng cùng cơ chế phiên và quyền với đăng nhập mật khẩu.
+
+## 3. Đơn và kho · R04–R05
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING : lưu đơn và giá
+    PENDING --> RESERVED : giữ đủ kho
+    PENDING --> FAILED : không giữ được
+    RESERVED --> CONFIRMED : xác nhận
+    RESERVED --> COMPENSATING : hủy hoặc quá hạn
+    COMPENSATING --> CANCELLED : trả kho thành công
+```
+
+Đây là các trạng thái đơn đang dùng. Hết hạn hiện dẫn tới CANCELLED, cần lưu nguyên nhân để phân biệt với hủy chủ động. Việc đã thu tiền, đang đối soát và đã gửi thư là các sự kiện riêng. Tránh suy ra trạng thái ngân hàng từ trạng thái trình duyệt.
+
+1. Khi người mua xác nhận, Booking kiểm tra phiên với User và đọc sự kiện từ Event. Gộp số lượng theo hạng, kiểm tra thời gian mở bán, giới hạn tổng và một đơn chờ mỗi khách mỗi sự kiện. Kiểm tra đồng thời ở DB để hai lần nhấn không tạo hai lượt giữ.
+2. Ghi PENDING và từng dòng giá tại lúc mua. Event giữ đủ mọi hạng trong một giao dịch cục bộ. Chốt reservedUntil bằng giờ máy chủ cộng 5 phút khi giữ thành công. Checkout đọc lại hạn cũ sau khi tải lại.
+3. Mỗi hạng thỏa **tổng sức chứa = còn bán + đang giữ + đã phát** khi hoàn tất xử lý. Khi chuyển từ giữ sang bán không trừ kho lần thứ hai. Không giảm sức chứa dưới tổng giữ và đã phát.
+4. Hủy, hết hạn và xác nhận tranh cùng một đơn. Đề xuất cập nhật có điều kiện theo trạng thái và ghi nhận thao tác kho duy nhất theo đơn, lượt giữ và loại thao tác. Một lượt giữ lại hợp lệ sau báo chậm có định danh mới.
+5. Saga hiện có thể gặp lỗi sau khi Event giữ kho mà Booking chưa ghi RESERVED. Sprint 8 cần đối chiếu kết quả theo định danh thao tác, phục hồi đơn dở sau restart, thử lại bù trừ có kiểm soát. Không cộng kho khi chưa có bằng chứng đã giữ. Không giả định timeout đồng nghĩa giữ thất bại.
+
+## 4. Nhận tiền, đối soát và phát vé · R06–R08
+
+```mermaid
+sequenceDiagram
+    participant C as Khách qua Gateway
+    participant B as Booking
+    participant E as Event
+    participant P as Nhà cung cấp qua Gateway
+    C->>B: Xác nhận mua
+    B->>E: Giữ đủ các hạng
+    E-->>B: Kết quả giữ
+    B-->>C: Đơn, hạn, số tiền và QR chuyển khoản
+    P->>B: Thông báo giao dịch
+    B->>B: Xác thực, chống trùng, đối chiếu
+    alt Khớp và còn giữ đủ
+        B->>B: Xác nhận, phát đúng số vé, lên lịch gửi thư
+    else Tiền đúng hạn, kho đã trả do báo chậm
+        B->>E: Thử giữ lại toàn bộ
+        E-->>B: Đủ hoặc thiếu
+        B->>B: Phát khi đủ, đối soát khi thiếu
+    else Giao dịch có sai lệch
+        B->>B: Ghi nhận chờ đối soát
+    end
+    C->>B: Xem đơn sau khi đăng nhập lại
+    B-->>C: Trạng thái và vé được phép xem
+```
+
+| Tín hiệu | Hành vi bắt buộc |
+|---|---|
+| Không xác thực được nguồn | Từ chối, không thay đổi đơn, kho hay vé. Không ghi bí mật vào log. |
+| Cùng mã giao dịch nhà cung cấp gửi lại | Trả kết quả xử lý đã ghi, không cộng doanh thu hay phát lại. |
+| Giao dịch mới đúng tài khoản, chiều vào, mã, tiền và hạn | Chỉ xác nhận khi đã bảo đảm đủ kho. Dùng thời điểm tiền vào đã được xác thực để phân biệt báo chậm. |
+| Báo chậm, tiền đúng hạn và đơn hết hạn | Thử giữ lại đủ toàn đơn. Nếu thất bại chuyển đối soát. Không tự mở lại đơn khách chủ động hủy. |
+| Sai mã, thiếu/thừa tiền, quá hạn, thiếu dữ liệu đáng tin, hai khoản riêng cho một đơn | Ghi riêng khoản cần kiểm tra, không tự cộng gộp hoặc phát thêm vé. |
+| ADMIN xử lý | Kiểm tra đủ tiền và kho trước khi duyệt. Lưu bằng chứng tham chiếu, lý do, người, thời điểm và kết quả ngoài hệ thống. |
+
+Đề xuất Booking lưu giao dịch duy nhất theo nhà cung cấp và mã giao dịch, mỗi vé duy nhất theo dòng đơn và số thứ tự. Xác nhận đơn, tạo vé và ghi yêu cầu gửi thư trong cùng giao dịch cục bộ hoặc có cơ chế tiếp tục bền vững tương đương. Tác vụ gửi thư thử lại độc lập, dùng lại vé cũ. QR vé nên dùng định danh khó đoán, tránh nhúng dữ liệu cá nhân. Chưa có hợp đồng quét tại cửa.
+
+## 5. Dữ liệu và quản trị · R09–R11
+
+| Chủ sở hữu | Dữ liệu đang có | Thiết kế bổ sung dự kiến |
+|---|---|---|
+| User | users, email_verified, session_version, cặp hash và hạn của từng loại liên kết | Danh tính Google, trạng thái khóa, nhật ký quyền |
+| Event | events, ticket_categories, giá, tổng, còn lại, phiên bản | Lịch mở/đóng, giới hạn, quyền lợi, ảnh, dấu demo, thao tác tồn, lịch sử thay đổi |
+| Booking | bookings, booking_items, userId, eventId, giá chốt, reservedUntil | Thông tin liên hệ khi mua, tham chiếu thanh toán, giao dịch, xử lý đối soát, vé, hàng đợi thư và dấu demo |
+
+Đây là mô hình logic. [DBML MVP](schema.dbml) và [Saga Sprint 3](sprint3-saga.md) mô tả nền ban đầu, chưa bao gồm toàn bộ thay đổi. Khi dựng DB đối chiếu migration và entity của từng dịch vụ.
+
+- Gợi ý nhóm 5 bước quản trị gồm thông tin và poster, địa điểm và liên hệ, lịch và điều khoản, hạng vé và giới hạn, xem trước và xuất bản. Lưu nháp giữa các bước. Chặn mua khi nháp, sắp bán, hết vé, đóng bán, hoàn tất hay hủy. Nếu kho được trả trong kỳ bán, cập nhật khả năng bán.
+- Khi đổi ngày, địa điểm hoặc hủy, lưu lịch sử, lý do và gửi thông báo tới người có đơn liên quan. Bảo toàn dữ liệu đã mua. Không xóa giao dịch để làm mới demo.
+- Dashboard và CSV dùng cùng bộ lọc, quy ước thời gian và tập đơn đã thanh toán. Đề xuất lọc doanh thu theo thời điểm thanh toán, hiển thị giờ Việt Nam và lưu thời điểm tuyệt đối. Tách doanh thu, khoản chờ đối soát, số đơn, vé giữ, vé phát và tồn từng hạng. Một đơn ba vé tính một lần doanh thu.
+- Trình duyệt lấy hồ sơ, đơn, vé, banner và báo cáo từ máy chủ. Các trang cần trạng thái chờ, trống, thất bại và cách thử lại. Checkout hiển thị số tiền, hạn, nội dung chuyển khoản, QR, hủy và trạng thái. Khi chưa xác minh, hướng khách về hồ sơ để gửi lại liên kết.
+
+## 6. Triển khai và phục hồi · R12–R13
+
+- Khởi động PostgreSQL, Eureka, User/Event/Booking rồi Gateway và Web. Kiểm tra đăng ký dịch vụ, truy vấn sự kiện qua Gateway và mở trực tiếp liên kết email. Chỉ công khai giao diện và API cần thiết qua HTTPS. Rà soát cổng Compose, CORS, API nội bộ và quyền quản trị trước khi mở mạng.
+- Cấu hình riêng từng môi trường cho DB, khóa JWT, admin ban đầu, URL web, SMTP, Google, kho ảnh và webhook. Xem [hướng dẫn triển khai hiện có](../DEPLOYMENT.md). Không ghi token, OTP, mật khẩu hay dữ liệu ngân hàng vào issue, mã nguồn và bằng chứng test.
+- Tách môi trường thử và thật. Kiểm tra gói miễn phí trước khi kết nối. Demo HTTPS tạm thời cần máy chủ đang chạy. Không coi đường hầm demo là bằng chứng VPS vận hành ổn định.
+- Sao lưu cùng mốc ba DB và ảnh hằng ngày, giữ ít nhất bảy bản. Khi phục hồi, dừng ghi, dựng sạch, phục hồi đúng bộ, đối chiếu giao dịch, kho, đơn, QR và ảnh trước khi bật lại xử lý. Kiểm tra thông báo lặp sau phục hồi. Ghi mốc dữ liệu mất và thời gian phục hồi đo được.
+- Bản phát hành cần phiên bản, migration, cấu hình mẫu không có bí mật, hướng dẫn cập nhật/quay lui, API, chuyển quyền dịch vụ và bằng chứng theo [kế hoạch kiểm thử](TEST-PLAN.md).

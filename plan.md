@@ -1,0 +1,91 @@
+# EventPass · Kế hoạch bàn giao 16–22/12/2026
+
+[SRD](docs/SRD.md) · [SDD](docs/SDD.md) · [Kiểm thử](docs/TEST-PLAN.md) · [Bảng tổng #3](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3)
+
+## Điểm tiếp tục ngày 16/12
+
+**5/29 SubSprint đạt** trên bảng tổng. Sprint 6 đạt 2/4, Sprint 7 đạt 3/5. Sprint 1–5 là nền MVP, không tính vào 29 mục. Mốc mã gần nhất là 9a186ad trên codex/sprint-7-auth, chưa merge main. Việc viết tài liệu không tăng số SubSprint hoàn thành.
+
+- Việc lập trình tiếp theo là 7.4, sau đó 7.5. Chưa bắt đầu Google Login. Hoàn tất 6.3 và 6.4 trước khi tích hợp thanh toán. Không mở thu tiền khi khách còn tự xác nhận đơn.
+- Ngày dưới đây là mục tiêu của một người phát triển, chưa phải cam kết hoàn thành. Nếu thiếu kết nối miễn phí, tiếp tục kiểm thử tích hợp giả lập và ghi rõ phần chưa chứng minh. Không tự chuyển sang gói trả phí.
+- **Sprint 6–11 chỉ kiểm thử API và tích hợp** với dữ liệu thử. Vẫn xây dựng UI, lint và build. 6.4 kiểm tra điều kiện dịch vụ, cấu hình và kết nối kỹ thuật. Không chạy hành trình trình duyệt hay chuyển tiền thật trước Sprint 12.
+- **Sprint 12** tập trung toàn bộ kiểm thử trình duyệt, Google tương tác, kiểm tra mobile, giao dịch thật giá nhỏ và duyệt bàn giao. Chuẩn bị dữ liệu, tài khoản và thời gian sửa lỗi trước ngày này.
+
+## 16/12 · Sprint 6 · [Nền tảng, thiết kế và kết nối dịch vụ](https://github.com/nguyenhai2510/ticket-booking-soa/issues/4)
+
+- [x] **6.1 · Môi trường phát triển** — Docker và PostgreSQL hoạt động. Cả 5 module chạy được test khởi tạo Spring. Frontend build và lint đạt.
+
+- [x] **6.2 · Duyệt giao diện** — Đã duyệt hướng của 4 mockup desktop gồm trang chủ, chi tiết, thanh toán và dashboard. Chốt violet, nền sáng, ảnh sự kiện nổi bật. Bản code và mobile thuộc các sprint sau.
+
+- [ ] **6.3 · Kiểm tra hệ thống qua gateway** — Khởi chạy Eureka, ba service và gateway. Ghi lại kết quả gọi danh sách sự kiện qua 8080 và các dịch vụ đăng ký thành công.
+
+- [ ] **6.4 · Kết nối bên ngoài** — Chủ tài khoản kiểm tra SePay Free, hạn mức, liên kết ngân hàng, Google OAuth, email, lưu ảnh và HTTPS. Ghi trạng thái từng dịch vụ và phương án 0 đồng. Ưu tiên kiểm tra webhook sớm.
+
+## 17/12 · Sprint 7 · [Tài khoản, JWT và quyền truy cập](https://github.com/nguyenhai2510/ticket-booking-soa/issues/5)
+
+- [x] **7.1 · Đăng nhập và khởi tạo admin** — Đăng nhập tên/email, admin từ môi trường, migration và test đã đẩy lên nhánh.
+
+- [x] **7.2 · JWT và phiên đăng nhập** — Đăng nhập trả token có hạn, backend kiểm chữ ký và hạn dùng. Từ chối token sai/hết hạn, dọn phiên trên frontend. Xác định người dùng từ phiên.
+
+- [x] **7.3 · Xác minh email và mật khẩu** — Liên kết xác minh và đặt lại mật khẩu có hạn, dùng một lần. Có gửi lại, đổi mật khẩu, test sai/hết hạn. Khách chưa xác minh xem sự kiện và đăng nhập được, API đặt vé từ chối.
+
+- [ ] **7.4 · Google Login** — Kiểm tra token Google phía server, email đã xác minh, xử lý tài khoản trùng. Kiểm thử luồng thành công, từ chối token sai bằng dữ liệu tích hợp. Đăng nhập tương tác bằng tài khoản thật ở 12.2.
+
+- [ ] **7.5 · Phân quyền và kiểm thử** — CUSTOMER chỉ truy cập dữ liệu của mình. ADMIN quản lý quyền, khóa tài khoản có nhật ký. Bảo vệ gateway, service, API nội bộ và ngăn khách tự xác nhận thanh toán. Test gọi trực tiếp, sai vai trò, đơn người khác và tài khoản bị khóa.
+
+## 18/12 · Sprint 8 · [Giữ vé 5 phút và nhận tiền qua SePay](https://github.com/nguyenhai2510/ticket-booking-soa/issues/6)
+
+- [ ] **8.1 · Tạo đơn và giữ chỗ** — Sau khi xác nhận thông tin, giữ 5 phút. Một đơn đang chờ mỗi người/sự kiện. Giới hạn mặc định 10 vé, cấu hình theo sự kiện. Chốt giá VND tại lúc mua, không phụ phí.
+
+- [ ] **8.2 · Đảm bảo tồn kho** — Hủy, hết hạn, khởi động lại và gọi lặp trả vé đúng một lần. 20 yêu cầu tranh 10 vé cuối không vượt kho. Kiểm thử đồng thời với thanh toán.
+
+- [ ] **8.3 · SePay Free** — QR riêng cho đơn, sao chép thông tin chuyển khoản. Xác thực webhook, đối chiếu tiền vào, mã đơn, số tiền, thời điểm. Lưu giao dịch duy nhất. Kiểm thử tích hợp bằng thông báo giả lập, tự xác nhận độc lập với trình duyệt. Thử giao dịch thật giá nhỏ tại 12.1.
+
+- [ ] **8.4 · Đối soát** — Tiền đúng hạn báo chậm thì thử giữ lại đủ vé nếu đã giải phóng. Thiếu vé, sai mã, sai số tiền, chuyển thừa lần hoặc tiền vào sau hạn chuyển đối soát. Admin xử lý có lý do, người thực hiện và thời điểm.
+
+## 19/12 · Sprint 9 · [Mua vé, phát QR và gửi email](https://github.com/nguyenhai2510/ticket-booking-soa/issues/7)
+
+- [ ] **9.1 · Chọn vé và xác nhận** — Banner, thông tin và chọn nhiều hạng vé. Mobile có nút đặt cố định, bảng chọn từ dưới lên. Xác nhận họ tên, email, điện thoại và tổng tiền.
+
+- [ ] **9.2 · Checkout** — Đồng hồ theo hạn server 5 phút, QR thanh toán, hủy đơn, theo dõi trạng thái và chuyển trang thành công. Tải lại trang không gia hạn.
+
+- [ ] **9.3 · Phát và tải vé** — Một đơn 3 vé tạo chính xác 3 QR khác nhau. Thông báo lặp không phát thêm. Đăng nhập lại xem và tải riêng từng vé PNG/PDF. Chỉ chủ sở hữu hoặc admin được truy cập.
+
+- [ ] **9.4 · Email xác nhận** — Email có liên kết xem vé. Gửi thất bại vẫn có vé trong tài khoản, admin gửi lại được.
+
+## 20/12 · Sprint 10 · [Quản trị, vòng đời sự kiện và dữ liệu demo](https://github.com/nguyenhai2510/ticket-booking-soa/issues/8)
+
+- [ ] **10.1 · Tạo sự kiện** — Form 5 bước, lưu nháp, xem trước, xuất bản. Danh mục, ảnh tải lên, nội dung, địa điểm, bản đồ, liên hệ, điều khoản, lịch bán, hạng vé, quyền lợi, giới hạn và đánh dấu nổi bật.
+
+- [ ] **10.2 · Vòng đời sự kiện** — Nháp, sắp bán, đang bán, hết vé, đóng bán, hoàn tất và hủy. Không giảm dưới lượng đang giữ và đã phát. Đổi ngày, địa điểm hoặc hủy có xác nhận, lý do và email. Bảo toàn lịch sử đơn.
+
+- [ ] **10.3 · Vận hành** — Quản lý người dùng, đơn, vé, giao dịch. Tìm kiếm, lọc, xem chi tiết, gửi lại email, hủy đơn chờ và xử lý đối soát khi đủ tiền, đủ kho. Lưu lại kết quả xử lý ngoài hệ thống.
+
+- [ ] **10.4 · Dữ liệu demo** — Nạp mẫu có đánh dấu, poster và nhiều trạng thái. Nạp lại an toàn, giữ nguyên giao dịch thật. Một sự kiện riêng phục vụ nghiệm thu thật.
+
+## 21/12 · Sprint 11 · [Báo cáo, giao diện và triển khai](https://github.com/nguyenhai2510/ticket-booking-soa/issues/9)
+
+- [ ] **11.1 · Dashboard và CSV** — Doanh thu theo đơn thanh toán thành công. Đối chiếu đơn, tồn, vé giữ/đã phát, khách hàng, sự kiện, xếp hạng và giao dịch chưa khớp. Bộ lọc thời gian/sự kiện và xuất CSV khớp dữ liệu.
+
+- [ ] **11.2 · Giao diện và thương hiệu** — Trang chủ, khám phá, tìm kiếm/lọc, hồ sơ, quản trị, banner lưu tập trung. Cấu hình tên, logo, favicon, màu, liên hệ, mạng xã hội và chính sách. Hoàn thiện tiếng Việt, mobile, bàn phím, trạng thái tải/rỗng/lỗi và metadata chia sẻ. Nghiệm thu trình duyệt tại 12.2.
+
+- [ ] **11.3 · Triển khai và tài liệu** — Docker Compose, migration, HTTPS, cấu hình mẫu, tài liệu API, VPS, cập nhật, đối soát và chuyển tài khoản dịch vụ. Phương án dự phòng demo qua HTTPS trên máy đang bật.
+
+- [ ] **11.4 · Khôi phục** — Sao lưu database và ảnh hằng ngày, giữ ít nhất 7 bản. Khôi phục thử trên môi trường sạch, kiểm tra đơn, vé, giao dịch và ảnh. Mục tiêu mất tối đa khoảng 24 giờ dữ liệu.
+
+## 22/12 · Sprint 12 · [Nghiệm thu và bàn giao](https://github.com/nguyenhai2510/ticket-booking-soa/issues/10)
+
+- [ ] **12.1 · Dựng lại và thử tiền thật** — Dựng môi trường sạch từ tài liệu, cấu hình admin và dịch vụ. Tạo sự kiện, thanh toán thật giá nhỏ do chủ tài khoản chọn, đóng trang sau chuyển khoản, đăng nhập lại để tải đủ vé và đối chiếu CSV.
+
+- [ ] **12.2 · Kiểm thử hồi quy** — Kiểm thử trình duyệt desktop/mobile, bàn phím, các trạng thái giao diện, JWT, email, Google bằng tài khoản thật, quyền sở hữu, tồn kho, hết hạn, khởi động lại, thanh toán trùng/chậm/sai, đối soát và lỗi gửi mail. Ghi kết quả và lỗi còn mở.
+
+- [ ] **12.3 · Đo tải** — Sự kiện 5.000 vé, 100 người đồng thời xem và đặt vé. Ghi cấu hình máy, thời gian phản hồi và tỷ lệ lỗi. Kiểm tra lại 20 yêu cầu cho 10 vé cuối. Dùng dữ liệu thử cho tải.
+
+- [ ] **12.4 · Bàn giao** — Có mã nguồn gắn phiên bản, tài liệu, bằng chứng test và khôi phục, danh sách giới hạn còn lại. Chủ dự án duyệt kết quả trước khi đóng đợt.
+
+## Quy trình cập nhật cho người và AI tiếp quản
+
+1. Đọc bảng tổng, issue Sprint liên quan, SRD, SDD và tiêu chí kiểm thử. Kiểm tra nhánh, commit và thay đổi cục bộ. Khi lệch trạng thái, đối chiếu bằng chứng mới nhất trên GitHub trước khi đồng bộ lại kế hoạch.
+2. Ghi SubSprint đang làm. Mọi thay đổi phạm vi phải cập nhật yêu cầu, thiết kế chịu ảnh hưởng và ca nghiệm thu. Không suy diễn lựa chọn A/B/C cũ thiếu nội dung.
+3. Sau mỗi SubSprint, ghi ngày, nhánh, commit/PR, môi trường, kết quả thực tế, phần giả lập, phần chưa thử, blocker và bước tiếp. Đồng bộ checkbox issue Sprint, bảng #3 và bản kế hoạch này.
+4. Chỉ đánh dấu đạt theo tiêu chí của giai đoạn tương ứng. Các ca trình duyệt và tiền thật chuyển sang 12.1–12.2 phải có bằng chứng riêng. Chỉ đóng Sprint khi đủ tiêu chí và đóng #3 sau khi chủ dự án duyệt.
