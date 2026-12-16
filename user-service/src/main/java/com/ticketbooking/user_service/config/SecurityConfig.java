@@ -26,8 +26,8 @@ public class SecurityConfig {
 		http.csrf(csrf -> csrf.disable())
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.authorizeHttpRequests(auth -> auth
-				.requestMatchers(HttpMethod.POST, "/api/users/login", "/api/users/register", "/api/users/verify-email",
-						"/api/users/forgot-password", "/api/users/reset-password")
+				.requestMatchers(HttpMethod.POST, "/api/users/login", "/api/users/google", "/api/users/register",
+						"/api/users/verify-email", "/api/users/forgot-password", "/api/users/reset-password")
 				.permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/users/resend-verification", "/api/users/change-password")
 				.authenticated()

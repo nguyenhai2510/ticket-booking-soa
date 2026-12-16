@@ -4,9 +4,9 @@
 
 ## Điểm tiếp tục ngày 16/12
 
-**6/29 SubSprint đạt** trên bảng tổng. Sprint 6 đạt 3/4, Sprint 7 đạt 3/5. Sprint 1–5 là nền MVP, không tính vào 29 mục. Nhánh codex/sprint-7-auth chưa merge main.
+**7/29 SubSprint đạt** trên bảng tổng. Sprint 6 đạt 3/4, Sprint 7 đạt 4/5. Sprint 1–5 là nền MVP, không tính vào 29 mục. Nhánh codex/sprint-7-auth chưa merge main.
 
-- Đang làm 7.4, tiếp theo 7.5. 6.4 chờ xác nhận dịch vụ. Không mở thu tiền khi khách còn tự xác nhận đơn.
+- Đang làm 7.5. 6.4 chờ xác nhận dịch vụ. Không mở thu tiền khi khách còn tự xác nhận đơn.
 - Ngày dưới đây là mục tiêu của một người phát triển, chưa phải cam kết hoàn thành. Nếu thiếu kết nối miễn phí, tiếp tục kiểm thử tích hợp giả lập và ghi rõ phần chưa chứng minh. Không tự chuyển sang gói trả phí.
 - **Sprint 6–11 chỉ kiểm thử API và tích hợp** với dữ liệu thử. Vẫn xây dựng UI, lint và build. 6.4 kiểm tra điều kiện dịch vụ, cấu hình và kết nối kỹ thuật. Không chạy hành trình trình duyệt hay chuyển tiền thật trước Sprint 12.
 - **Sprint 12** tập trung toàn bộ kiểm thử trình duyệt, Google tương tác, kiểm tra mobile, giao dịch thật giá nhỏ và duyệt bàn giao. Chuẩn bị dữ liệu, tài khoản và thời gian sửa lỗi trước ngày này.
@@ -19,7 +19,7 @@
 
 - [x] **6.3 · Kiểm tra hệ thống qua gateway** — Khởi chạy Eureka, ba service và gateway. Ghi lại kết quả gọi danh sách sự kiện qua 8080 và các dịch vụ đăng ký thành công. 16/12 · `scripts/check-gateway.ps1` trên Windows, PostgreSQL thử 55432, cả 4 UP, GET /api/events trả 200 và [] sau khi Eureka đồng bộ. Gọi quá sớm từng trả 500. Lọc nháp chờ 10.2.
 
-- [ ] **6.4 · Kết nối bên ngoài** — Chủ tài khoản kiểm tra SePay Free, hạn mức, liên kết ngân hàng, Google OAuth, email, lưu ảnh và HTTPS. Ghi trạng thái từng dịch vụ và phương án 0 đồng. [Kiểm tra 16/12](docs/EXTERNAL-SERVICES.md) · Chờ xác nhận tài khoản, phí vượt hạn mức, SMTP, OAuth, HTTPS và lưu ảnh.
+- [ ] **6.4 · Kết nối bên ngoài** — Chủ tài khoản kiểm tra SePay Free, hạn mức, liên kết ngân hàng, Google OAuth, email, lưu ảnh và HTTPS. Ghi trạng thái từng dịch vụ và phương án 0 đồng. [Kiểm tra 16/12](docs/EXTERNAL-SERVICES.md) · Đã xác nhận Free và liên kết VPBank. Chờ kiểm soát phí vượt hạn mức, SMTP, OAuth, HTTPS và lưu ảnh.
 
 ## 17/12 · Sprint 7 · [Tài khoản, JWT và quyền truy cập](https://github.com/nguyenhai2510/ticket-booking-soa/issues/5)
 
@@ -29,7 +29,7 @@
 
 - [x] **7.3 · Xác minh email và mật khẩu** — Liên kết xác minh và đặt lại mật khẩu có hạn, dùng một lần. Có gửi lại, đổi mật khẩu, test sai/hết hạn. Khách chưa xác minh xem sự kiện và đăng nhập được, API đặt vé từ chối.
 
-- [ ] **7.4 · Google Login** — Kiểm tra token Google phía server, email đã xác minh, xử lý tài khoản trùng. Kiểm thử luồng thành công, từ chối token sai bằng dữ liệu tích hợp. Đăng nhập tương tác bằng tài khoản thật ở 12.2.
+- [x] **7.4 · Google Login** — Kiểm tra token Google phía server, email đã xác minh, xử lý tài khoản trùng. Kiểm thử luồng thành công, từ chối token sai bằng dữ liệu tích hợp. Đăng nhập tương tác bằng tài khoản thật ở 12.2. 16/12 · 13 test User đạt với PostgreSQL và JWKS cục bộ, lint/build đạt. Email trùng trả 409.
 
 - [ ] **7.5 · Phân quyền và kiểm thử** — CUSTOMER chỉ truy cập dữ liệu của mình. ADMIN quản lý quyền, khóa tài khoản có nhật ký. Bảo vệ gateway, service, API nội bộ và ngăn khách tự xác nhận thanh toán. Test gọi trực tiếp, sai vai trò, đơn người khác và tài khoản bị khóa.
 

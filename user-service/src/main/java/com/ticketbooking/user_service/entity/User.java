@@ -23,6 +23,12 @@ public class User {
 	@Column(nullable = false, unique = true)
 	private String username;
 
+	private String googleSubject;
+
+	public void setGoogleSubject(String subject) {
+		googleSubject = subject;
+	}
+
 	@Column(nullable = false)
 	private String password;
 
@@ -117,6 +123,7 @@ public class User {
 
 	public void setEmail(String email) {
 		if (this.email != null && !this.email.equalsIgnoreCase(email)) {
+			googleSubject = null;
 			emailVerified = false;
 			verificationLink(null, null);
 			revokeSessions();

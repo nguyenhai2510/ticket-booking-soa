@@ -1,3 +1,4 @@
+import GoogleButton from "@/components/GoogleButton";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -180,24 +181,7 @@ export default function Register() {
               </button>
             </form>
 
-            {/* Divider */}
-            <div className="relative my-stack-gap">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-outline-variant"></div>
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-surface-container-lowest text-on-surface-variant font-body-sm text-body-sm">Hoặc đăng ký bằng</span>
-              </div>
-            </div>
-
-            {/* Social Login */}
-            <button 
-              className="w-full h-12 bg-surface-container-lowest border border-outline-variant hover:bg-surface-container-low text-on-surface font-label-md text-label-md rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm" 
-              type="button"
-            >
-              <img alt="Google Logo" className="w-5 h-5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB60IIxqf-ZlliNZd3WGLFkSR3NzhprEizc8lFRNCgwtTjcpxOwwl0EEHAmno28xChRPzFJk-xPU7QYwNinqjNN-eeqpZpiM6HBGqes8sAImK_bIFZPv5b8JhMgx5GMR9OtgMJyDAtCy0YRA2FyF70JWxFVZ-fwtNcvcLjnBurIFs5rg7REkDBKfh7tEMQz5gZMrtoDj-P1xf5QKlu2HYP9eRhw5-UMLr8R3YjKDX8ZarznEc52BxIfADUxYG4SjAZhhWuU-gmeqA" />
-              Đăng ký bằng Google
-            </button>
+            <GoogleButton />
 
             {/* Login Link */}
             <div className="text-center mt-stack-gap">

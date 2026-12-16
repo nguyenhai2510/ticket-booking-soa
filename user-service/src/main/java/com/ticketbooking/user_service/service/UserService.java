@@ -125,7 +125,8 @@ public class UserService {
 			.orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException(
 					"Thông tin đăng nhập không đúng."));
 
-		if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+		if ("{disabled}".equals(user.getPassword())
+				|| !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
 			throw new org.springframework.security.authentication.BadCredentialsException(
 					"Thông tin đăng nhập không đúng.");
 		}

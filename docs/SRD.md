@@ -106,4 +106,4 @@ Không tích hợp hoặc nghiệm thu quét QR tại cửa, không có báo cá
 - Ưu tiên chi phí dịch vụ 0 đồng, SePay Free và tài khoản cá nhân VPBank của chủ dự án. Cần xác minh điều kiện, hạn mức và khả năng kết nối thực tế. Có thể đề xuất đổi ngân hàng hoặc dịch vụ nếu có phí. Chưa cam kết miễn phí hay chọn nhà cung cấp thay thế.
 - Hiện làm việc ở localhost. HTTPS công khai, SMTP thật, lưu ảnh, Google OAuth và tài khoản nhận tiền cần được kiểm tra trước nghiệm thu. Không đưa thông tin đăng nhập hoặc tài khoản ngân hàng vào tài liệu công khai.
 - Dữ liệu cũ không bắt buộc chuyển sang bản demo. Việc làm mới chỉ áp dụng tập mẫu đã đánh dấu. Bảo toàn giao dịch thật và dành sự kiện riêng cho nghiệm thu.
-- Cần chốt cách liên kết danh tính Google trùng email ở 7.4, quy ước đúng tại giây hết hạn và nguồn thời gian giao dịch ở 8.3, định dạng QR tương thích bên ngoài khi có yêu cầu tích hợp.
+- Email Google trùng tài khoản khác yêu cầu đăng nhập cũ, không tự liên kết. Cần chốt quy ước đúng tại giây hết hạn và nguồn thời gian giao dịch ở 8.3, định dạng QR tương thích bên ngoài khi có yêu cầu tích hợp.

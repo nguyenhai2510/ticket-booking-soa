@@ -13,7 +13,7 @@ const axiosClient: AxiosInstance = axios.create({
 axiosClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const token = currentToken();
-    if (token && !['/api/users/login', '/api/users/register',
+    if (token && !['/api/users/google', '/api/users/login', '/api/users/register',
       '/api/users/forgot-password', '/api/users/reset-password', '/api/users/verify-email'].includes(config.url ?? '')) {
       config.headers.Authorization = `Bearer ${token}`;
     }

@@ -51,7 +51,7 @@ Java 17, Spring Boot, React, TypeScript, Vite và PostgreSQL. Gateway dùng Java
 | POST /api/inventory/reserve và /api/inventory/release | Nội bộ giữa Booking và Event. Không có route công khai cho inventory. Cần kiểm tra danh tính dịch vụ cả khi gọi trực tiếp. |
 | POST /api/bookings/{id}/confirm-payment | Đường mô phỏng MVP. Phải khóa khỏi người mua ở 7.5 trước khi cho phép nhận tiền. Không sử dụng làm bằng chứng trả tiền. |
 
-Các API Google, webhook, đối soát, danh sách vé, tải vé, gửi lại, báo cáo và CSV là **hợp đồng dự kiến**. Chốt đường dẫn, payload và cơ chế xác thực khi tích hợp. Không để client quyết định vai trò, tiền, giá, số vé đã phát hoặc kết quả thanh toán.
+Các API webhook, đối soát, danh sách vé, tải vé, gửi lại, báo cáo và CSV là **hợp đồng dự kiến**. Chốt đường dẫn, payload và cơ chế xác thực khi tích hợp. Không để client quyết định vai trò, tiền, giá, số vé đã phát hoặc kết quả thanh toán.
 
 ### Phiên và liên kết tài khoản
 
@@ -59,7 +59,7 @@ User kiểm tra chữ ký, hạn JWT và phiên bản phiên trong DB, đọc qu
 
 Liên kết bí mật sinh từ 32 byte ngẫu nhiên, DB lưu SHA-256 và hạn riêng từng mục đích. Thư gửi bất đồng bộ sau commit. Trang nhận mã trong fragment, người dùng xác nhận bằng POST. Khóa ghi và xóa mã khi thành công để hai yêu cầu đồng thời chỉ một được chấp nhận. Thay email xóa liên kết cũ, đặt lại trạng thái chưa xác minh. Lỗi SMTP cho phép yêu cầu gửi lại sau giới hạn 60 giây.
 
-Google ở 7.4 phải xác thực token tại server, kiểm tra nguồn cấp, ứng dụng nhận, hạn và email đã xác minh. Đề xuất nhận diện bằng định danh nhà cung cấp ổn định, yêu cầu chứng minh quyền tài khoản cũ trước khi liên kết trùng email. Chính sách cụ thể còn mở. Dùng cùng cơ chế phiên và quyền với đăng nhập mật khẩu.
+7.4 · POST /api/users/google nhận credential. Kiểm chữ ký RS256 bằng JWKS, issuer, audience, exp, email_verified và sub. Chỉ nhận lại tài khoản cùng sub và email. Email trùng tài khoản khác trả 409, không tự gộp. Gmail và Workspace được xác minh trực tiếp, email ngoài cần thêm liên kết EventPass trước khi mua. Dùng cùng JWT với mật khẩu.
 
 ## 3. Đơn và kho · R04–R05
 

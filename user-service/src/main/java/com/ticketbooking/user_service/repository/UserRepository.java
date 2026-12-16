@@ -24,6 +24,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<User> findByResetHash(String hash);
 
+	Optional<User> findByGoogleSubject(String subject);
+
 	Optional<User> findByUsername(String username);
 
 	Optional<User> findByEmailIgnoreCase(String email);

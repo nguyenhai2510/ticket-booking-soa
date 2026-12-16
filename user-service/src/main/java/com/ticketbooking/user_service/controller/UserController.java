@@ -2,6 +2,7 @@ package com.ticketbooking.user_service.controller;
 
 import com.ticketbooking.user_service.config.SessionTokens;
 import java.security.Principal;
+import com.ticketbooking.user_service.service.GoogleLogin;
 import java.time.Instant;
 import com.ticketbooking.user_service.dto.CreateUserRequest;
 import com.ticketbooking.user_service.dto.LoginRequest;
@@ -32,7 +33,10 @@ public class UserController {
 
 	private final SessionTokens tokens;
 
-	public UserController(UserService userService, SessionTokens tokens) {
+	private final GoogleLogin google;
+
+	public UserController(UserService userService, SessionTokens tokens, GoogleLogin google) {
+		this.google = google;
 		this.tokens = tokens;
 		this.userService = userService;
 	}
@@ -75,7 +79,19 @@ public class UserController {
 
 	@PostMapping("/login")
 	public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
-		UserResponse response = userService.login(request);
+		return session(userService.login(request));
+	}
+
+	public record GoogleRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(
+			max = 8192) String credential) {
+	}
+
+	@PostMapping("/google")
+	public ResponseEntity<LoginResponse> google(@Valid @RequestBody GoogleRequest request) {
+		return session(google.login(request.credential()));
+	}
+
+	private ResponseEntity<LoginResponse> session(UserResponse response) {
 		var jwt = tokens.issue(response);
 		return ResponseEntity.ok()
 			.cacheControl(org.springframework.http.CacheControl.noStore())

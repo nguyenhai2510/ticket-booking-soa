@@ -170,3 +170,7 @@ Với Compose production, đặt `EVENTPASS_WEB_URL` là địa chỉ HTTPS côn
 Migration V2 đặt email hiện có về trạng thái chưa xác minh khi thêm cột lần đầu. JWT trước V2 yêu cầu đăng nhập lại. Khách có thể xem sự kiện và yêu cầu gửi lại từ hồ sơ trước khi đặt vé. Liên kết xác minh có hạn 24 giờ, đặt lại mật khẩu 30 phút. Mỗi loại dùng một lần, cách nhau ít nhất 60 giây giữa hai lần gửi. Thư được gửi sau khi lưu dữ liệu. Nếu thấy `Account email delivery failed` trong log user-service, kiểm tra SMTP rồi yêu cầu gửi lại.
 
 Để tạo admin đầu tiên, đặt đủ `EVENTPASS_ADMIN_USERNAME`, `EVENTPASS_ADMIN_EMAIL` và `EVENTPASS_ADMIN_PASSWORD`. Bỏ cả ba sau lần khởi tạo. Khi nâng cấp, kiểm tra email trùng nhau sau khi chuyển về chữ thường trước khi chạy migration V1. Rà soát và đổi mật khẩu các tài khoản quản trị cũ.
+
+## Google Login (7.4)
+
+Tạo OAuth Web client với origin chính xác của frontend (local http://localhost:5173). Đặt cùng ID công khai vào EVENTPASS_GOOGLE_CLIENT_ID của User Service và VITE_GOOGLE_CLIENT_ID khi build frontend. Không cần client secret. Thiếu ID thì nút ẩn và API chưa cấu hình trả 503. Cho phép User truy cập HTTPS tới www.googleapis.com. Không thay JWKS bằng nguồn thử khi triển khai. Xem [kiểm tra Google](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) và [phụ thuộc](docs/EXTERNAL-SERVICES.md).
