@@ -1,0 +1,24 @@
+package com.ticketbooking.booking_service.config;
+
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+@Configuration
+public class BookingSchemaGuard {
+
+	@Bean
+	ApplicationRunner verifyActiveBookingIndex(JdbcTemplate jdbc) {
+		return args -> {
+			Integer count = jdbc.queryForObject("""
+					SELECT count(*) FROM pg_indexes
+					WHERE schemaname = current_schema() AND tablename = 'bookings'
+					AND indexname = 'uq_bookings_active_user_event'
+					""", Integer.class);
+			if (count == null || count != 1) {
+				throw new IllegalStateException("Missing booking migration 2026-12-17-active-booking.sql");
+			}
+		};
+	}
+}

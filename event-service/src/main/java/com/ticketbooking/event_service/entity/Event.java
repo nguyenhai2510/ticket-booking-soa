@@ -6,6 +6,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -37,6 +38,13 @@ public class Event {
 
 	@Column(name = "image_url")
 	private String imageUrl;
+
+	@Column(name = "max_tickets_per_order", nullable = false)
+	private Integer maxTicketsPerOrder;
+
+	private Instant salesStartAt;
+
+	private Instant salesEndAt;
 
 	@Version
 	@Column(nullable = false)

@@ -4,9 +4,11 @@
 
 ## Điểm tiếp tục ngày 17/12
 
-**8/29 SubSprint đạt** trên bảng tổng. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5. Sprint 1–5 là nền MVP, không tính vào 29 mục. Nhánh codex/sprint-7-auth chưa merge main.
+**9/29 SubSprint đạt** trên bảng tổng. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 1/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Nhánh codex/sprint-7-auth chưa merge main.
 
-- Tiếp theo 8.1 trên dữ liệu thử. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Đã chặn xác nhận thanh toán mô phỏng. Chưa mở thu tiền.
+- 17/12 · **8.1 đạt ở mức API/tích hợp**, PostgreSQL thử 55432: 9 test Booking, 1 test Event và scripts/check-booking-81.ps1 qua Gateway đạt; hai yêu cầu đồng thời cùng khách/sự kiện kiểm bằng PostgreSQL với Event giả lập. 8.2 còn phải phục hồi PENDING khi kết quả giữ kho không rõ, chống lặp thao tác kho và kiểm thử cạnh tranh kho. Chưa mở thu tiền.
+
+- Tiếp theo 8.2 trên dữ liệu thử. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Đã chặn xác nhận thanh toán mô phỏng. Chưa mở thu tiền.
 - Ngày dưới đây là mục tiêu của một người phát triển, chưa phải cam kết hoàn thành. Nếu thiếu kết nối miễn phí, tiếp tục kiểm thử tích hợp giả lập và ghi rõ phần chưa chứng minh. Không tự chuyển sang gói trả phí.
 - **Sprint 6–11 chỉ kiểm thử API và tích hợp** với dữ liệu thử. Vẫn xây dựng UI, lint và build. 6.4 kiểm tra điều kiện dịch vụ, cấu hình và kết nối kỹ thuật. Không chạy hành trình trình duyệt hay chuyển tiền thật trước Sprint 12.
 - **Sprint 12** tập trung toàn bộ kiểm thử trình duyệt, Google tương tác, kiểm tra mobile, giao dịch thật giá nhỏ và duyệt bàn giao. Chuẩn bị dữ liệu, tài khoản và thời gian sửa lỗi trước ngày này.
@@ -35,7 +37,7 @@
 
 ## 18/12 · Sprint 8 · [Giữ vé 5 phút và nhận tiền qua SePay](https://github.com/nguyenhai2510/ticket-booking-soa/issues/6)
 
-- [ ] **8.1 · Tạo đơn và giữ chỗ** — Sau khi xác nhận thông tin, giữ 5 phút. Một đơn đang chờ mỗi người/sự kiện. Giới hạn mặc định 10 vé, cấu hình theo sự kiện. Chốt giá VND tại lúc mua, không phụ phí.
+- [x] **8.1 · Tạo đơn và giữ chỗ** — Giữ 5 phút, một đơn chờ mỗi người/sự kiện, giới hạn mặc định 10 cấu hình theo sự kiện, chốt giá VND không phụ phí. Test API và tích hợp với PostgreSQL thử đạt. Áp dụng hai migration theo DEPLOYMENT.md trước khi chạy.
 
 - [ ] **8.2 · Đảm bảo tồn kho** — Hủy, hết hạn, khởi động lại và gọi lặp trả vé đúng một lần. 20 yêu cầu tranh 10 vé cuối không vượt kho. Kiểm thử đồng thời với thanh toán.
 

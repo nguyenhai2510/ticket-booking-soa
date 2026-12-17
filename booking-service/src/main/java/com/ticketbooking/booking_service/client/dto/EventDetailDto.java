@@ -1,6 +1,7 @@
 package com.ticketbooking.booking_service.client.dto;
 
 import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -18,6 +19,28 @@ public class EventDetailDto {
 	private LocalDateTime eventDate;
 
 	private String imageUrl;
+
+	private Integer maxTicketsPerOrder;
+
+	private Instant salesStartAt;
+
+	private Instant salesEndAt;
+
+	public Instant getSalesStartAt() { return salesStartAt; }
+
+	public void setSalesStartAt(Instant salesStartAt) { this.salesStartAt = salesStartAt; }
+
+	public Instant getSalesEndAt() { return salesEndAt; }
+
+	public void setSalesEndAt(Instant salesEndAt) { this.salesEndAt = salesEndAt; }
+
+	public Integer getMaxTicketsPerOrder() {
+		return maxTicketsPerOrder;
+	}
+
+	public void setMaxTicketsPerOrder(Integer maxTicketsPerOrder) {
+		this.maxTicketsPerOrder = maxTicketsPerOrder;
+	}
 
 	private List<TicketCategoryDto> ticketCategories = new ArrayList<>();
 

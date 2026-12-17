@@ -70,7 +70,8 @@ public class SagaBookingStore {
 			.orElseThrow(() -> new BookingNotFoundException(bookingId));
 		booking.setStatus(BookingStatus.RESERVED);
 		booking.setReservedUntil(
-				Instant.now().plus(java.time.Duration.ofMinutes(reservationProperties.getTimeoutMinutes())));
+				Instant.now().plus(java.time.Duration.ofMinutes(reservationProperties.getTimeoutMinutes()))
+					.truncatedTo(java.time.temporal.ChronoUnit.MICROS));
 		return BookingMapper.toResponse(bookingRepository.save(booking));
 	}
 

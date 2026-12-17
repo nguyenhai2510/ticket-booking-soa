@@ -22,6 +22,11 @@ public class EventServiceImpl implements EventService {
 	@Override
 	@Transactional
 	public Event createEvent(Event event) {
+		validateSalesWindow(event);
+		if (event.getMaxTicketsPerOrder() == null) {
+			event.setMaxTicketsPerOrder(10);
+		}
+		validateTicketLimit(event.getMaxTicketsPerOrder());
 		// CRITICAL: Set ngược quan hệ event vào từng ticketCategory để foreign key không
 		// bị null
 		if (event.getTicketCategories() != null && !event.getTicketCategories().isEmpty()) {
@@ -58,7 +63,29 @@ public class EventServiceImpl implements EventService {
 		existingEvent.setLocation(updatedEvent.getLocation());
 		existingEvent.setEventDate(updatedEvent.getEventDate());
 		existingEvent.setImageUrl(updatedEvent.getImageUrl());
+		if (updatedEvent.getSalesStartAt() != null || updatedEvent.getSalesEndAt() != null) {
+			validateSalesWindow(updatedEvent);
+			existingEvent.setSalesStartAt(updatedEvent.getSalesStartAt());
+			existingEvent.setSalesEndAt(updatedEvent.getSalesEndAt());
+		}
+		if (updatedEvent.getMaxTicketsPerOrder() != null) {
+			validateTicketLimit(updatedEvent.getMaxTicketsPerOrder());
+			existingEvent.setMaxTicketsPerOrder(updatedEvent.getMaxTicketsPerOrder());
+		}
 		return eventRepository.save(existingEvent);
+	}
+
+	private void validateTicketLimit(Integer limit) {
+		if (limit == null || limit < 1) {
+			throw new IllegalArgumentException("maxTicketsPerOrder must be positive");
+		}
+	}
+
+	private void validateSalesWindow(Event event) {
+		if ((event.getSalesStartAt() == null) != (event.getSalesEndAt() == null)
+				|| (event.getSalesStartAt() != null && !event.getSalesStartAt().isBefore(event.getSalesEndAt()))) {
+			throw new IllegalArgumentException("Sales window must contain a start before its end");
+		}
 	}
 
 	@Override

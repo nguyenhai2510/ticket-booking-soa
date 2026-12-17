@@ -11,6 +11,9 @@ import com.ticketbooking.booking_service.entity.BookingStatus;
 import com.ticketbooking.booking_service.exception.BookingExpiredException;
 import com.ticketbooking.booking_service.exception.BookingNotFoundException;
 import com.ticketbooking.booking_service.exception.InvalidBookingStateException;
+import com.ticketbooking.booking_service.exception.InvalidBookingRequestException;
+import com.ticketbooking.booking_service.exception.InventoryConflictException;
+import com.ticketbooking.booking_service.exception.SagaStepNotReadyException;
 import com.ticketbooking.booking_service.service.BookingExpiryService;
 import com.ticketbooking.booking_service.mapper.BookingMapper;
 import com.ticketbooking.booking_service.repository.BookingRepository;
@@ -20,6 +23,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
 import java.util.UUID;
@@ -64,19 +68,34 @@ public class BookingSagaOrchestrator {
 		BookingValidationService.ValidatedBooking validated = bookingValidationService.validateAgainstEvent(request,
 				event);
 
-		Booking saved = sagaBookingStore.createPending(request.getUserId(), request.getEventId(),
-				validated.totalAmount(), validated.lines());
+		Booking saved;
+		try {
+			saved = sagaBookingStore.createPending(request.getUserId(), request.getEventId(),
+					validated.totalAmount(), validated.lines());
+		}
+		catch (DataIntegrityViolationException ex) {
+			if (ex.getMostSpecificCause().getMessage() != null
+					&& ex.getMostSpecificCause().getMessage().contains("uq_bookings_active_user_event")) {
+				throw new InventoryConflictException("An active booking already exists for this event");
+			}
+			throw ex;
+		}
 
 		List<ValidatedLine> lines = validated.lines();
 		try {
 			eventInventoryClient.reserve(InventoryRequestMapper.fromValidated(saved.getId(), lines));
-			return sagaBookingStore.markReserved(saved.getId());
 		}
-		catch (Exception ex) {
+		catch (InvalidBookingRequestException | InventoryConflictException ex) {
 			log.warn("SAGA reserve failed for booking {}: {}", saved.getId(), ex.getMessage(), ex);
 			sagaBookingStore.markStatus(saved.getId(), BookingStatus.FAILED);
 			throw ex;
 		}
+		catch (Exception ex) {
+			log.error("Reservation outcome unknown for booking {}; retaining PENDING for reconciliation", saved.getId(), ex);
+			throw new SagaStepNotReadyException("Reservation outcome is being investigated");
+		}
+		// A failed local update after a successful remote reserve must never mark the booking FAILED.
+		return sagaBookingStore.markReserved(saved.getId());
 	}
 
 	@Transactional

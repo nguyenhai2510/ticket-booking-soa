@@ -36,7 +36,8 @@ foreach ($port in 8080,8082) {
 $null=Invoke-AccessCheck 8082 POST inventory/reserve 403 $root @{items=@()}
 $null=Invoke-AccessCheck 8080 POST inventory/reserve 404 $root @{items=@()}
 $event=Invoke-AccessCheck 8080 POST events 201 $root @{
-    title="QA $name";location='Test';eventDate='2030-12-31T12:00:00'
+    title="QA $name";location='Test';eventDate='2030-12-31T12:00:00';
+    salesStartAt=[DateTimeOffset]::UtcNow.AddMinutes(-5).ToString('o');salesEndAt=[DateTimeOffset]::UtcNow.AddHours(1).ToString('o')
     ticketCategories=@(@{name='QA';price=10000;totalQuantity=5;availableQuantity=5})
 }
 $detail=Invoke-AccessCheck 8080 GET "events/$($event.id)" 200
