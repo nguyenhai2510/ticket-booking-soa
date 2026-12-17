@@ -98,7 +98,7 @@ public class BookingSagaOrchestrator {
 		return sagaBookingStore.markReserved(saved.getId());
 	}
 
-	@Transactional
+	@Transactional(noRollbackFor = BookingExpiredException.class)
 	public BookingResponse confirmPayment(UUID bookingId, ConfirmPaymentRequest request) {
 		Booking booking = requireReservedBooking(loadBookingWithItems(bookingId), bookingId, "confirm payment");
 
@@ -113,7 +113,7 @@ public class BookingSagaOrchestrator {
 		return BookingMapper.toResponse(bookingRepository.save(booking));
 	}
 
-	@Transactional
+	@Transactional(noRollbackFor = BookingExpiredException.class)
 	public BookingResponse cancelBooking(UUID bookingId) {
 		Booking booking = requireReservedBooking(loadBookingWithItems(bookingId), bookingId, "cancel");
 
@@ -123,7 +123,7 @@ public class BookingSagaOrchestrator {
 	}
 
 	private Booking loadBookingWithItems(UUID bookingId) {
-		return bookingRepository.findByIdWithItems(bookingId)
+		return bookingRepository.findLockedById(bookingId)
 			.orElseThrow(() -> new BookingNotFoundException(bookingId));
 	}
 
@@ -139,7 +139,7 @@ public class BookingSagaOrchestrator {
 	}
 
 	private void compensateInventory(Booking booking) {
-		sagaBookingStore.markStatus(booking.getId(), BookingStatus.COMPENSATING);
+		booking.setStatus(BookingStatus.COMPENSATING);
 		eventInventoryClient.release(InventoryRequestMapper.fromBooking(booking));
 	}
 

@@ -21,6 +21,8 @@ public class BookingExpiryService {
 	private final BookingRepository bookingRepository;
 
 	private final EventInventoryClient eventInventoryClient;
+	@jakarta.persistence.PersistenceContext
+	private jakarta.persistence.EntityManager entityManager;
 
 	public BookingExpiryService(BookingRepository bookingRepository, EventInventoryClient eventInventoryClient) {
 		this.bookingRepository = bookingRepository;
@@ -54,15 +56,16 @@ public class BookingExpiryService {
 
 	@Transactional
 	public Booking expireReservation(Booking booking) {
-		if (booking.getStatus() != BookingStatus.RESERVED) {
-			return booking;
+		Booking locked = bookingRepository.findLockedById(booking.getId()).orElseThrow();
+		// The same persistence context may already contain a pre-lock snapshot.
+		entityManager.refresh(locked, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+		if (!isExpired(locked)) {
+			return locked;
 		}
-		log.info("Expiring reservation for booking {}", booking.getId());
-		booking.setStatus(BookingStatus.COMPENSATING);
-		bookingRepository.save(booking);
-		eventInventoryClient.release(InventoryRequestMapper.fromBooking(booking));
-		booking.setStatus(BookingStatus.CANCELLED);
-		return bookingRepository.save(booking);
+		log.info("Expiring reservation for booking {}", locked.getId());
+		eventInventoryClient.release(InventoryRequestMapper.fromBooking(locked));
+		locked.setStatus(BookingStatus.CANCELLED);
+		return bookingRepository.save(locked);
 	}
 
 }

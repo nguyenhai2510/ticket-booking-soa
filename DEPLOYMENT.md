@@ -2,6 +2,10 @@
 
 ### Migration đặt vé 8.1
 
+**8.2 đang phát triển, chưa triển khai:** migration sổ kho không thể tự xác minh các đơn đã giữ trước khi có sổ. Trước khi chạy phiên bản 8.2 trên bất kỳ dữ liệu hiện hữu nào phải dừng bán và đối soát từng đơn `PENDING`, `RESERVED`, `COMPENSATING` với tồn thực tế; không tự tạo chứng cứ giữ kho hoặc coi đơn cũ là đã trả. Chỉ áp dụng khi quy trình chuyển đổi và kiểm thử khôi phục được hoàn tất.
+
+Xem [quy trình chuyển đổi sổ kho](docs/INVENTORY-UPGRADE.md) và preflight kiểm tra không còn đơn đang xử lý trước khi chạy migration Event. Không dùng phiên bản cũ và mới đồng thời.
+
 Trước khi bật phiên bản có thay đổi 8.1, sao lưu cơ sở dữ liệu; chạy `event-service/migrations/2026-12-17-ticket-limit.sql` trên `db_event` và `booking-service/migrations/2026-12-17-active-booking.sql` trên `db_booking` bằng tài khoản có quyền thay đổi schema. Nếu chỉ mục báo trùng đơn đang xử lý, đối soát từng đơn và kho trước khi chạy lại; không tự xóa đơn. Booking từ chối khởi động khi thiếu chỉ mục. Với database mới, tạo schema trước rồi chạy hai migration. Sự kiện cũ chưa có khoảng mở bán sẽ không nhận đơn đến khi quản trị cấu hình `salesStartAt` và `salesEndAt` (ISO-8601 có múi giờ, bắt đầu trước kết thúc).
 
 Tài liệu này hướng dẫn chi tiết từng bước để triển khai và cập nhật hệ thống **EventPass (Ticket Booking SOA)** trên môi trường thực tế (Production) sử dụng Tên miền riêng và chứng chỉ bảo mật SSL (HTTPS).

@@ -26,8 +26,8 @@ $event = Call-Api POST 'events' 201 $admin.token @{
     title="8.1 $name"; location='Test'; eventDate='2030-12-31T12:00:00'; salesStartAt=$open; salesEndAt=$close; maxTicketsPerOrder=4
     ticketCategories=@(@{name='A';price=10000;totalQuantity=6}, @{name='B';price=20000;totalQuantity=4})
 }
-$a = $event.ticketCategories[0].id
-$b = $event.ticketCategories[1].id
+$a = ($event.ticketCategories | Where-Object name -eq 'A').id
+$b = ($event.ticketCategories | Where-Object name -eq 'B').id
 $order = @{userId=$id;eventId=$event.id;items=@(@{ticketCategoryId=$a;quantity=1},@{ticketCategoryId=$a;quantity=1},@{ticketCategoryId=$b;quantity=1})}
 $tooMany = @{userId=$id;eventId=$event.id;items=@(@{ticketCategoryId=$a;quantity=3},@{ticketCategoryId=$b;quantity=2})}
 $wrongCategory = @{userId=$id;eventId=$event.id;items=@(@{ticketCategoryId=[guid]::NewGuid();quantity=1})}
@@ -43,7 +43,7 @@ $null = Call-Api POST 'bookings' 400 $buyer $closedOrder
 $closedAgain = Call-Api GET "events/$($closed.id)" 200 $null $null
 if ($closedAgain.ticketCategories[0].availableQuantity -ne 3) { throw 'Closed event stock changed' }
 $unchanged = Call-Api GET "events/$($event.id)" 200 $null $null
-if ($unchanged.ticketCategories[0].availableQuantity -ne 6 -or $unchanged.ticketCategories[1].availableQuantity -ne 4) { throw 'Rejected orders changed inventory' }
+if (($unchanged.ticketCategories | Where-Object id -eq $a).availableQuantity -ne 6 -or ($unchanged.ticketCategories | Where-Object id -eq $b).availableQuantity -ne 4) { throw 'Rejected orders changed inventory' }
 $before = [DateTimeOffset]::UtcNow
 $booking = Call-Api POST 'bookings' 201 $buyer $order
 if ($booking.status -ne 'RESERVED' -or $booking.totalAmount -ne 40000 -or $booking.items.Count -ne 2) { throw 'Incorrect order or prices' }
@@ -53,6 +53,6 @@ $again = Call-Api GET "bookings/$($booking.id)" 200 $buyer $null
 if ([DateTimeOffset]$again.reservedUntil -ne $expiry) { throw 'Deadline changed on read' }
 $null = Call-Api POST 'bookings' 409 $buyer $order
 $detail = Call-Api GET "events/$($event.id)" 200 $null $null
-if ($detail.ticketCategories[0].availableQuantity -ne 4 -or $detail.ticketCategories[1].availableQuantity -ne 3) { throw 'Incorrect inventory' }
+if (($detail.ticketCategories | Where-Object id -eq $a).availableQuantity -ne 4 -or ($detail.ticketCategories | Where-Object id -eq $b).availableQuantity -ne 3) { throw 'Incorrect inventory' }
 $null = Call-Api POST "bookings/$($booking.id)/cancel" 200 $buyer $null
 Write-Output 'PASS: sale window, limit, foreign category, server price, 5-minute deadline, duplicate order, multi-category inventory and cancellation.'

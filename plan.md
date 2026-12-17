@@ -6,6 +6,8 @@
 
 **9/29 SubSprint đạt** trên bảng tổng. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 1/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Nhánh codex/sprint-7-auth chưa merge main.
 
+- 17/12 · **8.2 đang làm, chưa đạt**. PostgreSQL thử: 13 test Booking, 6 test Event; 20 yêu cầu qua Gateway tranh 10 vé có 10 đơn thành công, 10 bị từ chối; hồi quy tạo/hủy qua Gateway đạt. Đã mô phỏng khởi động lại Booking sau khi Event giữ kho; hạn phục hồi theo thời điểm giữ ban đầu. Đã kiểm tra preflight dừng khi có đơn cũ đang xử lý và cho qua khi không có. Hủy/hết hạn và xác nhận mô phỏng đã kiểm thử đồng thời; còn kiểm thử cạnh tranh với webhook SePay giả lập sau 8.3. [Quy trình chuyển đổi](docs/INVENTORY-UPGRADE.md) yêu cầu dừng ghi và đối soát đơn cũ trước nâng cấp.
+
 - 17/12 · **8.1 đạt ở mức API/tích hợp**, PostgreSQL thử 55432: 9 test Booking, 1 test Event và scripts/check-booking-81.ps1 qua Gateway đạt; hai yêu cầu đồng thời cùng khách/sự kiện kiểm bằng PostgreSQL với Event giả lập. 8.2 còn phải phục hồi PENDING khi kết quả giữ kho không rõ, chống lặp thao tác kho và kiểm thử cạnh tranh kho. Chưa mở thu tiền.
 
 - Tiếp theo 8.2 trên dữ liệu thử. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Đã chặn xác nhận thanh toán mô phỏng. Chưa mở thu tiền.

@@ -8,6 +8,9 @@ import com.ticketbooking.booking_service.dto.CreateBookingItemRequest;
 import com.ticketbooking.booking_service.dto.CreateBookingRequest;
 import com.ticketbooking.booking_service.entity.BookingStatus;
 import com.ticketbooking.booking_service.saga.BookingSagaOrchestrator;
+import com.ticketbooking.booking_service.saga.SagaBookingStore;
+import com.ticketbooking.booking_service.scheduler.BookingReservationScheduler;
+import com.ticketbooking.booking_service.service.BookingValidationService.ValidatedLine;
 import com.ticketbooking.booking_service.service.BookingQueryService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +37,8 @@ class BookingReservationIntegrationTests {
 	@Autowired BookingSagaOrchestrator saga;
 	@Autowired BookingQueryService query;
 	@Autowired JdbcTemplate db;
+	@Autowired SagaBookingStore store;
+	@Autowired BookingReservationScheduler scheduler;
 	@MockitoBean EventServiceClient events;
 	@MockitoBean EventInventoryClient inventory;
 
@@ -125,6 +130,114 @@ class BookingReservationIntegrationTests {
 			verify(inventory, never()).release(any());
 		}
 		finally {
+			db.update("DELETE FROM booking_items WHERE booking_id IN (SELECT id FROM bookings WHERE user_id = ?)", userId);
+			db.update("DELETE FROM bookings WHERE user_id = ?", userId);
+		}
+	}
+
+	@Test
+	void recoveryUsesOriginalHoldTimeAndAbandonsUnresolvedOldPending() {
+		UUID userId = UUID.randomUUID();
+		UUID eventId = UUID.randomUUID();
+		UUID category = UUID.randomUUID();
+		var recovered = store.createPending(userId, eventId, BigDecimal.TEN,
+				List.of(new ValidatedLine(category, 1, BigDecimal.TEN)));
+		var abandoned = store.createPending(userId, UUID.randomUUID(), BigDecimal.TEN,
+				List.of(new ValidatedLine(category, 1, BigDecimal.TEN)));
+		Instant heldAt = Instant.now().minusSeconds(120).truncatedTo(java.time.temporal.ChronoUnit.MICROS);
+		db.update("UPDATE bookings SET booking_time = ? WHERE id = ?", java.sql.Timestamp.from(heldAt), recovered.getId());
+		db.update("UPDATE bookings SET booking_time = ? WHERE id = ?", java.sql.Timestamp.from(Instant.now().minusSeconds(400)), abandoned.getId());
+		when(inventory.status(recovered.getId())).thenReturn(new EventInventoryClient.ReservationStatus("RESERVED", heldAt));
+		when(inventory.status(abandoned.getId())).thenThrow(new RuntimeException("unknown"));
+		try {
+			scheduler.expireStaleReservations();
+			var result = query.getById(recovered.getId());
+			assertEquals(BookingStatus.RESERVED, result.getStatus());
+			assertEquals(heldAt.plusSeconds(300), result.getReservedUntil());
+			assertEquals("FAILED", db.queryForObject("SELECT status FROM bookings WHERE id = ?", String.class, abandoned.getId()));
+			verify(inventory, atLeastOnce()).abandon(any());
+		}
+		finally {
+			db.update("DELETE FROM booking_items WHERE booking_id IN (SELECT id FROM bookings WHERE user_id = ?)", userId);
+			db.update("DELETE FROM bookings WHERE user_id = ?", userId);
+		}
+	}
+
+	@Test
+	void concurrentCancelAndSimulatedConfirmationHaveOneWinner() throws Exception {
+		UUID userId = UUID.randomUUID();
+		var booking = store.createPending(userId, UUID.randomUUID(), BigDecimal.TEN,
+				List.of(new ValidatedLine(UUID.randomUUID(), 1, BigDecimal.TEN)));
+		store.markReserved(booking.getId());
+		var gate = new CountDownLatch(1);
+		var executor = Executors.newFixedThreadPool(2);
+		try {
+			var cancel = executor.submit(() -> { gate.await(); return saga.cancelBooking(booking.getId()); });
+			var confirm = executor.submit(() -> { gate.await(); return saga.confirmPayment(booking.getId(), null); });
+			gate.countDown();
+			int succeeded = 0;
+			for (var future : List.of(cancel, confirm)) {
+				try { future.get(20, TimeUnit.SECONDS); succeeded++; }
+				catch (java.util.concurrent.ExecutionException ex) {
+					assertTrue(ex.getCause() instanceof com.ticketbooking.booking_service.exception.BookingExpiredException
+							|| ex.getCause() instanceof com.ticketbooking.booking_service.exception.InvalidBookingStateException);
+				}
+			}
+			assertEquals(1, succeeded);
+			verify(inventory, atMost(1)).release(any());
+			String status = db.queryForObject("SELECT status FROM bookings WHERE id = ?", String.class, booking.getId());
+			assertTrue(List.of("CONFIRMED", "CANCELLED").contains(status));
+		}
+		finally {
+			executor.shutdownNow();
+			db.update("DELETE FROM booking_items WHERE booking_id IN (SELECT id FROM bookings WHERE user_id = ?)", userId);
+			db.update("DELETE FROM bookings WHERE user_id = ?", userId);
+		}
+	}
+
+	@Test
+	void compensatingBookingIsRetriedAfterRestart() {
+		UUID userId = UUID.randomUUID();
+		var booking = store.createPending(userId, UUID.randomUUID(), BigDecimal.TEN,
+				List.of(new ValidatedLine(UUID.randomUUID(), 1, BigDecimal.TEN)));
+		db.update("UPDATE bookings SET status = 'COMPENSATING' WHERE id = ?", booking.getId());
+		try {
+			store.recoverCompensating(booking.getId());
+			store.recoverCompensating(booking.getId());
+			assertEquals("CANCELLED", db.queryForObject("SELECT status FROM bookings WHERE id = ?", String.class, booking.getId()));
+			verify(inventory, times(1)).release(any());
+		}
+		finally {
+			db.update("DELETE FROM booking_items WHERE booking_id IN (SELECT id FROM bookings WHERE user_id = ?)", userId);
+			db.update("DELETE FROM bookings WHERE user_id = ?", userId);
+		}
+	}
+
+	@Test
+	void simultaneousExpiryAndCancelReleaseAtMostOnce() throws Exception {
+		UUID userId = UUID.randomUUID();
+		var booking = store.createPending(userId, UUID.randomUUID(), BigDecimal.TEN,
+				List.of(new ValidatedLine(UUID.randomUUID(), 1, BigDecimal.TEN)));
+		store.markReserved(booking.getId());
+		db.update("UPDATE bookings SET reserved_until = ? WHERE id = ?", java.sql.Timestamp.from(Instant.now().minusSeconds(1)), booking.getId());
+		var executor = Executors.newFixedThreadPool(2);
+		var gate = new CountDownLatch(1);
+		try {
+			var expiry = executor.submit(() -> { gate.await(); return query.getById(booking.getId()); });
+			var cancel = executor.submit(() -> { gate.await(); return saga.cancelBooking(booking.getId()); });
+			gate.countDown();
+			for (var future : List.of(expiry, cancel)) {
+				try { future.get(20, TimeUnit.SECONDS); }
+				catch (java.util.concurrent.ExecutionException ex) {
+					assertTrue(ex.getCause() instanceof com.ticketbooking.booking_service.exception.BookingExpiredException
+							|| ex.getCause() instanceof com.ticketbooking.booking_service.exception.InvalidBookingStateException);
+				}
+			}
+			assertEquals("CANCELLED", db.queryForObject("SELECT status FROM bookings WHERE id = ?", String.class, booking.getId()));
+			verify(inventory, times(1)).release(any());
+		}
+		finally {
+			executor.shutdownNow();
 			db.update("DELETE FROM booking_items WHERE booking_id IN (SELECT id FROM bookings WHERE user_id = ?)", userId);
 			db.update("DELETE FROM bookings WHERE user_id = ?", userId);
 		}
