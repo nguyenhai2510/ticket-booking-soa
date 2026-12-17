@@ -7,6 +7,7 @@ import com.ticketbooking.booking_service.dto.CreateBookingRequest;
 import com.ticketbooking.booking_service.repository.BookingRepository;
 import com.ticketbooking.booking_service.saga.BookingSagaOrchestrator;
 import com.ticketbooking.booking_service.service.BookingQueryService;
+import com.ticketbooking.booking_service.service.SepayPaymentService;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -22,7 +23,7 @@ class BookingSessionTests {
 	private final BookingRepository bookings = mock(BookingRepository.class);
 	private final BookingSagaOrchestrator saga = mock(BookingSagaOrchestrator.class);
 	private final BookingQueryService query = mock(BookingQueryService.class);
-	private final BookingController controller = new BookingController(users, bookings, saga, query);
+	private final BookingController controller = new BookingController(users, bookings, saga, query, mock(SepayPaymentService.class));
 
 	@Test
 	void rejectsMissingSessionAndDifferentBuyerBeforeReserving() {

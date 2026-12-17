@@ -78,6 +78,14 @@ public class GatewayConfig {
 	}
 
 	@Bean
+	public RouterFunction<ServerResponse> sepayWebhookRoute() {
+		return GatewayRouterFunctions.route("sepay-webhook-route")
+			.route(path("/api/webhooks/sepay"), HandlerFunctions.http())
+			.filter(LoadBalancerFilterFunctions.lb("booking-service"))
+			.build();
+	}
+
+	@Bean
 	public RouterFunction<ServerResponse> userServiceRoutes() {
 		return GatewayRouterFunctions.route("user-service-route")
 			.route(path("/api/users/**"), HandlerFunctions.http())

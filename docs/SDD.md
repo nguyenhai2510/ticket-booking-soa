@@ -51,7 +51,7 @@ Java 17, Spring Boot, React, TypeScript, Vite và PostgreSQL. Gateway dùng Java
 | POST /api/inventory/reserve và /api/inventory/release | Nội bộ giữa Booking và Event. Không có route công khai cho inventory. Event kiểm tra X-Inventory-Key riêng cho Booking, thiếu khóa thì từ chối. |
 | POST /api/bookings/{id}/confirm-payment | Đường mô phỏng MVP. Gateway và Booking trả 403 từ 7.5. Không sử dụng làm bằng chứng trả tiền. |
 
-Các API webhook, đối soát, danh sách vé, tải vé, gửi lại, báo cáo và CSV là **hợp đồng dự kiến**. Chốt đường dẫn, payload và cơ chế xác thực khi tích hợp. Không để client quyết định vai trò, tiền, giá, số vé đã phát hoặc kết quả thanh toán.
+Webhook và thông tin QR của 8.3 được mô tả tại mục 4. Các API đối soát, danh sách vé, tải vé, gửi lại, báo cáo và CSV vẫn là **hợp đồng dự kiến**. Không để client quyết định vai trò, tiền, giá, số vé đã phát hoặc kết quả thanh toán.
 
 ### Phiên và liên kết tài khoản
 
@@ -82,6 +82,8 @@ stateDiagram-v2
 5. Saga hiện có thể gặp lỗi sau khi Event giữ kho mà Booking chưa ghi RESERVED. Sprint 8 cần đối chiếu kết quả theo định danh thao tác, phục hồi đơn dở sau restart, thử lại bù trừ có kiểm soát. Không cộng kho khi chưa có bằng chứng đã giữ. Không giả định timeout đồng nghĩa giữ thất bại.
 
 ## 4. Nhận tiền, đối soát và phát vé · R06–R08
+
+18/12 · 8.3: `GET /api/bookings/{id}/payment-info` yêu cầu quyền chủ đơn hoặc ADMIN, cung cấp ngân hàng, tài khoản, số tiền, nội dung và URL ảnh QR khi đơn còn giữ. `POST /api/webhooks/sepay` qua Gateway kiểm API Key tại Booking và trả 201 sau khi ghi; khóa và tài khoản chưa cấu hình thì từ chối. Transaction `id` duy nhất trong PostgreSQL. Chỉ xác nhận khi tài khoản, ngân hàng, chiều, nội dung, số tiền, thời điểm và bằng chứng kho khớp; các trường hợp khác lưu REVIEW. Lỗi gọi kho trả 503 và rollback để retry. Không dùng endpoint xác nhận mô phỏng. Nguồn tiền đúng hạn báo chậm hoặc đơn đã hủy chưa được tự giữ lại; xử lý thuộc 8.4. Chưa kết nối tiền thật hay phát vé.
 
 ```mermaid
 sequenceDiagram

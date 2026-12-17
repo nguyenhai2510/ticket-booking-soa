@@ -2,15 +2,15 @@
 
 [SRD](docs/SRD.md) · [SDD](docs/SDD.md) · [Kiểm thử](docs/TEST-PLAN.md) · [Bảng tổng #3](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3)
 
-## Điểm tiếp tục ngày 17/12
+## Điểm tiếp tục ngày 18/12
 
-**9/29 SubSprint đạt** trên bảng tổng. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 1/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Nhánh codex/sprint-7-auth chưa merge main.
+**11/29 SubSprint đạt** trên bảng tổng. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 3/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Nhánh codex/sprint-7-auth chưa merge main.
 
-- 17/12 · **8.2 đang làm, chưa đạt**. PostgreSQL thử: 13 test Booking, 6 test Event; 20 yêu cầu qua Gateway tranh 10 vé có 10 đơn thành công, 10 bị từ chối; hồi quy tạo/hủy qua Gateway đạt. Đã mô phỏng khởi động lại Booking sau khi Event giữ kho; hạn phục hồi theo thời điểm giữ ban đầu. Đã kiểm tra preflight dừng khi có đơn cũ đang xử lý và cho qua khi không có. Hủy/hết hạn và xác nhận mô phỏng đã kiểm thử đồng thời; còn kiểm thử cạnh tranh với webhook SePay giả lập sau 8.3. [Quy trình chuyển đổi](docs/INVENTORY-UPGRADE.md) yêu cầu dừng ghi và đối soát đơn cũ trước nâng cấp.
+- 18/12 · **8.2 và 8.3 đạt ở mức API/tích hợp giả lập**: 37 test Booking, 6 Event, 1 Gateway; `scripts/check-sepay-83.ps1` thử webhook cạnh tranh hủy/hết hạn qua Gateway, với Event và PostgreSQL thử. Hai ca cạnh tranh lặp 10 lần mỗi ca với Event giả lập trong test Booking. Webhook lặp, khóa sai, sai tiền/tài khoản/chiều, kho trả và lỗi kho đã thử. SePay thật, quét QR và tiền thật chưa thử. [Quy trình chuyển đổi](docs/INVENTORY-UPGRADE.md) yêu cầu dừng ghi và đối soát đơn cũ trước nâng cấp.
 
 - 17/12 · **8.1 đạt ở mức API/tích hợp**, PostgreSQL thử 55432: 9 test Booking, 1 test Event và scripts/check-booking-81.ps1 qua Gateway đạt; hai yêu cầu đồng thời cùng khách/sự kiện kiểm bằng PostgreSQL với Event giả lập. 8.2 còn phải phục hồi PENDING khi kết quả giữ kho không rõ, chống lặp thao tác kho và kiểm thử cạnh tranh kho. Chưa mở thu tiền.
 
-- Tiếp theo 8.3 trên dữ liệu thử, sau đó kiểm tra webhook cạnh tranh hủy/hết hạn để hoàn tất 8.2. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Đã chặn xác nhận thanh toán mô phỏng. Chưa mở thu tiền.
+- Tiếp theo 8.4 trên dữ liệu thử. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Đã chặn xác nhận thanh toán mô phỏng. Chưa mở thu tiền.
 - Ngày dưới đây là mục tiêu của một người phát triển, chưa phải cam kết hoàn thành. Nếu thiếu kết nối miễn phí, tiếp tục kiểm thử tích hợp giả lập và ghi rõ phần chưa chứng minh. Không tự chuyển sang gói trả phí.
 - **Sprint 6–11 chỉ kiểm thử API và tích hợp** với dữ liệu thử. Vẫn xây dựng UI, lint và build. 6.4 kiểm tra điều kiện dịch vụ, cấu hình và kết nối kỹ thuật. Không chạy hành trình trình duyệt hay chuyển tiền thật trước Sprint 12.
 - **Sprint 12** tập trung toàn bộ kiểm thử trình duyệt, Google tương tác, kiểm tra mobile, giao dịch thật giá nhỏ và duyệt bàn giao. Chuẩn bị dữ liệu, tài khoản và thời gian sửa lỗi trước ngày này.
@@ -41,9 +41,9 @@
 
 - [x] **8.1 · Tạo đơn và giữ chỗ** — Giữ 5 phút, một đơn chờ mỗi người/sự kiện, giới hạn mặc định 10 cấu hình theo sự kiện, chốt giá VND không phụ phí. Test API và tích hợp với PostgreSQL thử đạt. Áp dụng hai migration theo DEPLOYMENT.md trước khi chạy.
 
-- [ ] **8.2 · Đảm bảo tồn kho** — Hủy, hết hạn, khởi động lại và gọi lặp trả vé đúng một lần. 20 yêu cầu tranh 10 vé cuối không vượt kho. Kiểm thử đồng thời với thanh toán.
+- [x] **8.2 · Đảm bảo tồn kho** — Hủy, hết hạn, khởi động lại và gọi lặp trả vé đúng một lần. 20 yêu cầu tranh 10 vé cuối không vượt kho. Kiểm thử cạnh tranh với webhook giả lập qua Gateway.
 
-- [ ] **8.3 · SePay Free** — QR riêng cho đơn, sao chép thông tin chuyển khoản. Xác thực webhook, đối chiếu tiền vào, mã đơn, số tiền, thời điểm. Lưu giao dịch duy nhất. Kiểm thử tích hợp bằng thông báo giả lập, tự xác nhận độc lập với trình duyệt. Thử giao dịch thật giá nhỏ tại 12.1.
+- [x] **8.3 · SePay Free** — API cấp URL QR và thông tin chuyển khoản riêng cho đơn. Xác thực webhook, đối chiếu tiền vào, mã, tài khoản, ngân hàng, số tiền, thời điểm và kho; lưu giao dịch duy nhất. Kiểm thử tích hợp bằng thông báo giả lập. UI sao chép thuộc 9.2, giao dịch thật giá nhỏ thuộc 12.1.
 
 - [ ] **8.4 · Đối soát** — Tiền đúng hạn báo chậm thì thử giữ lại đủ vé nếu đã giải phóng. Thiếu vé, sai mã, sai số tiền, chuyển thừa lần hoặc tiền vào sau hạn chuyển đối soát. Admin xử lý có lý do, người thực hiện và thời điểm.
 

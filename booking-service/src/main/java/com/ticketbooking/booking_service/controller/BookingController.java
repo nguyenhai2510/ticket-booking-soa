@@ -8,6 +8,7 @@ import com.ticketbooking.booking_service.dto.BookingResponse;
 import com.ticketbooking.booking_service.dto.CreateBookingRequest;
 import com.ticketbooking.booking_service.saga.BookingSagaOrchestrator;
 import com.ticketbooking.booking_service.service.BookingQueryService;
+import com.ticketbooking.booking_service.service.SepayPaymentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,13 +27,15 @@ public class BookingController {
 	private final UserServiceClient users;
 
 	private final BookingRepository bookings;
+	private final SepayPaymentService payments;
 
 	public BookingController(UserServiceClient users, BookingRepository bookings,
-			BookingSagaOrchestrator sagaOrchestrator, BookingQueryService bookingQueryService) {
+			BookingSagaOrchestrator sagaOrchestrator, BookingQueryService bookingQueryService, SepayPaymentService payments) {
 		this.users = users;
 		this.bookings = bookings;
 		this.sagaOrchestrator = sagaOrchestrator;
 		this.bookingQueryService = bookingQueryService;
+		this.payments = payments;
 	}
 
 	@PostMapping
@@ -55,6 +58,13 @@ public class BookingController {
 			@PathVariable UUID id) {
 		requireAccess(authorization, id);
 		return ResponseEntity.ok(bookingQueryService.getById(id));
+	}
+
+	@GetMapping("/{id}/payment-info")
+	public SepayPaymentService.PaymentInstructions paymentInfo(@RequestHeader(value = "Authorization", required = false) String authorization,
+			@PathVariable UUID id) {
+		requireAccess(authorization, id);
+		return payments.instructions(bookingQueryService.getById(id));
 	}
 
 	@PostMapping("/{id}/confirm-payment")

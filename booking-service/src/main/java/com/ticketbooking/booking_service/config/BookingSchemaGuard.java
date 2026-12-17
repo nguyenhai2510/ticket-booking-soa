@@ -4,12 +4,13 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.beans.factory.annotation.Value;
 
 @Configuration
 public class BookingSchemaGuard {
 
 	@Bean
-	ApplicationRunner verifyActiveBookingIndex(JdbcTemplate jdbc) {
+	ApplicationRunner verifyActiveBookingIndex(JdbcTemplate jdbc, @Value("${eventpass.sepay.api-key:}") String webhookKey) {
 		return args -> {
 			Integer count = jdbc.queryForObject("""
 					SELECT count(*) FROM pg_indexes
@@ -18,6 +19,10 @@ public class BookingSchemaGuard {
 					""", Integer.class);
 			if (count == null || count != 1) {
 				throw new IllegalStateException("Missing booking migration 2026-12-17-active-booking.sql");
+			}
+			if (!webhookKey.isBlank()
+					&& jdbc.queryForObject("SELECT to_regclass('sepay_transactions')::text", String.class) == null) {
+				throw new IllegalStateException("Missing booking migration 2026-12-18-sepay-transactions.sql");
 			}
 		};
 	}

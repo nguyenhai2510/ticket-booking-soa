@@ -6,6 +6,10 @@
 
 Xem [quy trình chuyển đổi sổ kho](docs/INVENTORY-UPGRADE.md) và preflight kiểm tra không còn đơn đang xử lý trước khi chạy migration Event. Không dùng phiên bản cũ và mới đồng thời.
 
+### SePay · đang kiểm thử giả lập
+
+Chạy `booking-service/migrations/2026-12-18-sepay-transactions.sql` trên `db_booking`. Cấu hình riêng `EVENTPASS_SEPAY_API_KEY`, `EVENTPASS_SEPAY_ACCOUNT`, `EVENTPASS_SEPAY_BANK`; để trống sẽ từ chối webhook. Tạo webhook SePay định dạng JSON, dùng API Key, HTTPS và đường dẫn `/api/webhooks/sepay`, bật retry khi HTTP ngoài 2xx. Hệ thống trả 201 khi đã ghi nhận; khoản sai hoặc đến khi kho không còn giữ được lưu REVIEW để đối soát. Chưa mở nhận tiền thật cho tới khi hoàn thành phát vé, đối soát, cấu hình và nghiệm thu Sprint 12. Thời gian giao dịch SePay không có múi giờ được diễn giải theo Asia/Ho_Chi_Minh và so sánh ở độ chính xác giây; giây trùng hạn giữ được chuyển đối soát.
+
 Trước khi bật phiên bản có thay đổi 8.1, sao lưu cơ sở dữ liệu; chạy `event-service/migrations/2026-12-17-ticket-limit.sql` trên `db_event` và `booking-service/migrations/2026-12-17-active-booking.sql` trên `db_booking` bằng tài khoản có quyền thay đổi schema. Nếu chỉ mục báo trùng đơn đang xử lý, đối soát từng đơn và kho trước khi chạy lại; không tự xóa đơn. Booking từ chối khởi động khi thiếu chỉ mục. Với database mới, tạo schema trước rồi chạy hai migration. Sự kiện cũ chưa có khoảng mở bán sẽ không nhận đơn đến khi quản trị cấu hình `salesStartAt` và `salesEndAt` (ISO-8601 có múi giờ, bắt đầu trước kết thúc).
 
 Tài liệu này hướng dẫn chi tiết từng bước để triển khai và cập nhật hệ thống **EventPass (Ticket Booking SOA)** trên môi trường thực tế (Production) sử dụng Tên miền riêng và chứng chỉ bảo mật SSL (HTTPS).
