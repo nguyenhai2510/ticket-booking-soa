@@ -37,10 +37,6 @@ export interface CreateBookingPayload {
   items: CreateBookingItem[];
 }
 
-export interface ConfirmPaymentPayload {
-  paymentMethod?: string;
-  simulateFailure?: boolean;
-}
 
 export const bookingService = {
   createBooking: async (payload: CreateBookingPayload): Promise<Booking> => {
@@ -49,13 +45,6 @@ export const bookingService = {
 
   getBooking: async (id: string): Promise<Booking> => {
     return await axiosClient.get(`/api/bookings/${id}`);
-  },
-
-  confirmPayment: async (
-    id: string,
-    payload?: ConfirmPaymentPayload,
-  ): Promise<Booking> => {
-    return await axiosClient.post(`/api/bookings/${id}/confirm-payment`, payload ?? {});
   },
 
   cancelBooking: async (id: string): Promise<Booking> => {

@@ -54,7 +54,7 @@ class BookingSessionTests {
 		when(users.currentUser("Bearer session")).thenReturn(user);
 		assertThrows(ResponseStatusException.class, () -> controller.getBooking("Bearer session", order));
 		assertThrows(ResponseStatusException.class, () -> controller.cancelBooking("Bearer session", order));
-		assertThrows(ResponseStatusException.class, () -> controller.confirmPayment("Bearer session", order, null));
+		assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class, controller::confirmPayment).getStatusCode());
 		verifyNoInteractions(saga, query);
 		when(bookings.existsByIdAndUserId(order, user.getId())).thenReturn(true);
 		controller.getBooking("Bearer session", order);

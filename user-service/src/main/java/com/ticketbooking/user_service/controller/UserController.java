@@ -35,7 +35,16 @@ public class UserController {
 
 	private final GoogleLogin google;
 
-	public UserController(UserService userService, SessionTokens tokens, GoogleLogin google) {
+	private final com.ticketbooking.user_service.service.AccessAudit audit;
+
+	@GetMapping("/{id}/access-history")
+	public java.util.List<java.util.Map<String, Object>> history(@PathVariable UUID id) {
+		return audit.history(id);
+	}
+
+	public UserController(UserService userService, SessionTokens tokens, GoogleLogin google,
+			com.ticketbooking.user_service.service.AccessAudit audit) {
+		this.audit = audit;
 		this.google = google;
 		this.tokens = tokens;
 		this.userService = userService;
@@ -59,15 +68,15 @@ public class UserController {
 	}
 
 	@PostMapping
-	public ResponseEntity<UserResponse> createUser(@Valid @RequestBody CreateUserRequest request) {
-		UserResponse response = userService.createUser(request);
+	public ResponseEntity<UserResponse> createUser(@Valid @RequestBody CreateUserRequest request, Principal principal) {
+		UserResponse response = userService.createUser(request, UUID.fromString(principal.getName()));
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<UserResponse> updateUser(@PathVariable UUID id,
-			@Valid @RequestBody UpdateUserRequest request) {
-		UserResponse response = userService.updateUser(id, request);
+	public ResponseEntity<UserResponse> updateUser(@PathVariable UUID id, @Valid @RequestBody UpdateUserRequest request,
+			Principal principal) {
+		UserResponse response = userService.updateUser(id, request, UUID.fromString(principal.getName()));
 		return ResponseEntity.ok(response);
 	}
 

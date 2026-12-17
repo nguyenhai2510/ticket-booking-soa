@@ -7,7 +7,7 @@ services:
       dockerfile: Dockerfile
     container_name: eureka-server
     ports:
-      - "8761:8761"
+      - "127.0.0.1:8761:8761"
     environment:
       - PORT=8761
       # JVM flags: Limit memory footprint to prevent container OOM
@@ -51,9 +51,10 @@ services:
       dockerfile: Dockerfile
     container_name: user-service
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081"
     environment:
       - PORT=8081
+      - EVENTPASS_GOOGLE_CLIENT_ID=${EVENTPASS_GOOGLE_CLIENT_ID:-}
       - EVENTPASS_WEB_URL=${EVENTPASS_WEB_URL:?Set frontend public URL}
       - EVENTPASS_MAIL_FROM=${EVENTPASS_MAIL_FROM:?Set sender address}
       - SMTP_HOST=${SMTP_HOST:?Set mail host}
@@ -87,9 +88,10 @@ services:
       dockerfile: Dockerfile
     container_name: event-service
     ports:
-      - "8082:8082"
+      - "127.0.0.1:8082:8082"
     environment:
       - PORT=8082
+      - EVENTPASS_INVENTORY_KEY=${EVENTPASS_INVENTORY_KEY:?Set shared random inventory key}
       - SPRING_DATASOURCE_URL=${EVENT_DB_URL}
       - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
@@ -111,9 +113,10 @@ services:
       dockerfile: Dockerfile
     container_name: booking-service
     ports:
-      - "8083:8083"
+      - "127.0.0.1:8083:8083"
     environment:
       - PORT=8083
+      - EVENTPASS_INVENTORY_KEY=${EVENTPASS_INVENTORY_KEY:?Set shared random inventory key}
       - SPRING_DATASOURCE_URL=${BOOKING_DB_URL}
       - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}

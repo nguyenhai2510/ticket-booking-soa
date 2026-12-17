@@ -5,7 +5,6 @@ import com.ticketbooking.booking_service.client.dto.UserDto;
 import com.ticketbooking.booking_service.repository.BookingRepository;
 import org.springframework.web.server.ResponseStatusException;
 import com.ticketbooking.booking_service.dto.BookingResponse;
-import com.ticketbooking.booking_service.dto.ConfirmPaymentRequest;
 import com.ticketbooking.booking_service.dto.CreateBookingRequest;
 import com.ticketbooking.booking_service.saga.BookingSagaOrchestrator;
 import com.ticketbooking.booking_service.service.BookingQueryService;
@@ -59,12 +58,8 @@ public class BookingController {
 	}
 
 	@PostMapping("/{id}/confirm-payment")
-	public ResponseEntity<BookingResponse> confirmPayment(@RequestHeader(value = "Authorization", required = false) String authorization,
-			@PathVariable UUID id,
-			@RequestBody(required = false) ConfirmPaymentRequest request) {
-		ConfirmPaymentRequest body = request != null ? request : new ConfirmPaymentRequest();
-		requireAccess(authorization, id);
-		return ResponseEntity.ok(sagaOrchestrator.confirmPayment(id, body));
+	public void confirmPayment() {
+		throw new ResponseStatusException(HttpStatus.FORBIDDEN);
 	}
 
 	@PostMapping("/{id}/cancel")

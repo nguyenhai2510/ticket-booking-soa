@@ -44,6 +44,16 @@ public class User {
 
 	private boolean emailVerified;
 
+	private boolean locked;
+
+	public boolean isLocked() {
+		return locked;
+	}
+
+	public void setLocked(boolean locked) {
+		this.locked = locked;
+	}
+
 	private int sessionVersion;
 
 	private String verificationHash;

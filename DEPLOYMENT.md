@@ -174,3 +174,9 @@ Migration V2 đặt email hiện có về trạng thái chưa xác minh khi thê
 ## Google Login (7.4)
 
 Tạo OAuth Web client với origin chính xác của frontend (local http://localhost:5173). Đặt cùng ID công khai vào EVENTPASS_GOOGLE_CLIENT_ID của User Service và VITE_GOOGLE_CLIENT_ID khi build frontend. Không cần client secret. Thiếu ID thì nút ẩn và API chưa cấu hình trả 503. Cho phép User truy cập HTTPS tới www.googleapis.com. Không thay JWKS bằng nguồn thử khi triển khai. Xem [kiểm tra Google](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) và [phụ thuộc](docs/EXTERNAL-SERVICES.md).
+
+## Phân quyền và API kho (7.5)
+
+Đặt cùng EVENTPASS_INVENTORY_KEY cho Booking và Event kể cả khi chạy Maven cục bộ. Tạo một lần bằng `openssl rand -hex 32` và lưu vào kho bí mật của môi trường. Không ghi vào .env đang được Git theo dõi. Thiếu khóa hoặc khóa ngắn hơn 32 byte khiến Event từ chối mọi yêu cầu giữ/trả. Khởi động lại cả hai dịch vụ khi đổi khóa. Chỉ truyền header nội bộ trên mạng riêng được bảo vệ. Không đưa khóa vào frontend, không dùng chung với JWT.
+
+Compose production chỉ publish Eureka và ba service trên loopback. Gateway 8080 cần được đặt sau HTTPS và giới hạn truy cập tại firewall. Cấu hình EVENTPASS_GOOGLE_CLIENT_ID tùy chọn. Không mở thu tiền trước khi kiểm chứng webhook. Xem [ma trận kiểm thử](docs/TEST-PLAN.md) để chạy lại kịch bản phân quyền.

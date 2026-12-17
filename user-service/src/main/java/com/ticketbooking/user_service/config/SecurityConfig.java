@@ -42,7 +42,8 @@ public class SecurityConfig {
 						var account = users.findById(UUID.fromString(token.getSubject()))
 							.orElseThrow(() -> new InvalidBearerTokenException("Account unavailable"));
 						Number version = token.getClaim("version");
-						if (version == null || version.intValue() != account.getSessionVersion()) {
+						if (account.isLocked() || version == null
+								|| version.intValue() != account.getSessionVersion()) {
 							throw new InvalidBearerTokenException("Session revoked");
 						}
 						var role = new SimpleGrantedAuthority("ROLE_" + account.getRole());

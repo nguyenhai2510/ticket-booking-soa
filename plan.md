@@ -2,11 +2,11 @@
 
 [SRD](docs/SRD.md) · [SDD](docs/SDD.md) · [Kiểm thử](docs/TEST-PLAN.md) · [Bảng tổng #3](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3)
 
-## Điểm tiếp tục ngày 16/12
+## Điểm tiếp tục ngày 17/12
 
-**7/29 SubSprint đạt** trên bảng tổng. Sprint 6 đạt 3/4, Sprint 7 đạt 4/5. Sprint 1–5 là nền MVP, không tính vào 29 mục. Nhánh codex/sprint-7-auth chưa merge main.
+**8/29 SubSprint đạt** trên bảng tổng. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5. Sprint 1–5 là nền MVP, không tính vào 29 mục. Nhánh codex/sprint-7-auth chưa merge main.
 
-- Đang làm 7.5. 6.4 chờ xác nhận dịch vụ. Không mở thu tiền khi khách còn tự xác nhận đơn.
+- Tiếp theo 8.1 trên dữ liệu thử. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Đã chặn xác nhận thanh toán mô phỏng. Chưa mở thu tiền.
 - Ngày dưới đây là mục tiêu của một người phát triển, chưa phải cam kết hoàn thành. Nếu thiếu kết nối miễn phí, tiếp tục kiểm thử tích hợp giả lập và ghi rõ phần chưa chứng minh. Không tự chuyển sang gói trả phí.
 - **Sprint 6–11 chỉ kiểm thử API và tích hợp** với dữ liệu thử. Vẫn xây dựng UI, lint và build. 6.4 kiểm tra điều kiện dịch vụ, cấu hình và kết nối kỹ thuật. Không chạy hành trình trình duyệt hay chuyển tiền thật trước Sprint 12.
 - **Sprint 12** tập trung toàn bộ kiểm thử trình duyệt, Google tương tác, kiểm tra mobile, giao dịch thật giá nhỏ và duyệt bàn giao. Chuẩn bị dữ liệu, tài khoản và thời gian sửa lỗi trước ngày này.
@@ -31,7 +31,7 @@
 
 - [x] **7.4 · Google Login** — Kiểm tra token Google phía server, email đã xác minh, xử lý tài khoản trùng. Kiểm thử luồng thành công, từ chối token sai bằng dữ liệu tích hợp. Đăng nhập tương tác bằng tài khoản thật ở 12.2. 16/12 · 13 test User đạt với PostgreSQL và JWKS cục bộ, lint/build đạt. Email trùng trả 409.
 
-- [ ] **7.5 · Phân quyền và kiểm thử** — CUSTOMER chỉ truy cập dữ liệu của mình. ADMIN quản lý quyền, khóa tài khoản có nhật ký. Bảo vệ gateway, service, API nội bộ và ngăn khách tự xác nhận thanh toán. Test gọi trực tiếp, sai vai trò, đơn người khác và tài khoản bị khóa.
+- [x] **7.5 · Phân quyền và kiểm thử** — CUSTOMER chỉ truy cập dữ liệu của mình. ADMIN quản lý quyền, khóa tài khoản có nhật ký. Bảo vệ gateway, service, API nội bộ và ngăn khách tự xác nhận thanh toán. Test gọi trực tiếp, sai vai trò, đơn người khác và tài khoản bị khóa. 17/12 · 18 test Maven đạt, 50 yêu cầu HTTP qua scripts/check-access.ps1 đạt, lint/build và kiểm tra cấu hình Compose đạt. Cần EVENTPASS_INVENTORY_KEY khi chạy Event và Booking.
 
 ## 18/12 · Sprint 8 · [Giữ vé 5 phút và nhận tiền qua SePay](https://github.com/nguyenhai2510/ticket-booking-soa/issues/6)
 

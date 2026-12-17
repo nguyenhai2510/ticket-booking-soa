@@ -13,9 +13,15 @@
 | Mốc | Bằng chứng | Giới hạn |
 |---|---|---|
 | 6.1–6.2 | PostgreSQL, kiểm thử khởi tạo 5 module, build/lint, duyệt 4 mẫu desktop | Chưa xác nhận toàn hệ thống qua Gateway. Duyệt mẫu chưa phải nghiệm thu giao diện chạy thật. |
+| 6.3 · 2b79520 | scripts/check-gateway.ps1 thấy 4/4 UP và danh sách sự kiện 200. Chi tiết sự kiện thử đạt ở 7.5. | Chưa kiểm tra nháp |
+| 6.4 · a54ef76 | [Kiểm tra kết nối](EXTERNAL-SERVICES.md), chủ tài khoản đã xác nhận Free và liên kết VPBank | Chưa đủ điều kiện đóng |
 | 7.1 · 1e26486 | 6 test User, tên/email, email trùng, admin ban đầu | Chưa chứng minh Google hay khóa tài khoản |
 | 7.2 · 3fa45fb | 7 test User, 3 Booking, kiểm tra phiên với storage mô phỏng | Chưa chạy trình duyệt |
 | 7.3 · 9a186ad | 11 test User, 3 Booking, lint và build đạt. AccountLinkTests dùng MockMvc, PostgreSQL và GreenMail, gồm gửi lại, hết hạn, dùng sai, dùng lại, hai yêu cầu đồng thời và thu hồi JWT. | BookingSessionTests giả lập client User. Chưa thử SMTP ngoài, trình duyệt hay xuyên Gateway. |
+| 7.4 · 65566cd | 13 test User, ký RSA và phục vụ JWKS cục bộ, MockMvc và PostgreSQL. Frontend lint/build đạt. | Google tương tác chờ 12.2 |
+| 7.5 · scripts/check-access.ps1 | 13 User, 3 Booking, 1 Gateway, 1 Event. 50 yêu cầu HTTP đạt qua 8080 và trực tiếp 8081–8083, gồm hủy trả kho, xác nhận mô phỏng trả 403 cả khi không có body, khóa và đổi quyền có lịch sử. Lint/build đạt. | JWT hết hạn thử ở MockMvc. Dữ liệu thử, đánh dấu xác minh bằng fixture. Chưa chạy Compose production, chỉ kiểm tra cấu hình. |
+
+Chạy lại trên máy thử biệt lập với PowerShell 7, Docker eventpass-test-postgres cổng 55432, ba DB thử, SMTP cục bộ, admin thử, khóa kho chung và năm module trỏ đúng môi trường. Từ thư mục gốc chạy `./scripts/check-gateway.ps1` rồi `./scripts/check-access.ps1 -TestAdmin (Get-Credential)`. Script tạo dữ liệu mới và giữ lại để đối chiếu. Không chạy trên DB thật.
 
 Số test ở mỗi mốc là kết quả bộ test tại mốc đó, không cộng dồn. Bảng dưới là kịch bản cần chứng minh, không phải báo cáo đã chạy.
 

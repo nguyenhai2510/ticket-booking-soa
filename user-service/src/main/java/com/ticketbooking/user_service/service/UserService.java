@@ -25,7 +25,11 @@ public class UserService {
 
 	private final AccountLinks links;
 
-	public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, AccountLinks links) {
+	private final AccessAudit audit;
+
+	public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, AccountLinks links,
+			AccessAudit audit) {
+		this.audit = audit;
 		this.links = links;
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
@@ -53,7 +57,7 @@ public class UserService {
 	}
 
 	@Transactional
-	public UserResponse createUser(CreateUserRequest request) {
+	public UserResponse createUser(CreateUserRequest request, UUID actor) {
 		if (userRepository.existsByUsername(request.getUsername())) {
 			throw new DuplicateUserException("Username da ton tai!");
 		}
@@ -68,6 +72,7 @@ public class UserService {
 		user.setRole(request.getRole());
 
 		User savedUser = userRepository.save(user);
+		audit.record(actor, savedUser, null, null);
 		if (!savedUser.isEmailVerified())
 			links.sendVerification(savedUser);
 		return new UserResponse(savedUser);
@@ -83,7 +88,7 @@ public class UserService {
 	}
 
 	@Transactional
-	public UserResponse updateUser(UUID id, UpdateUserRequest request) {
+	public UserResponse updateUser(UUID id, UpdateUserRequest request, UUID actor) {
 		User user = userRepository.findLockedById(id).orElseThrow(() -> new UserNotFoundException(id));
 
 		if (request.getUsername() != null && !request.getUsername().isBlank()
@@ -103,8 +108,18 @@ public class UserService {
 			links.sendVerification(user);
 		}
 
+		String oldRole = user.getRole();
+		boolean oldLocked = user.isLocked();
+		if (request.getLocked() != null)
+			user.setLocked(request.getLocked());
 		if (request.getRole() != null && !request.getRole().isBlank()) {
 			user.setRole(request.getRole());
+		}
+		if (!oldRole.equals(user.getRole()) || oldLocked != user.isLocked()) {
+			if (actor.equals(id))
+				throw new IllegalArgumentException("Không thể tự khóa hoặc đổi quyền của mình.");
+			user.revokeSessions();
+			audit.record(actor, user, oldRole, oldLocked);
 		}
 
 		User savedUser = userRepository.save(user);
@@ -125,7 +140,7 @@ public class UserService {
 			.orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException(
 					"Thông tin đăng nhập không đúng."));
 
-		if ("{disabled}".equals(user.getPassword())
+		if (user.isLocked() || "{disabled}".equals(user.getPassword())
 				|| !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
 			throw new org.springframework.security.authentication.BadCredentialsException(
 					"Thông tin đăng nhập không đúng.");

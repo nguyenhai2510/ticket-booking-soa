@@ -1,10 +1,10 @@
 # EventPass · SDD — Thiết kế hệ thống
 
-Bản 1.0 · 16/12/2026 · Đối chiếu mã tại [9a186ad](https://github.com/nguyenhai2510/ticket-booking-soa/commit/9a186ad0f83d7009aace5cd8578501645ebfb7aa) trên nhánh codex/sprint-7-auth. Đọc cùng [SRD](SRD.md), [kế hoạch](../plan.md) và [ma trận kiểm thử](TEST-PLAN.md).
+Bản 1.1 · 17/12/2026 · Sau 7.5 trên nhánh codex/sprint-7-auth. Đọc cùng [SRD](SRD.md), [kế hoạch](../plan.md) và [ma trận kiểm thử](TEST-PLAN.md).
 
 ## 1. Ranh giới hệ thống
 
-Sơ đồ mô tả kiến trúc đích. Google, SePay, phát QR vé và báo cáo đầy đủ còn thuộc các Sprint tiếp theo. Mọi mũi tên hướng vào Gateway từ bên ngoài đều cần HTTPS khi triển khai công khai.
+Sơ đồ mô tả kiến trúc đích. SePay, phát QR vé và báo cáo đầy đủ còn thuộc các Sprint tiếp theo. Mọi mũi tên hướng vào Gateway từ bên ngoài đều cần HTTPS khi triển khai công khai.
 
 ```mermaid
 flowchart LR
@@ -18,7 +18,7 @@ flowchart LR
     U --> DU[(db_user)]
     E --> DE[(db_event)]
     B --> DB[(db_booking)]
-    U --> G["Google · dự kiến"]
+    U --> G["Google · JWKS"]
     U --> M["SMTP"]
     B --> M
     E --> I["Kho ảnh · dự kiến"]
@@ -33,23 +33,23 @@ Java 17, Spring Boot, React, TypeScript, Vite và PostgreSQL. Gateway dùng Java
 | Thành phần | Đã có ở mốc đối chiếu | Phần cần hoàn thiện |
 |---|---|---|
 | Web · 5173 khi phát triển | Trang khách, quản trị MVP, biểu mẫu tài khoản | Áp dụng 4 mẫu đã duyệt, dữ liệu máy chủ, mobile, thương hiệu, vé và báo cáo |
-| Gateway và Eureka | Ba nhóm route công khai và khám phá dịch vụ | Xác nhận qua 8080, hạn chế truy cập trực tiếp, bảo vệ API nội bộ |
-| User | Đăng ký, đăng nhập, admin ban đầu, BCrypt, JWT, xác minh và mật khẩu qua SMTP | Google, quản lý khóa, phân quyền toàn hệ thống và lịch sử thao tác |
+| Gateway và Eureka | Ba nhóm route qua 8080, kiểm phiên và quyền qua User, khám phá dịch vụ | Xác minh HTTPS khi triển khai |
+| User | Đăng ký, đăng nhập, admin ban đầu, BCrypt, JWT, xác minh và mật khẩu qua SMTP, Google, quản lý khóa và quyền có nhật ký | UI quản trị ở 10.3 |
 | Event | CRUD sự kiện, hạng vé, giữ/trả kho, kiểm soát phiên bản | Lịch bán, xuất bản, ghi nhận giữ/trả lặp, quản lý ảnh và thay đổi quan trọng |
-| Booking | Saga, đơn và dòng vé, kiểm tra phiên, hạn giữ 5 phút, hủy, xác nhận mô phỏng | Đảm bảo không trùng khi tranh chấp, nhận tiền thật, đối soát, phát vé, email và số liệu |
+| Booking | Saga, đơn và dòng vé, kiểm tra phiên, hạn giữ 5 phút, hủy, chặn xác nhận mô phỏng | Đảm bảo không trùng khi tranh chấp, nhận tiền thật, đối soát, phát vé, email và số liệu |
 | Vận hành | Compose, khởi tạo DB, hướng dẫn triển khai ban đầu | Dựng sạch, xác minh HTTPS, thử phục hồi, đo tải và bàn giao |
 
 ## 2. Biên API và phân quyền · R01–R03
 
 | Hợp đồng hiện có | Trách nhiệm và quy tắc đích |
 |---|---|
-| POST /api/users/register, /login, /verify-email, /forgot-password, /reset-password dưới cùng tiền tố users | Công khai. Đăng ký trả 201. Đăng nhập trả token và expiresAt. Quên mật khẩu trả cùng kết quả cho email tồn tại và không tồn tại. Mã sai, hết hạn, sai mục đích hoặc đã dùng trả 400. |
+| POST /api/users/register, /login, /google, /verify-email, /forgot-password, /reset-password dưới cùng tiền tố users | Công khai. Đăng ký trả 201. Đăng nhập trả token và expiresAt. Quên mật khẩu trả cùng kết quả cho email tồn tại và không tồn tại. Mã sai, hết hạn, sai mục đích hoặc đã dùng trả 400. |
 | GET /api/users/me, POST /api/users/resend-verification và /api/users/change-password | Lấy danh tính từ Bearer JWT. Đổi mật khẩu cần mật khẩu hiện tại. Phản hồi hồ sơ có emailVerified. |
-| /api/users và /api/users/{id} | Quản trị người dùng dành cho ADMIN. Đích 7.5 bổ sung kiểm soát khóa và lịch sử. |
+| /api/users và /api/users/{id} | Quản trị người dùng dành cho ADMIN. PUT nhận locked và role (USER hoặc ADMIN). Không tự khóa hay đổi quyền bản thân. Thay đổi thu hồi phiên và ghi nhật ký trong cùng giao dịch. GET /api/users/{id}/access-history dành cho ADMIN. |
 | GET /api/events và /api/events/{id} | Danh mục công khai cần lọc nháp. Tạo, sửa, gỡ và xem nháp giới hạn ADMIN. |
 | POST /api/bookings, GET /api/bookings/{id}, POST /api/bookings/{id}/cancel | Kiểm tra chủ đơn. Tạo đơn đối chiếu userId với phiên và emailVerified trước Saga, thành công trả 201. Thiếu phiên trả 401, sai chủ hoặc chưa xác minh trả 403. Hủy chỉ khi còn chờ. |
-| POST /api/inventory/reserve và /api/inventory/release | Nội bộ giữa Booking và Event. Không có route công khai cho inventory. Cần kiểm tra danh tính dịch vụ cả khi gọi trực tiếp. |
-| POST /api/bookings/{id}/confirm-payment | Đường mô phỏng MVP. Phải khóa khỏi người mua ở 7.5 trước khi cho phép nhận tiền. Không sử dụng làm bằng chứng trả tiền. |
+| POST /api/inventory/reserve và /api/inventory/release | Nội bộ giữa Booking và Event. Không có route công khai cho inventory. Event kiểm tra X-Inventory-Key riêng cho Booking, thiếu khóa thì từ chối. |
+| POST /api/bookings/{id}/confirm-payment | Đường mô phỏng MVP. Gateway và Booking trả 403 từ 7.5. Không sử dụng làm bằng chứng trả tiền. |
 
 Các API webhook, đối soát, danh sách vé, tải vé, gửi lại, báo cáo và CSV là **hợp đồng dự kiến**. Chốt đường dẫn, payload và cơ chế xác thực khi tích hợp. Không để client quyết định vai trò, tiền, giá, số vé đã phát hoặc kết quả thanh toán.
 
@@ -123,7 +123,7 @@ sequenceDiagram
 
 | Chủ sở hữu | Dữ liệu đang có | Thiết kế bổ sung dự kiến |
 |---|---|---|
-| User | users, email_verified, session_version, cặp hash và hạn của từng loại liên kết | Danh tính Google, trạng thái khóa, nhật ký quyền |
+| User | users, email_verified, session_version, hash và hạn liên kết, google_subject, locked, access_audit | Màn hình quản trị |
 | Event | events, ticket_categories, giá, tổng, còn lại, phiên bản | Lịch mở/đóng, giới hạn, quyền lợi, ảnh, dấu demo, thao tác tồn, lịch sử thay đổi |
 | Booking | bookings, booking_items, userId, eventId, giá chốt, reservedUntil | Thông tin liên hệ khi mua, tham chiếu thanh toán, giao dịch, xử lý đối soát, vé, hàng đợi thư và dấu demo |
 

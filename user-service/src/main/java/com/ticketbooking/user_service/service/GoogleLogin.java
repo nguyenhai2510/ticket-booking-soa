@@ -57,7 +57,7 @@ public class GoogleLogin {
 		var account = users.findByGoogleSubject(subject);
 		if (account.isPresent()) {
 			User existing = account.get();
-			if (!existing.getEmail().equalsIgnoreCase(email))
+			if (existing.isLocked() || !existing.getEmail().equalsIgnoreCase(email))
 				throw invalid();
 			return new UserResponse(existing);
 		}

@@ -15,6 +15,16 @@ public class UpdateUserRequest {
 	@Pattern(regexp = "USER|ADMIN", message = "role must be USER or ADMIN")
 	private String role;
 
+	private Boolean locked;
+
+	public Boolean getLocked() {
+		return locked;
+	}
+
+	public void setLocked(Boolean locked) {
+		this.locked = locked;
+	}
+
 	public String getUsername() {
 		return username;
 	}

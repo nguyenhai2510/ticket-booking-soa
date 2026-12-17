@@ -24,7 +24,6 @@ export default function Checkout() {
 
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
-  const [paying, setPaying] = useState(false);
   const [cancelling, setCancelling] = useState(false);
 
   const loadBooking = useCallback(async () => {
@@ -56,42 +55,6 @@ export default function Checkout() {
       toast.warning('Hết thời gian giữ vé (5 phút). Đơn đã được hủy tự động.');
     })();
   }, [isReserved, reservationExpired, bookingId, loadBooking]);
-
-  const handleConfirmPayment = async (simulateFailure = false) => {
-    if (reservationExpired) {
-      toast.warning('Hết thời gian giữ vé. Vui lòng đặt vé lại.');
-      return;
-    }
-    if (!bookingId) return;
-    setPaying(true);
-    try {
-      const updated = await bookingService.confirmPayment(bookingId, {
-        paymentMethod: 'MOCK',
-        simulateFailure,
-      });
-      setBooking(updated);
-      if (updated.status === 'CONFIRMED') {
-        toast.success('Thanh toán thành công!');
-        try {
-          const stored = localStorage.getItem(`confirmedBookings:${updated.userId}`);
-          const list = stored ? JSON.parse(stored) : [];
-          // Tránh lưu trùng lặp
-          if (!list.some((b: any) => b.id === updated.id)) {
-            list.push(updated);
-            localStorage.setItem(`confirmedBookings:${updated.userId}`, JSON.stringify(list));
-          }
-        } catch (err) {
-          console.error('Không thể lưu vé đã mua:', err);
-        }
-      } else if (updated.status === 'CANCELLED') {
-        toast.warning('Thanh toán thất bại — đã hủy đơn và hoàn vé.');
-      }
-    } catch (e) {
-      toast.error(getApiErrorMessage(e, 'Thanh toán thất bại'));
-    } finally {
-      setPaying(false);
-    }
-  };
 
   const handleCancel = async () => {
     if (reservationExpired) {
@@ -169,7 +132,7 @@ export default function Checkout() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
-          {/* Left Column: Transactional details & mock payment */}
+          {/* Left Column: Transactional details */}
           <div className="lg:col-span-8 flex flex-col gap-8">
             
             {/* Countdown and Status Alert Card */}
@@ -258,56 +221,21 @@ export default function Checkout() {
                   </div>
                 </section>
 
-                {/* Mock Actions Panel */}
+                {/* Payment status */}
                 <section className="bg-surface-container-lowest p-card-padding rounded-xl border border-outline-variant shadow-sm flex flex-col gap-4">
                   <div className="flex items-center gap-3 border-b border-outline-variant pb-4 mb-2">
                     <span className="material-symbols-outlined text-primary text-[28px]" style={{ fontVariationSettings: "'FILL' 1" }}>payments</span>
-                    <h2 className="font-h3 text-h3 font-bold text-lg">Giả lập cổng thanh toán</h2>
+                    <h2 className="font-h3 text-h3 font-bold text-lg">Thanh toán</h2>
                   </div>
                   
                   {reservationExpired ? (
                     <p className="text-error text-center font-medium py-4">Đơn hàng đã hết hạn giữ vé. Không thể thực hiện thanh toán.</p>
                   ) : (
                     <div className="flex flex-col gap-4">
-                      {/* Normal Pay Button */}
-                      <button 
-                        onClick={() => handleConfirmPayment(false)}
-                        disabled={!canPay || paying || cancelling}
-                        className="w-full bg-primary hover:bg-primary-container text-on-primary py-4 px-6 rounded-xl font-h3 text-h3 flex items-center justify-center gap-2 font-bold shadow-sm disabled:opacity-50 transition-all duration-100 active:scale-[0.98]"
-                      >
-                        {paying ? (
-                          <>
-                            <div className="w-5 h-5 border-2 border-on-primary border-t-transparent rounded-full animate-spin"></div>
-                            <span>Đang thực hiện giao dịch...</span>
-                          </>
-                        ) : (
-                          <>
-                            <span>Xác nhận Thanh toán (Thành công)</span>
-                            <span className="material-symbols-outlined">lock</span>
-                          </>
-                        )}
-                      </button>
-
-                      {/* Fail Test SAGA button */}
-                      <button 
-                        onClick={() => handleConfirmPayment(true)}
-                        disabled={!canPay || paying || cancelling}
-                        className="w-full border border-error text-error hover:bg-error/5 py-3 px-6 rounded-xl font-label-md text-label-md flex items-center justify-center gap-2 font-semibold disabled:opacity-50 transition-all duration-100"
-                      >
-                        {paying ? (
-                          <span>Đang giả lập lỗi...</span>
-                        ) : (
-                          <>
-                            <span>Giả lập Thanh toán Thất bại (Kiểm thử SAGA)</span>
-                            <span className="material-symbols-outlined text-[18px]">bug_report</span>
-                          </>
-                        )}
-                      </button>
-
-                      {/* Cancel Button */}
+                      <p>Chưa mở thu tiền. Vui lòng không chuyển khoản.</p>
                       <button 
                         onClick={handleCancel}
-                        disabled={!canPay || paying || cancelling}
+                        disabled={!canPay || cancelling}
                         className="w-full border border-outline-variant text-on-surface hover:bg-surface-container-low py-3 px-6 rounded-xl font-label-md text-label-md flex items-center justify-center gap-2 font-semibold disabled:opacity-50 transition-all duration-100"
                       >
                         {cancelling ? (
@@ -320,10 +248,7 @@ export default function Checkout() {
                         )}
                       </button>
 
-                      <p className="text-center font-body-sm text-body-sm text-on-surface-variant flex items-center justify-center gap-1 opacity-80 mt-2">
-                        <span className="material-symbols-outlined text-[16px] text-green-600">verified_user</span>
-                        Giao dịch được mô phỏng an toàn trong môi trường phát triển.
-                      </p>
+
                     </div>
                   )}
                 </section>

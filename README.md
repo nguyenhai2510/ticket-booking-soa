@@ -2,7 +2,7 @@
 
 ## Tài liệu bàn giao 22/12/2026
 
-Đọc [kế hoạch 29 SubSprint](plan.md) và [tiến độ GitHub](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3) trước khi tiếp quản. Phần Sprint 1–5 bên dưới mô tả MVP.
+Đọc [kế hoạch 29 SubSprint](plan.md) và [tiến độ GitHub](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3) trước khi tiếp quản. Phần Sprint 1–5 bên dưới mô tả MVP. Từ 7.5, xác nhận thanh toán mô phỏng bị chặn. Trước khi chạy Booking và Event, đặt cùng biến `EVENTPASS_INVENTORY_KEY` trong môi trường của hai dịch vụ theo [hướng dẫn](DEPLOYMENT.md).
 
 | Tài liệu | Dùng khi cần |
 |---|---|

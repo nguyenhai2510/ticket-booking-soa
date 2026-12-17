@@ -9,6 +9,12 @@ public class UserResponse {
 
 	private final boolean emailVerified;
 
+	private final boolean locked;
+
+	public boolean isLocked() {
+		return locked;
+	}
+
 	private final int sessionVersion;
 
 	public boolean isEmailVerified() {
@@ -30,6 +36,7 @@ public class UserResponse {
 	private LocalDateTime createdAt;
 
 	public UserResponse(User user) {
+		this.locked = user.isLocked();
 		this.emailVerified = user.isEmailVerified();
 		this.sessionVersion = user.getSessionVersion();
 		this.id = user.getId();
