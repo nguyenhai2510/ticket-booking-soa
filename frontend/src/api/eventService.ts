@@ -6,6 +6,7 @@ export interface TicketCategory {
   price: number;
   totalQuantity: number;
   availableQuantity: number;
+  benefits?: string | null;
 }
 
 export interface Event {
@@ -20,10 +21,25 @@ export interface Event {
   maxTicketsPerOrder?: number;
   salesStartAt?: string | null;
   salesEndAt?: string | null;
+  publicationStatus?: 'DRAFT' | 'PUBLISHED';
+  category?: string | null;
+  mapUrl?: string | null;
+  contactInfo?: string | null;
+  terms?: string | null;
+  featured?: boolean;
   ticketCategories?: TicketCategory[];
 }
 
 export const eventService = {
+  getAdminEvents: async (): Promise<Event[]> => await axiosClient.get('/api/events/admin'),
+  createDraft: async (event: Partial<Event>): Promise<Event> => await axiosClient.post('/api/events/admin/drafts', event),
+  updateDraft: async (id: string, event: Partial<Event>): Promise<Event> => await axiosClient.put(`/api/events/admin/drafts/${id}`, event),
+  publishDraft: async (id: string): Promise<Event> => await axiosClient.post(`/api/events/admin/drafts/${id}/publish`, {}),
+  uploadImage: async (file: File): Promise<{ imageUrl: string }> => {
+    const data = new FormData(); data.append('file', file);
+    return await axiosClient.post('/api/events/admin/images', data, { headers: { 'Content-Type': 'multipart/form-data' } });
+  },
+  previewImage: async (id: string): Promise<Blob> => await axiosClient.get<unknown, Blob>(`/api/events/admin/images/${id}`, { responseType: 'blob' }),
   getEvents: async (): Promise<Event[]> => {
     return await axiosClient.get('/api/events');
   },
@@ -44,3 +60,6 @@ export const eventService = {
     return await axiosClient.delete(`/api/events/${id}`);
   },
 };
+
+export const eventImageSrc = (url: string) => url.startsWith('/api/events/images/')
+  ? `${(axiosClient.defaults.baseURL || '').replace(/\/$/, '')}${url}` : url;

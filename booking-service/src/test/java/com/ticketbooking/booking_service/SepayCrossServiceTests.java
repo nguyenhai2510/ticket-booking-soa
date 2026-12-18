@@ -47,7 +47,7 @@ class SepayCrossServiceTests {
 	private final AtomicBoolean loseReply = new AtomicBoolean();
 
 	@BeforeEach void setup() {
-		eventsDb.update("INSERT INTO events(id,title,location,event_date,version,max_tickets_per_order) VALUES (?, '84 isolated', 'test', '2030-01-01', 0, 10)", event);
+		eventsDb.update("INSERT INTO events(id,title,location,event_date,version,max_tickets_per_order,publication_status) VALUES (?, '84 isolated', 'test', '2030-01-01', 0, 10, 'PUBLISHED')", event);
 		eventsDb.update("INSERT INTO ticket_categories(id,event_id,name,price,total_quantity,available_quantity,version) VALUES (?, ?, 'test', 10000, 1, 1, 0)", category, event);
 		booking = store.createPending(buyer, event, new BigDecimal("10000"), List.of(new ValidatedLine(category, 1, new BigDecimal("10000")))).getId();
 		var request = request(booking);

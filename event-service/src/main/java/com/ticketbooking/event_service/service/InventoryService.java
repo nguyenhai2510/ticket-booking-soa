@@ -47,6 +47,8 @@ public class InventoryService {
 		}
 		for (var item : quantities.entrySet()) {
 			TicketCategory category = loadCategory(item.getKey());
+			if (!"PUBLISHED".equals(category.getEvent().getPublicationStatus()))
+				throw new IllegalArgumentException("Cannot reserve tickets for a draft event");
 			int available = category.getAvailableQuantity();
 			int quantity = item.getValue();
 			if (available < quantity) {

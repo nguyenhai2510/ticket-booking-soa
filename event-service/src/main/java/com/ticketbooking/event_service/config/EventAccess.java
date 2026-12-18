@@ -62,8 +62,9 @@ public class EventAccess implements WebMvcConfigurer, HandlerInterceptor {
 					|| !java.security.MessageDigest.isEqual(key, value.getBytes(StandardCharsets.UTF_8)))
 				status = 403;
 		}
-		else if (EventController.class.isAssignableFrom(method.getBeanType())
-				&& !java.util.Set.of("GET", "HEAD").contains(request.getMethod())) {
+		else if ((EventAdminController.class.isAssignableFrom(method.getBeanType()))
+				|| (EventController.class.isAssignableFrom(method.getBeanType())
+						&& !java.util.Set.of("GET", "HEAD").contains(request.getMethod()))) {
 			status = authorize(request.getHeader("Authorization"), true);
 		}
 		if (status != 200)

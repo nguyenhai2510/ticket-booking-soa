@@ -33,6 +33,9 @@ public class TicketCategory {
 	@Column(nullable = false)
 	private Integer availableQuantity;
 
+	@Column(columnDefinition = "TEXT")
+	private String benefits;
+
 	@Version
 	@Column(nullable = false)
 	private Integer version = 0;

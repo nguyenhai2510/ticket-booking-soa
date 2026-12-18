@@ -4,6 +4,8 @@
 
 ## Điểm tiếp tục ngày 18/12
 
+- 18/12 · **10.1 đạt API/tích hợp và build**: form 5 bước, nháp/preview/xuất bản, ảnh lưu DB và nội dung sự kiện; nháp chỉ ADMIN xem và không giữ kho. PostgreSQL thử: 8 test Event, 11 test Booking gọi Event HTTP qua adapter, 1 test khởi động Gateway; migration chạy lặp, frontend build/lint đạt. Chưa thử qua Gateway đầy đủ hoặc trình duyệt; sửa/xóa sự kiện đã xuất bản thuộc 10.2.
+
 - 18/12 · **9.4 đạt API/tích hợp và build**: email qua hàng đợi giao dịch, thử lại khi SMTP lỗi, ADMIN yêu cầu gửi lại; SMTP GreenMail cục bộ nhận thư, kiểm rollback, quyền và hai worker. 64 test Booking (3 opt-in bỏ qua), thêm 2 test SMTP/rollback chạy riêng; frontend build/lint, migration chạy lặp đạt. Chưa thử SMTP thật, Gateway hay trình duyệt. SMTP gửi vé mặc định tắt. Chi tiết ở DEPLOYMENT.md.
 
 - 18/12 · **9.3 đạt API/tích hợp giả lập và build**: xác nhận tiền và phát vé trong cùng giao dịch, mã QR ngẫu nhiên riêng, tải từng PNG/PDF, chủ đơn/ADMIN truy cập. 62 test Booking (3 test liên dịch vụ opt-in bỏ qua trong lượt tổng), 11 test liên dịch vụ Event HTTP chạy riêng; giải mã 3 QR PNG khác nhau và PDF chứa QR tương ứng; thử lỗi phát vé và phục hồi. Frontend build/lint, migration schema mới/chạy lặp đạt. Chưa thử trình duyệt, Gateway cho 9.3, quét bằng phần mềm ngoài hay tiền thật; `tsc` riêng còn lỗi sẵn có. Email ở 9.4, QR thanh toán vẫn mặc định tắt.
@@ -14,13 +16,13 @@
 
 - 18/12 · **8.4 đạt mức API/tích hợp giả lập**: 62 test Booking và 7 Event đạt trên PostgreSQL thử. Webhook lưu PENDING bền vững, tự phục hồi; giữ lại kho dùng ID riêng; ADMIN đối soát có nhật ký. Test Booking gọi HTTP Event thật qua adapter thử: mất phản hồi sau Event commit, instance xử lý mới khôi phục, tranh vé cuối và hai giao dịch cùng đơn. Chưa thử lại API mới xuyên Gateway, chưa thử SePay/tiền thật hay trình duyệt. Xem `docs/TEST-PLAN.md` và `DEPLOYMENT.md`.
 
-**16/29 SubSprint đạt** theo kiểm thử giai đoạn. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 4/4, Sprint 9 đạt 4/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Kiểm tra nhánh và trạng thái Git thực tế khi tiếp tục.
+**17/29 SubSprint đạt** theo kiểm thử giai đoạn. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 4/4, Sprint 9 đạt 4/4, Sprint 10 đạt 1/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Kiểm tra nhánh và trạng thái Git thực tế khi tiếp tục.
 
 - 18/12 · **8.2 và 8.3 đạt ở mức API/tích hợp giả lập**: 37 test Booking, 6 Event, 1 Gateway; `scripts/check-sepay-83.ps1` thử webhook cạnh tranh hủy/hết hạn qua Gateway, với Event và PostgreSQL thử. Hai ca cạnh tranh lặp 10 lần mỗi ca với Event giả lập trong test Booking. Webhook lặp, khóa sai, sai tiền/tài khoản/chiều, kho trả và lỗi kho đã thử. SePay thật, quét QR và tiền thật chưa thử. [Quy trình chuyển đổi](docs/INVENTORY-UPGRADE.md) yêu cầu dừng ghi và đối soát đơn cũ trước nâng cấp.
 
 - 17/12 · **8.1 đạt ở mức API/tích hợp**, PostgreSQL thử 55432: 9 test Booking, 1 test Event và scripts/check-booking-81.ps1 qua Gateway đạt; hai yêu cầu đồng thời cùng khách/sự kiện kiểm bằng PostgreSQL với Event giả lập. 8.2 còn phải phục hồi PENDING khi kết quả giữ kho không rõ, chống lặp thao tác kho và kiểm thử cạnh tranh kho. Chưa mở thu tiền.
 
-- Tiếp theo Sprint 10. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Đã chặn xác nhận thanh toán mô phỏng. Chưa mở thu tiền.
+- Tiếp theo 10.2. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Đã chặn xác nhận thanh toán mô phỏng. Chưa mở thu tiền.
 - Ngày dưới đây là mục tiêu của một người phát triển, chưa phải cam kết hoàn thành. Nếu thiếu kết nối miễn phí, tiếp tục kiểm thử tích hợp giả lập và ghi rõ phần chưa chứng minh. Không tự chuyển sang gói trả phí.
 - **Sprint 6–11 chỉ kiểm thử API và tích hợp** với dữ liệu thử. Vẫn xây dựng UI, lint và build. 6.4 kiểm tra điều kiện dịch vụ, cấu hình và kết nối kỹ thuật. Không chạy hành trình trình duyệt hay chuyển tiền thật trước Sprint 12.
 - **Sprint 12** tập trung toàn bộ kiểm thử trình duyệt, Google tương tác, kiểm tra mobile, giao dịch thật giá nhỏ và duyệt bàn giao. Chuẩn bị dữ liệu, tài khoản và thời gian sửa lỗi trước ngày này.
@@ -69,7 +71,7 @@
 
 ## 20/12 · Sprint 10 · [Quản trị, vòng đời sự kiện và dữ liệu demo](https://github.com/nguyenhai2510/ticket-booking-soa/issues/8)
 
-- [ ] **10.1 · Tạo sự kiện** — Form 5 bước, lưu nháp, xem trước, xuất bản. Danh mục, ảnh tải lên, nội dung, địa điểm, bản đồ, liên hệ, điều khoản, lịch bán, hạng vé, quyền lợi, giới hạn và đánh dấu nổi bật.
+- [x] **10.1 · Tạo sự kiện** — Form 5 bước, lưu nháp, xem trước, xuất bản. Danh mục, ảnh tải lên, nội dung, địa điểm, bản đồ, liên hệ, điều khoản, lịch bán, hạng vé, quyền lợi, giới hạn và đánh dấu nổi bật. Đạt API/tích hợp và build; browser ở Sprint 12.
 
 - [ ] **10.2 · Vòng đời sự kiện** — Nháp, sắp bán, đang bán, hết vé, đóng bán, hoàn tất và hủy. Không giảm dưới lượng đang giữ và đã phát. Đổi ngày, địa điểm hoặc hủy có xác nhận, lý do và email. Bảo toàn lịch sử đơn.
 

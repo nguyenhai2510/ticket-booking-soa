@@ -24,16 +24,16 @@ public class Event {
 	@GeneratedValue(strategy = GenerationType.UUID)
 	private UUID id;
 
-	@Column(nullable = false)
+	@Column
 	private String title;
 
 	@Column(columnDefinition = "TEXT")
 	private String description;
 
-	@Column(nullable = false)
+	@Column
 	private String location;
 
-	@Column(nullable = false)
+	@Column
 	private LocalDateTime eventDate;
 
 	@Column(name = "image_url")
@@ -45,6 +45,24 @@ public class Event {
 	private Instant salesStartAt;
 
 	private Instant salesEndAt;
+
+	@Column(nullable = false, length = 20)
+	private String publicationStatus = "DRAFT";
+
+	private String category;
+
+	private String mapUrl;
+
+	private String contactInfo;
+
+	@Column(columnDefinition = "TEXT")
+	private String terms;
+
+	@Column(nullable = false)
+	private Boolean featured = false;
+
+	@Column(nullable = false)
+	private Integer draftRevision = 0;
 
 	@Version
 	@Column(nullable = false)

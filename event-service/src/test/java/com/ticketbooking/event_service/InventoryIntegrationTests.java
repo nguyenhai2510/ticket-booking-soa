@@ -206,6 +206,7 @@ class InventoryIntegrationTests {
 
 	private Event fixture(int count) {
 		var event = new Event();
+		event.setPublicationStatus("PUBLISHED");
 		event.setTitle("Inventory integration test");
 		event.setLocation("test");
 		event.setEventDate(LocalDateTime.of(2030, 1, 1, 0, 0));

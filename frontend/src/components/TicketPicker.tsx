@@ -28,7 +28,7 @@ export function TicketPicker({ categories, quantities, limit, total, count, subm
         return (
           <div key={category.id} className="rounded-xl border border-outline-variant p-4">
             <div className="flex justify-between gap-3">
-              <div><h3 className="font-semibold">{category.name}</h3><p className="mt-1 text-sm text-on-surface-variant">{available > 0 ? `Còn ${available} vé` : 'Hết vé'}</p></div>
+              <div><h3 className="font-semibold">{category.name}</h3>{category.benefits && <p className="mt-1 text-sm">{category.benefits}</p>}<p className="mt-1 text-sm text-on-surface-variant">{available > 0 ? `Còn ${available} vé` : 'Hết vé'}</p></div>
               <span className="font-bold text-primary">{formatCurrency(Number(category.price))}</span>
             </div>
             <div className="mt-3 flex items-center justify-end gap-3">

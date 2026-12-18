@@ -242,6 +242,12 @@ Hàng đợi ghi cùng giao dịch với xác nhận và phát vé, thử lại 
 
 SMTP không hỗ trợ cam kết giao đúng một lần: nếu SMTP nhận thư nhưng tiến trình dừng trước khi lưu trạng thái, thư có thể được gửi lại; vé không được phát thêm. Theo dõi hàng `PENDING`, `attempts`, `next_attempt_at` và log không chứa địa chỉ để xử lý lỗi SMTP.
 
+## Sự kiện nháp và ảnh (10.1)
+
+Trước khi khởi động Event Service, sao lưu database Event và chạy `event-service/migrations/2026-12-20-event-drafts.sql` sau migration sổ kho. Migration giữ các sự kiện đã có ở trạng thái xuất bản để tương thích; cần kiểm tra dữ liệu cũ trước khi công khai. Sự kiện mới bắt đầu ở trạng thái nháp. Chỉ ADMIN xem, sửa và xuất bản nháp; sự kiện xuất bản chưa hỗ trợ chỉnh sửa hoặc xóa trong 10.1, vòng đời và thay đổi quan trọng thuộc 10.2.
+
+Ảnh tải lên tối đa 5 MB và 16 triệu pixel, được giải mã rồi ghi lại thành PNG trong bảng `event_images` của database Event. Sao lưu database này bao gồm ảnh; ảnh của bản nháp chỉ xem qua API ADMIN, ảnh gắn sự kiện xuất bản được công khai. File ảnh đã tải nhưng không gắn sự kiện có thể còn lưu trong database; chưa có tác vụ dọn tự động, cần kiểm tra tham chiếu trước khi dọn thủ công. Không đưa thông tin nhạy cảm vào poster. Reverse proxy phải cho phép upload tương ứng và route `/api/events/**` đến Gateway.
+
 Để tạo admin đầu tiên, đặt đủ `EVENTPASS_ADMIN_USERNAME`, `EVENTPASS_ADMIN_EMAIL` và `EVENTPASS_ADMIN_PASSWORD`. Bỏ cả ba sau lần khởi tạo. Khi nâng cấp, kiểm tra email trùng nhau sau khi chuyển về chữ thường trước khi chạy migration V1. Rà soát và đổi mật khẩu các tài khoản quản trị cũ.
 
 ## Google Login (7.4)

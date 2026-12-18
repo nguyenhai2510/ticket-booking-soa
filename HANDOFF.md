@@ -2,7 +2,7 @@
 
 ## 1. Thông tin bàn giao
 
-- Cập nhật 18/12/2026, UTC+07 (Asia/Bangkok). 9.3 đã vào `main`; 9.4 triển khai trên `codex/sprint-7-auth`. Kiểm tra nhánh, commit và đồng bộ khi bắt đầu phiên mới.
+- Cập nhật 18/12/2026, UTC+07 (Asia/Bangkok). 9.3 đã vào `main`; 9.4 và 10.1 triển khai trên `codex/sprint-7-auth`. Kiểm tra nhánh, commit và đồng bộ khi bắt đầu phiên mới.
 
 ## 2. Cách bắt đầu phiên mới
 
@@ -13,9 +13,11 @@
 ## 3. Trạng thái dự án
 
 - EventPass là dự án outsourcing cho một ban tổ chức nhiều sự kiện, mục tiêu 22/12/2026, một người phát triển, ưu tiên 0 đồng. Phạm vi từ mở bán đến nhận QR vé và báo cáo, bàn giao để người nhận tự triển khai.
-- **16/29 SubSprint đạt theo giai đoạn:** Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4. 6.4 còn cấu hình dịch vụ và làm rõ phí vượt SePay. 8.4–9.4 đạt API/tích hợp giả lập; không đồng nghĩa nghiệm thu tiền thật hay trình duyệt.
+- **17/29 SubSprint đạt theo giai đoạn:** Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 1/4. 6.4 còn cấu hình dịch vụ và làm rõ phí vượt SePay. 8.4–10.1 đạt API/tích hợp giả lập; không đồng nghĩa nghiệm thu tiền thật hay trình duyệt.
 
 ## 4. Công việc đã thực hiện
+
+- 10.1: form tạo sự kiện 5 bước, lưu nháp và xem trước, xuất bản có kiểm tra dữ liệu; ảnh lưu DB Event, nháp và ảnh chưa công khai chỉ ADMIN xem, nháp không giữ kho. Migration `2026-12-20-event-drafts.sql` bắt buộc; dữ liệu cũ được giữ trạng thái xuất bản. Sửa/xóa sự kiện xuất bản đang chặn để bảo toàn lịch sử; xem DEPLOYMENT.md, tiếp tục 10.2.
 
 - 9.4: hàng đợi email ghi cùng giao dịch phát vé, gửi lại khi SMTP lỗi; ADMIN yêu cầu gửi lại qua API hoặc nút trên trang đơn. Migration `2026-12-19-ticket-email.sql` bắt buộc, mặc định tắt gửi thư; xem DEPLOYMENT.md. SMTP có thể gửi trùng thư nếu mất tiến trình sau khi SMTP nhận, không phát trùng vé.
 
@@ -27,6 +29,8 @@
 - Commit 9.3 `b9c01ad` đã đẩy; đối chiếu lại issue #3 và #7 cùng Git để biết trạng thái đồng bộ 9.4 mới nhất.
 
 ## 5. Kiểm thử và nghiệm thu
+
+- 10.1: 8 test Event trên PostgreSQL thử, 11 test Booking gọi Event HTTP thật qua adapter thử và 1 test khởi động Gateway đạt; migration chạy lặp, frontend build/lint đạt. Chưa thử toàn luồng qua Gateway hoặc trình duyệt. Tiến trình Event thử đã dừng.
 
 - 9.4: 64 test Booking (3 opt-in bỏ qua), thêm 2 test SMTP GreenMail và rollback chạy riêng; kiểm lỗi SMTP, thử lại, phân quyền ADMIN, webhook lặp và hai worker cạnh tranh. Migration chạy lặp trên DB thử; frontend build/lint đạt. Chưa thử Gateway, browser hay SMTP thật.
 
@@ -44,7 +48,7 @@
 
 ## 7. Bước tiếp theo đề xuất
 
-1. Khi người dùng yêu cầu tiếp tục: triển khai Sprint 10 theo [plan.md](plan.md), bắt đầu SubSprint phù hợp. Cập nhật issue Sprint và bảng tổng khi đủ bằng chứng.
+1. Khi người dùng yêu cầu tiếp tục: triển khai 10.2 theo [plan.md](plan.md), gồm vòng đời và thay đổi an toàn sự kiện đã xuất bản. Cập nhật issue Sprint và bảng tổng khi đủ bằng chứng.
 2. Chuẩn bị dữ liệu, tài khoản dịch vụ và lịch khôi phục/kiểm thử thực tế cho Sprint 12; không tự dùng dịch vụ trả phí.
 
 ## 8. Trạng thái workspace và môi trường

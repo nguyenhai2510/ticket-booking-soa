@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { formatCurrency, formatEventDate } from '@/lib/format';
-import { eventService, type Event } from '@/api/eventService';
+import { eventService, eventImageSrc, type Event } from '@/api/eventService';
 import { bookingService } from '@/api/bookingService';
 
 interface LocalBooking {
@@ -263,7 +263,7 @@ export default function Profile() {
                           <img 
                             alt={event.title} 
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                            src={event.imageUrl}
+                            src={eventImageSrc(event.imageUrl)}
                           />
                         ) : (
                           <div className="w-full h-full bg-primary flex flex-col items-center justify-center text-on-primary p-4">
@@ -346,7 +346,7 @@ export default function Profile() {
                           <img 
                             alt={event.title} 
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                            src={event.imageUrl}
+                            src={eventImageSrc(event.imageUrl)}
                           />
                         ) : (
                           <div className="w-full h-full bg-primary flex flex-col items-center justify-center text-on-primary p-4">

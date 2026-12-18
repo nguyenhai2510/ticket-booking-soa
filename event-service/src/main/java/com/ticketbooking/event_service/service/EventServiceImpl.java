@@ -22,6 +22,8 @@ public class EventServiceImpl implements EventService {
 	@Override
 	@Transactional
 	public Event createEvent(Event event) {
+		event.setId(null);
+		event.setPublicationStatus("DRAFT");
 		validateSalesWindow(event);
 		if (event.getMaxTicketsPerOrder() == null) {
 			event.setMaxTicketsPerOrder(10);
@@ -32,9 +34,7 @@ public class EventServiceImpl implements EventService {
 		if (event.getTicketCategories() != null && !event.getTicketCategories().isEmpty()) {
 			for (TicketCategory ticketCategory : event.getTicketCategories()) {
 				ticketCategory.setEvent(event);
-				if (ticketCategory.getAvailableQuantity() == null && ticketCategory.getTotalQuantity() != null) {
-					ticketCategory.setAvailableQuantity(ticketCategory.getTotalQuantity());
-				}
+				ticketCategory.setAvailableQuantity(ticketCategory.getTotalQuantity());
 			}
 		}
 		return eventRepository.save(event);
@@ -43,21 +43,26 @@ public class EventServiceImpl implements EventService {
 	@Override
 	@Transactional(readOnly = true)
 	public List<Event> getAllEvents() {
-		return eventRepository.findAllWithCategories();
+		return eventRepository.findPublishedWithCategories();
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public Event getEventById(UUID id) {
 		return eventRepository.findByIdWithCategories(id)
-			.orElseThrow(() -> new RuntimeException("Event not found with id: " + id));
+			.filter(event -> "PUBLISHED".equals(event.getPublicationStatus()))
+			.orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+					org.springframework.http.HttpStatus.NOT_FOUND));
 	}
 
 	@Override
 	@Transactional
 	public Event updateEvent(UUID id, Event updatedEvent) {
-		Event existingEvent = eventRepository.findById(id)
+		Event existingEvent = eventRepository.findLocked(id)
 			.orElseThrow(() -> new RuntimeException("Event not found with id: " + id));
+		if (!"DRAFT".equals(existingEvent.getPublicationStatus()))
+			throw new org.springframework.web.server.ResponseStatusException(
+					org.springframework.http.HttpStatus.CONFLICT, "Published events cannot be edited here");
 		existingEvent.setTitle(updatedEvent.getTitle());
 		existingEvent.setDescription(updatedEvent.getDescription());
 		existingEvent.setLocation(updatedEvent.getLocation());
@@ -91,9 +96,13 @@ public class EventServiceImpl implements EventService {
 	@Override
 	@Transactional
 	public void deleteEvent(UUID id) {
-		if (!eventRepository.existsById(id)) {
+		Event event = eventRepository.findLocked(id).orElse(null);
+		if (event == null) {
 			throw new RuntimeException("Event not found with id: " + id);
 		}
+		if (!"DRAFT".equals(event.getPublicationStatus()))
+			throw new org.springframework.web.server.ResponseStatusException(
+					org.springframework.http.HttpStatus.CONFLICT, "Published events cannot be deleted");
 		eventRepository.deleteById(id);
 	}
 

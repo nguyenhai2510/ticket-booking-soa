@@ -3,7 +3,7 @@ import { clearSession } from '@/api/session';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { eventService, type Event, type TicketCategory } from '@/api/eventService';
+import { eventService, eventImageSrc, type Event, type TicketCategory } from '@/api/eventService';
 import { bookingService } from '@/api/bookingService';
 import { getUserId } from '@/hooks/useRequireAuth';
 import { getApiErrorMessage } from '@/lib/apiError';
@@ -288,7 +288,7 @@ export default function EventDetail() {
           {event.imageUrl ? (
             <div 
               className="absolute inset-0 w-full h-full bg-center bg-cover opacity-35 blur-md scale-110" 
-              style={{ backgroundImage: `url('${event.imageUrl}')` }}
+              style={{ backgroundImage: `url('${eventImageSrc(event.imageUrl)}')` }}
             ></div>
           ) : (
             <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-primary-container to-secondary-container opacity-40"></div>
@@ -298,7 +298,7 @@ export default function EventDetail() {
             {/* Poster Card */}
             <div className="w-40 h-52 md:w-52 md:h-68 rounded-xl overflow-hidden shadow-2xl border border-surface-variant flex-shrink-0">
               {event.imageUrl ? (
-                <img alt={event.title} className="w-full h-full object-cover" src={event.imageUrl} />
+                <img alt={event.title} className="w-full h-full object-cover" src={eventImageSrc(event.imageUrl)} />
               ) : (
                 <div className="w-full h-full bg-surface-container flex flex-col items-center justify-center text-on-surface-variant gap-2">
                   <span className="material-symbols-outlined text-4xl text-primary">event</span>
@@ -347,6 +347,9 @@ export default function EventDetail() {
               <p className="leading-relaxed">
                 {cleanDescription(event.description) || 'Không có mô tả chi tiết cho sự kiện này. Vui lòng liên hệ ban tổ chức để biết thêm thông tin.'}
               </p>
+              {event.contactInfo && <p>Liên hệ: {event.contactInfo}</p>}
+              {event.mapUrl && /^https?:\/\//i.test(event.mapUrl) && <a href={event.mapUrl} target="_blank" rel="noreferrer" className="text-primary underline">Xem bản đồ</a>}
+              {event.terms && <div><h4 className="font-bold">Điều khoản</h4><p className="whitespace-pre-wrap">{event.terms}</p></div>}
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
                 <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant flex gap-3">

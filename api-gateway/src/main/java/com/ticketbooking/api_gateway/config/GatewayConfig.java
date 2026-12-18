@@ -46,7 +46,7 @@ public class GatewayConfig {
 		String path = request.path();
 		boolean read = request.method() == org.springframework.http.HttpMethod.GET
 				|| request.method() == org.springframework.http.HttpMethod.HEAD;
-		if (read && path.startsWith("/api/events"))
+		if (read && path.startsWith("/api/events") && !path.matches("/api/events/admin(?:/.*)?"))
 			return next.handle(request);
 		if (request.method() == org.springframework.http.HttpMethod.POST
 				&& path.matches("/api/users/(login|google|register|verify-email|forgot-password|reset-password)"))

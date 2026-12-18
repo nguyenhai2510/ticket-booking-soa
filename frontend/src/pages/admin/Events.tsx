@@ -18,8 +18,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Card, CardContent } from '@/components/ui/card';
-import { eventService, Event } from '@/api/eventService';
-import EventForm from '@/components/admin/EventForm';
+import { eventService, eventImageSrc, Event } from '@/api/eventService';
+import EventWizard from '@/components/admin/EventWizard';
 
 const Events: React.FC = () => {
   const [events, setEvents] = useState<Event[]>([]);
@@ -37,7 +37,7 @@ const Events: React.FC = () => {
   const fetchEvents = async () => {
     try {
       setLoading(true);
-      const data = await eventService.getEvents();
+      const data = await eventService.getAdminEvents();
       // Ensure sorted by newest
       const sortedData = data.sort((a, b) => {
         const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
@@ -56,27 +56,6 @@ const Events: React.FC = () => {
   useEffect(() => {
     fetchEvents();
   }, []);
-
-  // Form submit handler (both Create and Edit)
-  const handleFormSubmit = async (payload: any) => {
-    try {
-      if (selectedEvent) {
-        // Edit Mode
-        const updated = await eventService.updateEvent(selectedEvent.id, payload);
-        toast.success(`Đã cập nhật sự kiện "${updated.title}" thành công!`);
-      } else {
-        // Create Mode
-        const created = await eventService.createEvent(payload);
-        toast.success(`Đã tạo sự kiện mới "${created.title}" thành công!`);
-      }
-      setIsFormOpen(false);
-      setSelectedEvent(null);
-      fetchEvents();
-    } catch (err: any) {
-      console.error('Form submit error:', err);
-      toast.error(err.response?.data?.message || 'Có lỗi xảy ra khi lưu sự kiện.');
-    }
-  };
 
   // Delete event handler
   const handleDeleteConfirm = async () => {
@@ -113,6 +92,7 @@ const Events: React.FC = () => {
 
   // Category mapping helper to match Stitch design aesthetics
   const getEventCategory = (evt: Event) => {
+    if (evt.category) return { name: evt.category, classes: 'bg-[#e2dfff] text-[#3323cc]' };
     const desc = evt.description || '';
     if (desc.includes('[Category: Music]')) {
       return { name: 'Âm nhạc', classes: 'bg-[#e2dfff] text-[#3323cc]' };
@@ -127,7 +107,7 @@ const Events: React.FC = () => {
       return { name: 'Khác', classes: 'bg-[#e4e1ee] text-[#464555]' };
     }
 
-    const t = evt.title.toLowerCase();
+    const t = (evt.title || '').toLowerCase();
     const d = desc.toLowerCase();
     if (t.includes('concert') || t.includes('night') || t.includes('music') || t.includes('ca nhạc') || d.includes('nhạc') || d.includes('ca sĩ')) {
       return { name: 'Âm nhạc', classes: 'bg-[#e2dfff] text-[#3323cc]' };
@@ -171,6 +151,7 @@ const Events: React.FC = () => {
   };
 
   const getEventStatus = (event: Event) => {
+    if (event.publicationStatus === 'DRAFT') return { label: 'Bản nháp', color: 'text-outline' };
     const now = new Date();
     const eventDate = new Date(event.eventDate);
     const { sold, total } = getTicketStats(event);
@@ -191,8 +172,8 @@ const Events: React.FC = () => {
   const filteredEvents = events.filter((evt) => {
     const query = searchQuery.toLowerCase();
     return (
-      evt.title.toLowerCase().includes(query) ||
-      evt.location.toLowerCase().includes(query) ||
+      (evt.title || '').toLowerCase().includes(query) ||
+      (evt.location || '').toLowerCase().includes(query) ||
       (evt.description && evt.description.toLowerCase().includes(query))
     );
   });
@@ -283,7 +264,7 @@ const Events: React.FC = () => {
                                 <img
                                   className="w-full h-full object-cover"
                                   alt={evt.title}
-                                  src={evt.imageUrl}
+                                  src={eventImageSrc(evt.imageUrl)}
                                 />
                               ) : (
                                 <div className="w-full h-full bg-primary-container/10 flex items-center justify-center text-primary">
@@ -310,13 +291,13 @@ const Events: React.FC = () => {
                         </TableCell>
 
                         <TableCell className="text-xs text-on-surface-variant">
-                          {new Date(evt.eventDate).toLocaleDateString('vi-VN', {
+                          {evt.eventDate ? new Date(evt.eventDate).toLocaleDateString('vi-VN', {
                             day: '2-digit',
                             month: '2-digit',
                             year: 'numeric',
                             hour: '2-digit',
                             minute: '2-digit',
-                          })}
+                          }) : 'Chưa đặt lịch'}
                         </TableCell>
 
                         <TableCell>
@@ -350,6 +331,7 @@ const Events: React.FC = () => {
                         <TableCell className="text-right space-x-1">
                           <button
                             onClick={() => handleEditClick(evt)}
+                            disabled={evt.publicationStatus !== 'DRAFT'}
                             className="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/10 rounded-lg transition-all"
                             title="Chỉnh sửa"
                           >
@@ -357,6 +339,7 @@ const Events: React.FC = () => {
                           </button>
                           <button
                             onClick={() => handleDeleteClick(evt)}
+                            disabled={evt.publicationStatus !== 'DRAFT'}
                             className="p-2 text-on-surface-variant hover:text-error hover:bg-error/10 rounded-lg transition-all"
                             title="Xóa"
                           >
@@ -375,7 +358,7 @@ const Events: React.FC = () => {
 
       {/* Create / Edit Form Dialog */}
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="max-w-xl">
+        <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {selectedEvent ? 'Chỉnh sửa sự kiện' : 'Thêm sự kiện mới'}
@@ -384,11 +367,7 @@ const Events: React.FC = () => {
               Điền các thông tin cần thiết vào form bên dưới để cập nhật danh sách sự kiện.
             </DialogDescription>
           </DialogHeader>
-          <EventForm
-            initialData={selectedEvent}
-            onSubmit={handleFormSubmit}
-            onCancel={() => setIsFormOpen(false)}
-          />
+          {isFormOpen && <EventWizard initial={selectedEvent} onDone={() => { setIsFormOpen(false); setSelectedEvent(null); void fetchEvents(); }} onCancel={() => setIsFormOpen(false)} />}
         </DialogContent>
       </Dialog>
 

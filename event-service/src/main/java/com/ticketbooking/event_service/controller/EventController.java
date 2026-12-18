@@ -3,6 +3,7 @@ package com.ticketbooking.event_service.controller;
 
 import com.ticketbooking.event_service.entity.Event;
 import com.ticketbooking.event_service.service.EventService;
+import com.ticketbooking.event_service.service.EventDraftService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,13 +17,16 @@ public class EventController {
 
 	private final EventService eventService;
 
-	public EventController(EventService eventService) {
+	private final EventDraftService drafts;
+
+	public EventController(EventService eventService, EventDraftService drafts) {
 		this.eventService = eventService;
+		this.drafts = drafts;
 	}
 
 	@PostMapping
 	public ResponseEntity<Event> createEvent(@RequestBody Event event) {
-		Event savedEvent = eventService.createEvent(event);
+		Event savedEvent = drafts.create(event);
 		return ResponseEntity.status(HttpStatus.CREATED).body(savedEvent);
 	}
 
@@ -38,7 +42,7 @@ public class EventController {
 
 	@PutMapping("/{id}")
 	public ResponseEntity<Event> updateEvent(@PathVariable UUID id, @RequestBody Event event) {
-		Event updatedEvent = eventService.updateEvent(id, event);
+		Event updatedEvent = drafts.update(id, event);
 		return ResponseEntity.ok(updatedEvent);
 	}
 

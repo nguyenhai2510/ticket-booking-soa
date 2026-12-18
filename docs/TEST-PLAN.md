@@ -71,3 +71,7 @@ Dùng các trạng thái chưa chạy, bị chặn, đạt, không đạt. Che e
 
 Booking/PostgreSQL thử: bộ hồi quy 64 test, 3 test liên dịch vụ opt-in bỏ qua; test GreenMail SMTP và rollback hàng đợi chạy riêng đều đạt. Đã kiểm lỗi SMTP không mất vé, thử lại, webhook lặp, quyền ADMIN, gửi lại và hai worker cạnh tranh. Migration hàng đợi chạy lặp trên DB thử; frontend build/lint đạt. Chưa kiểm Gateway cho API gửi lại, trình duyệt, SMTP thật hoặc tiền thật; các nghiệm thu thực tế thuộc Sprint 12. SMTP xác nhận vé mặc định tắt.
 
+# Kiểm thử 10.1 · 18/12/2026
+
+PostgreSQL thử 55432: 8 test Event gồm quyền ADMIN, lưu nháp, ảnh hợp lệ/không hợp lệ, ẩn nháp và ảnh, chặn giữ kho, lỗi phiên bản, kiểm tra dữ liệu trước xuất bản, công khai sau xuất bản và không xóa/sửa sự kiện đã xuất bản. 11 test Booking gọi Event thật qua adapter HTTP kiểm lại tồn kho và đối soát; 1 test khởi động Gateway. Migration Event mới chạy lặp, frontend build/lint đạt. Chưa kiểm hành trình mới xuyên Gateway, trình duyệt hay tiền thật; thử browser thuộc Sprint 12.
+

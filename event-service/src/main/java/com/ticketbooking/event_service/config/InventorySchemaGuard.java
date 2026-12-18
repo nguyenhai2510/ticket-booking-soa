@@ -14,6 +14,11 @@ public class InventorySchemaGuard {
 			String table = jdbc.queryForObject("SELECT to_regclass('inventory_reservations')::text", String.class);
 			if (table == null)
 				throw new IllegalStateException("Missing inventory migration 2026-12-18-inventory-ledger.sql");
+			if (jdbc.queryForObject(
+					"SELECT count(*) FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='events' AND column_name='publication_status'",
+					Integer.class) != 1
+					|| jdbc.queryForObject("SELECT to_regclass('event_images')::text", String.class) == null)
+				throw new IllegalStateException("Missing event migration 2026-12-20-event-drafts.sql");
 		};
 	}
 

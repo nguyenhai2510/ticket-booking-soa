@@ -1,7 +1,7 @@
 import { clearSession } from '@/api/session';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { eventService, type Event } from '@/api/eventService';
+import { eventService, eventImageSrc, type Event } from '@/api/eventService';
 import { formatEventDate, cleanDescription } from '@/lib/format';
 
 export default function Home() {
@@ -55,6 +55,11 @@ export default function Home() {
         ev.location.toLowerCase().includes(searchQuery.toLowerCase());
       
       if (selectedCategory === 'All') return matchesSearch;
+
+      if (ev.category) {
+        const mapping: Record<string, string> = { Music: 'Âm nhạc', Sports: 'Thể thao', Comedy: 'Hài kịch' };
+        return matchesSearch && ev.category === mapping[selectedCategory];
+      }
       
       const titleLower = ev.title.toLowerCase();
       const descLower = (ev.description || '').toLowerCase();
@@ -91,7 +96,7 @@ export default function Home() {
   // Featured Event (highest price event or first event)
   const featuredEvent = useMemo(() => {
     if (!events.length) return null;
-    return events[0]; // Simply choose the first event as featured for this preview
+    return events.find(event => event.featured) ?? events[0];
   }, [events]);
 
   const renderEventGrid = () => {
@@ -161,7 +166,7 @@ export default function Home() {
                   <img 
                     alt={ev.title} 
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                    src={ev.imageUrl}
+                    src={eventImageSrc(ev.imageUrl)}
                   />
                 ) : (
                   <div className="w-full h-full bg-surface-container flex flex-col items-center justify-center text-on-surface-variant gap-2">
@@ -367,7 +372,7 @@ export default function Home() {
                 <img 
                   alt={featuredEvent.title} 
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
-                  src={featuredEvent.imageUrl}
+                  src={eventImageSrc(featuredEvent.imageUrl)}
                 />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-primary to-primary-container flex items-center justify-center">
