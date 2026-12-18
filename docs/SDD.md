@@ -123,6 +123,8 @@ Booking xác nhận đơn, tạo từng vé duy nhất và ghi hàng đợi emai
 
 ## 5. Dữ liệu và quản trị · R09–R11
 
+- 10.3: màn hình ADMIN tra cứu và lọc người dùng, đơn, vé và giao dịch; Booking phân trang, không trả bí mật QR trong danh sách. Chi tiết cho phép gửi lại email, xem nhật ký và hủy PENDING/RESERVED có xác nhận và lý do. Hủy khóa đơn, từ chối nếu có tiền vào chưa xử lý và gọi abandon kho chống lặp/tombstone; thao tác và lý do lưu cùng giao dịch Booking. Cạnh tranh webhook dùng khóa đơn: không đồng thời xác nhận và hủy. Đối soát sử dụng API hiện có, duyệt hoặc ghi xử lý ngoài kèm nhật ký. Các dịch vụ xác thực quyền ADMIN độc lập Gateway; xem DEPLOYMENT.md về migration.
+
 | Chủ sở hữu | Dữ liệu đang có | Thiết kế bổ sung dự kiến |
 |---|---|---|
 | User | users, email_verified, session_version, hash và hạn liên kết, google_subject, locked, access_audit | Màn hình quản trị |

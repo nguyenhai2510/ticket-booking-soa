@@ -16,6 +16,7 @@ import Dashboard from './pages/admin/Dashboard'
 import Events from './pages/admin/Events'
 import Sliders from './pages/admin/Sliders'
 import Users from './pages/admin/Users'
+import Operations from './pages/admin/Operations'
 import { Navigate } from 'react-router-dom'
 
 const router = createBrowserRouter([
@@ -74,6 +75,10 @@ const router = createBrowserRouter([
       {
         path: 'users',
         element: <Users />,
+      },
+      {
+        path: 'operations',
+        element: <Operations />,
       },
     ],
   },

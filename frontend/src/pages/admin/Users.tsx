@@ -27,6 +27,7 @@ const Users: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<'ALL' | 'USER' | 'ADMIN'>('ALL');
+  const [lockFilter, setLockFilter] = useState<'ALL' | 'LOCKED' | 'ACTIVE'>('ALL');
 
   // Dialog states
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -34,6 +35,9 @@ const Users: React.FC = () => {
 
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
+  const [detailUser, setDetailUser] = useState<User | null>(null);
+  const [history, setHistory] = useState<Awaited<ReturnType<typeof userService.accessHistory>>>([]);
+  const [historyError, setHistoryError] = useState(false);
 
   // Current admin id (for self-delete guard)
   const currentUserId = useMemo(() => {
@@ -83,8 +87,8 @@ const Users: React.FC = () => {
   const handleDeleteConfirm = async () => {
     if (!userToDelete) return;
     try {
-      await userService.deleteUser(userToDelete.id);
-      toast.success(`Đã xóa người dùng "${userToDelete.username}" thành công!`);
+      await userService.updateUser(userToDelete.id, { locked: !userToDelete.locked });
+      toast.success(`Đã ${userToDelete.locked ? 'mở khóa' : 'khóa'} người dùng "${userToDelete.username}"!`);
       setIsDeleteConfirmOpen(false);
       setUserToDelete(null);
       fetchUsers();
@@ -102,6 +106,12 @@ const Users: React.FC = () => {
   const handleDeleteClick = (user: User) => {
     setUserToDelete(user);
     setIsDeleteConfirmOpen(true);
+  };
+
+  const showDetail = async (user: User) => {
+    setDetailUser(user); setHistory([]); setHistoryError(false);
+    try { setHistory(await userService.accessHistory(user.id)); }
+    catch { setHistoryError(true); }
   };
 
   const handleCreateClick = () => {
@@ -133,10 +143,11 @@ const Users: React.FC = () => {
     const query = searchQuery.toLowerCase();
     const matchesSearch =
       !query ||
+      u.id.toLowerCase().includes(query) ||
       u.username.toLowerCase().includes(query) ||
       u.email.toLowerCase().includes(query);
     const matchesRole = roleFilter === 'ALL' || u.role === roleFilter;
-    return matchesSearch && matchesRole;
+    return matchesSearch && matchesRole && (lockFilter === 'ALL' || (lockFilter === 'LOCKED') === !!u.locked);
   });
 
   return (
@@ -158,7 +169,7 @@ const Users: React.FC = () => {
                 </span>
                 <input
                   className="w-full pl-9 pr-4 py-2.5 bg-background border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-xs"
-                  placeholder="Tìm theo tên đăng nhập hoặc email..."
+                  placeholder="Tìm theo mã, tên đăng nhập hoặc email..."
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -173,6 +184,7 @@ const Users: React.FC = () => {
                 <option value="ADMIN">Quản trị viên</option>
                 <option value="USER">Người dùng</option>
               </select>
+              <select aria-label="Trạng thái tài khoản" value={lockFilter} onChange={e => setLockFilter(e.target.value as 'ALL' | 'LOCKED' | 'ACTIVE')} className="px-3 py-2.5 bg-background border border-outline-variant rounded-lg text-xs"><option value="ALL">Mọi trạng thái</option><option value="ACTIVE">Hoạt động</option><option value="LOCKED">Đã khóa</option></select>
               <Button onClick={handleCreateClick} className="gap-2 font-bold px-5 py-2.5">
                 <span className="material-symbols-outlined text-lg">add</span>
                 Thêm người dùng
@@ -247,6 +259,7 @@ const Users: React.FC = () => {
                           <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${getRoleBadge(u.role)}`}>
                             {getRoleLabel(u.role)}
                           </span>
+                          <span className="ml-2 text-xs">{u.locked ? 'Đã khóa' : 'Hoạt động'} · {u.emailVerified ? 'Đã xác minh' : 'Chưa xác minh'}</span>
                         </TableCell>
 
                         <TableCell className="text-xs text-on-surface-variant">
@@ -262,6 +275,7 @@ const Users: React.FC = () => {
                         </TableCell>
 
                         <TableCell className="text-right space-x-1">
+                          <button onClick={() => void showDetail(u)} className="p-2 text-primary" title="Chi tiết và nhật ký"><span className="material-symbols-outlined">history</span></button>
                           <button
                             onClick={() => handleEditClick(u)}
                             className="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/10 rounded-lg transition-all"
@@ -277,9 +291,9 @@ const Users: React.FC = () => {
                                 ? 'text-outline/40 cursor-not-allowed'
                                 : 'text-on-surface-variant hover:text-error hover:bg-error/10'
                             }`}
-                            title={isSelf ? 'Không thể xóa chính bạn' : 'Xóa'}
+                            title={isSelf ? 'Không thể khóa chính bạn' : u.locked ? 'Mở khóa' : 'Khóa'}
                           >
-                            <span className="material-symbols-outlined text-lg">delete</span>
+                            <span className="material-symbols-outlined text-lg">{u.locked ? 'lock_open' : 'lock'}</span>
                           </button>
                         </TableCell>
                       </TableRow>
@@ -293,6 +307,13 @@ const Users: React.FC = () => {
       </Card>
 
       {/* Create / Edit Form Dialog */}
+      <Dialog open={!!detailUser} onOpenChange={open => { if (!open) setDetailUser(null); }}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Chi tiết người dùng</DialogTitle><DialogDescription>Thông tin và lịch sử thay đổi quyền, trạng thái.</DialogDescription></DialogHeader>
+          {detailUser && <div className="space-y-3 text-sm"><p>{detailUser.username} · {detailUser.email}</p><p>Mã: {detailUser.id}</p><p>Vai trò: {detailUser.role} · {detailUser.locked ? 'Đã khóa' : 'Hoạt động'} · {detailUser.emailVerified ? 'Email đã xác minh' : 'Email chưa xác minh'}</p><h4 className="font-bold">Nhật ký quyền và khóa</h4>
+            {historyError ? <p>Không tải được nhật ký.</p> : history.length ? <ul className="space-y-2">{history.map(h => <li className="rounded border p-2" key={h.id}>{h.changed_at} · Người thực hiện: {h.actor}<br />Vai trò: {h.previous_role || '—'} → {h.new_role}; khóa: {String(h.previous_locked)} → {String(h.new_locked)}</li>)}</ul> : <p>Chưa có nhật ký.</p>}
+          </div>}
+        </DialogContent>
+      </Dialog>
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -319,11 +340,10 @@ const Users: React.FC = () => {
           <DialogHeader>
             <DialogTitle className="text-error flex items-center gap-2">
               <span className="material-symbols-outlined">warning</span>
-              Xác nhận xóa người dùng
+              Xác nhận thay đổi trạng thái
             </DialogTitle>
             <DialogDescription className="pt-2">
-              Bạn có chắc chắn muốn xóa người dùng <strong>"{userToDelete?.username}"</strong> không?
-              Hành động này sẽ xóa vĩnh viễn tài khoản khỏi cơ sở dữ liệu và không thể hoàn tác.
+              Bạn có chắc chắn muốn {userToDelete?.locked ? 'mở khóa' : 'khóa'} người dùng <strong>"{userToDelete?.username}"</strong> không? Các phiên hiện tại sẽ bị thu hồi.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="pt-4 border-t border-outline-variant/30">
@@ -334,7 +354,7 @@ const Users: React.FC = () => {
               className="bg-error text-white hover:bg-error/90"
               onClick={handleDeleteConfirm}
             >
-              Xác nhận xóa
+              Xác nhận
             </Button>
           </DialogFooter>
         </DialogContent>

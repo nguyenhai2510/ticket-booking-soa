@@ -256,6 +256,12 @@ ADMIN điều chỉnh sức chứa từng hạng (không thấp hơn số đã g
 
 Sự kiện hủy vẫn xem được để khách biết trạng thái; không cấp QR thanh toán mới hay nhận giữ mới. Đơn và vé cũ được giữ. Tiền chuyển sau hủy, hoặc có giây giao dịch trùng giây hủy, vào REVIEW; tiền trước hủy còn giữ kho có thể xác nhận khi webhook đến muộn. Không tự hoàn tiền. Đồng bộ đồng hồ các máy; thời gian giao dịch SePay chỉ chính xác tới giây và cần xác minh khi nghiệm thu thật. Không bật thu tiền thật trước Sprint 12.
 
+## Vận hành và đối soát (10.3)
+
+Trước khi khởi động Booking phiên bản này, sao lưu `db_booking` rồi chạy `booking-service/migrations/2026-12-20-admin-operations.sql` sau các migration Booking trước đó, bao gồm `2026-12-18-sepay-transactions.sql` và `2026-12-18-reconciliation.sql`; dịch vụ kiểm tra schema khi khởi động kể cả khi chưa bật SePay. Trang `/admin/operations` dành cho ADMIN, tra cứu đơn, vé và giao dịch theo từ khóa/sự kiện/trạng thái với phân trang; chi tiết đơn gồm các dòng, vé và nhật ký hủy. Mã bí mật trong QR không xuất hiện ở danh sách vận hành. Quản lý người dùng có khóa/mở khóa và nhật ký quyền.
+
+ADMIN chỉ hủy đơn PENDING/RESERVED sau xác nhận và lý do. Nếu tồn tại khoản tiền vào chưa đối soát, phải xử lý khoản đó trước khi hủy; nếu tiền đến cạnh tranh với lệnh hủy, chỉ một phía thắng và khoản không thể tự khớp vào REVIEW. Booking dùng thao tác kho chống lặp/tombstone khi hủy PENDING, nên yêu cầu giữ tới muộn không được tạo giữ mới. Sau lỗi kết nối, kiểm tra trạng thái đơn và kho trước khi thử lại; ghi nhận sự cố đối soát nếu có tiền vào. Các thao tác hủy ADMIN được lưu tại `booking_admin_actions`, đối soát ở `reconciliation_actions`. Gửi lại thư vé chỉ đưa yêu cầu vào hàng đợi, không phát thêm vé; trạng thái gửi còn phụ thuộc SMTP. Không tự hoàn tiền sau phát vé.
+
 Để tạo admin đầu tiên, đặt đủ `EVENTPASS_ADMIN_USERNAME`, `EVENTPASS_ADMIN_EMAIL` và `EVENTPASS_ADMIN_PASSWORD`. Bỏ cả ba sau lần khởi tạo. Khi nâng cấp, kiểm tra email trùng nhau sau khi chuyển về chữ thường trước khi chạy migration V1. Rà soát và đổi mật khẩu các tài khoản quản trị cũ.
 
 ## Google Login (7.4)

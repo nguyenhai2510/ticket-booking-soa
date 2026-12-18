@@ -6,6 +6,7 @@ export interface User {
   email: string;
   role: string;
   emailVerified?: boolean;
+  locked?: boolean;
   createdAt?: string | null;
 }
 
@@ -20,6 +21,7 @@ export interface UpdateUserPayload {
   username?: string;
   email?: string;
   role?: string;
+  locked?: boolean;
 }
 
 export const userService = {
@@ -33,6 +35,8 @@ export const userService = {
   getUserById: async (id: string): Promise<User> => {
     return await axiosClient.get(`/api/users/${id}`);
   },
+
+  accessHistory: async (id: string): Promise<Array<{ id: number; actor: string; previous_role: string | null; new_role: string; previous_locked: boolean | null; new_locked: boolean; changed_at: string }>> => await axiosClient.get(`/api/users/${id}/access-history`),
 
   createUser: async (payload: CreateUserPayload): Promise<User> => {
     return await axiosClient.post('/api/users', payload);

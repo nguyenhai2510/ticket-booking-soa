@@ -31,6 +31,8 @@ const AdminLayout: React.FC = () => {
         return 'Quản lý Tin nổi bật';
       case '/admin/users':
         return 'Quản lý Người dùng';
+      case '/admin/operations':
+        return 'Vận hành bán vé';
       default:
         return 'Quản trị hệ thống';
     }
@@ -109,6 +111,8 @@ const AdminLayout: React.FC = () => {
             <span className="material-symbols-outlined">group</span>
             <span className="text-sm font-medium">Quản lý Người dùng</span>
           </NavLink>
+
+          <NavLink to="/admin/operations" className={({ isActive }) => `flex items-center gap-3 px-4 py-3 rounded-lg ${isActive ? 'bg-primary-container text-on-primary-container font-bold' : 'text-on-surface-variant hover:bg-surface-container-highest'}`}><span className="material-symbols-outlined">receipt_long</span><span className="text-sm font-medium">Đơn, vé và giao dịch</span></NavLink>
 
           {/* Placeholders for future feature modules */}
           <div className="pt-4 border-t border-outline-variant/30 space-y-1">

@@ -29,6 +29,7 @@ public class SagaBookingStore {
 	private final BookingRepository bookingRepository;
 
 	private final BookingReservationProperties reservationProperties;
+
 	private final EventInventoryClient inventory;
 
 	public SagaBookingStore(BookingRepository bookingRepository, BookingReservationProperties reservationProperties,
@@ -68,8 +69,10 @@ public class SagaBookingStore {
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public BookingResponse markStatus(UUID bookingId, BookingStatus status) {
-		Booking booking = bookingRepository.findById(bookingId)
+		Booking booking = bookingRepository.findLockedById(bookingId)
 			.orElseThrow(() -> new BookingNotFoundException(bookingId));
+		if (booking.getStatus() != BookingStatus.PENDING)
+			return BookingMapper.toResponse(booking);
 		booking.setStatus(status);
 		if (status != BookingStatus.RESERVED) {
 			booking.setReservedUntil(null);
@@ -81,11 +84,12 @@ public class SagaBookingStore {
 	public BookingResponse markReserved(UUID bookingId) {
 		Booking booking = bookingRepository.findLockedById(bookingId)
 			.orElseThrow(() -> new BookingNotFoundException(bookingId));
-		if (booking.getStatus() != BookingStatus.PENDING) return BookingMapper.toResponse(booking);
+		if (booking.getStatus() != BookingStatus.PENDING)
+			return BookingMapper.toResponse(booking);
 		booking.setStatus(BookingStatus.RESERVED);
-		booking.setReservedUntil(
-				Instant.now().plus(java.time.Duration.ofMinutes(reservationProperties.getTimeoutMinutes()))
-					.truncatedTo(java.time.temporal.ChronoUnit.MICROS));
+		booking.setReservedUntil(Instant.now()
+			.plus(java.time.Duration.ofMinutes(reservationProperties.getTimeoutMinutes()))
+			.truncatedTo(java.time.temporal.ChronoUnit.MICROS));
 		return BookingMapper.toResponse(bookingRepository.save(booking));
 	}
 
@@ -93,9 +97,11 @@ public class SagaBookingStore {
 	public void recoverReservation(UUID bookingId, Instant reservedAt) {
 		Booking booking = bookingRepository.findLockedById(bookingId)
 			.orElseThrow(() -> new BookingNotFoundException(bookingId));
-		if (booking.getStatus() != BookingStatus.PENDING) return;
+		if (booking.getStatus() != BookingStatus.PENDING)
+			return;
 		booking.setStatus(BookingStatus.RESERVED);
-		booking.setReservedUntil(reservedAt.plus(java.time.Duration.ofMinutes(reservationProperties.getTimeoutMinutes()))
+		booking
+			.setReservedUntil(reservedAt.plus(java.time.Duration.ofMinutes(reservationProperties.getTimeoutMinutes()))
 				.truncatedTo(java.time.temporal.ChronoUnit.MICROS));
 		bookingRepository.save(booking);
 	}
@@ -105,7 +111,8 @@ public class SagaBookingStore {
 		Booking booking = bookingRepository.findLockedById(bookingId)
 			.orElseThrow(() -> new BookingNotFoundException(bookingId));
 		if (booking.getStatus() != BookingStatus.PENDING || booking.getBookingTime()
-				.isAfter(Instant.now().minus(java.time.Duration.ofMinutes(reservationProperties.getTimeoutMinutes())))) return;
+			.isAfter(Instant.now().minus(java.time.Duration.ofMinutes(reservationProperties.getTimeoutMinutes()))))
+			return;
 		inventory.abandon(InventoryRequestMapper.fromBooking(booking));
 		booking.setStatus(BookingStatus.FAILED);
 		bookingRepository.save(booking);
@@ -115,7 +122,8 @@ public class SagaBookingStore {
 	public void recoverCompensating(UUID bookingId) {
 		Booking booking = bookingRepository.findLockedById(bookingId)
 			.orElseThrow(() -> new BookingNotFoundException(bookingId));
-		if (booking.getStatus() != BookingStatus.COMPENSATING) return;
+		if (booking.getStatus() != BookingStatus.COMPENSATING)
+			return;
 		inventory.release(InventoryRequestMapper.fromBooking(booking));
 		booking.setStatus(BookingStatus.CANCELLED);
 		bookingRepository.save(booking);
