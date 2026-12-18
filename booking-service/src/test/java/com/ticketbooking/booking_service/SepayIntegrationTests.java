@@ -50,6 +50,7 @@ class SepayIntegrationTests {
 	@Autowired JdbcTemplate db;
 	@Autowired com.ticketbooking.booking_service.repository.BookingRepository bookingRepository;
 	@Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
+	@org.springframework.test.context.bean.override.mockito.MockitoSpyBean com.ticketbooking.booking_service.service.TicketService ticketService;
 	@Autowired WebApplicationContext context;
 	@MockitoBean EventServiceClient events;
 	@MockitoBean EventInventoryClient inventory;
@@ -83,6 +84,92 @@ class SepayIntegrationTests {
 		long second = id();
 		payments.receive(payload(second, order, "10000", "in", "123456"));
 		assertEquals("REVIEW", outcome(second));
+		assertEquals(1, db.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, order));
+	}
+
+	@Test void threePaidTicketsHaveStableUniqueQrAndOwnerOnlyDownloads() throws Exception {
+		UUID event = UUID.randomUUID(), first = UUID.randomUUID(), second = UUID.randomUUID();
+		var order = store.createPending(buyer, event, new BigDecimal("10000"), List.of(
+				new ValidatedLine(first, 2, new BigDecimal("2500")), new ValidatedLine(second, 1, new BigDecimal("5000"))));
+		store.markReserved(order.getId());
+		var owner = new com.ticketbooking.booking_service.client.dto.UserDto(); owner.setId(buyer); owner.setRole("USER");
+		var stranger = new com.ticketbooking.booking_service.client.dto.UserDto(); stranger.setId(UUID.randomUUID()); stranger.setRole("USER");
+		var admin = new com.ticketbooking.booking_service.client.dto.UserDto(); admin.setId(UUID.randomUUID()); admin.setRole("ADMIN");
+		when(users.currentUser("Bearer owner")).thenReturn(owner);
+		when(users.currentUser("Bearer stranger")).thenReturn(stranger);
+		when(users.currentUser("Bearer admin")).thenReturn(admin);
+		String path = "/api/bookings/" + order.getId() + "/tickets";
+		mvc.perform(get(path).header("Authorization", "Bearer owner")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+		var payment = payload(id(), order.getId(), "10000", "in", "123456");
+		payments.receive(payment); payments.receive(payment);
+		var ids = db.queryForList("SELECT id FROM issued_tickets WHERE booking_id=? ORDER BY id", UUID.class, order.getId());
+		assertEquals(3, ids.size()); assertEquals(3, new java.util.HashSet<>(ids).size());
+		assertEquals(3, db.queryForObject("SELECT count(DISTINCT qr_secret) FROM issued_tickets WHERE booking_id=?", Integer.class, order.getId()));
+		mvc.perform(get(path)).andExpect(status().isUnauthorized());
+		mvc.perform(get(path).header("Authorization", "Bearer stranger")).andExpect(status().isNotFound());
+		mvc.perform(get(path).header("Authorization", "Bearer admin")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(3));
+		String list = mvc.perform(get(path).header("Authorization", "Bearer owner"))
+				.andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+				.andExpect(jsonPath("$.length()").value(3)).andReturn().getResponse().getContentAsString();
+		assertFalse(list.contains("qr_secret")); assertFalse(list.contains("EVENTPASS:T1:"));
+		String qrPath = path + "/" + ids.get(0) + "/qr.png";
+		mvc.perform(get(qrPath).header("Authorization", "Bearer stranger")).andExpect(status().isNotFound());
+		mvc.perform(get(path + "/" + ids.get(0) + "/ticket.pdf").header("Authorization", "Bearer stranger")).andExpect(status().isNotFound());
+		mvc.perform(get(path + "/" + UUID.randomUUID() + "/qr.png").header("Authorization", "Bearer owner")).andExpect(status().isNotFound());
+		byte[] png = mvc.perform(get(qrPath).header("Authorization", "Bearer owner"))
+				.andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store")).andReturn().getResponse().getContentAsByteArray();
+		byte[] again = mvc.perform(get(qrPath).header("Authorization", "Bearer owner")).andReturn().getResponse().getContentAsByteArray();
+		assertArrayEquals(png, again);
+		var decoded = new java.util.HashSet<String>();
+		for (UUID ticketId : ids) {
+			byte[] bytes = mvc.perform(get(path + "/" + ticketId + "/qr.png").header("Authorization", "Bearer owner"))
+					.andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+			String payload = decodeQr(javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(bytes)));
+			assertTrue(payload.startsWith("EVENTPASS:T1:")); decoded.add(payload);
+		}
+		assertEquals(3, decoded.size());
+		byte[] pdf = mvc.perform(get(path + "/" + ids.get(0) + "/ticket.pdf").header("Authorization", "Bearer owner"))
+				.andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store")).andReturn().getResponse().getContentAsByteArray();
+		try (var document = org.apache.pdfbox.Loader.loadPDF(pdf)) {
+			assertEquals(1, document.getNumberOfPages());
+			assertEquals(decodeQr(javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(png))),
+					decodeQr(new org.apache.pdfbox.rendering.PDFRenderer(document).renderImageWithDPI(0, 150)));
+		}
+	}
+
+	private String decodeQr(java.awt.image.BufferedImage image) throws Exception {
+		int[] pixels = image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
+		var bitmap = new com.google.zxing.BinaryBitmap(new com.google.zxing.common.HybridBinarizer(new com.google.zxing.RGBLuminanceSource(image.getWidth(), image.getHeight(), pixels)));
+		return new com.google.zxing.MultiFormatReader().decode(bitmap).getText();
+	}
+
+	@Test void ticketFailureRollsBackConfirmationAndRecoveryIssuesOnce() {
+		UUID order = booking();
+		var payment = payload(id(), order, "10000", "in", "123456");
+		doThrow(new IllegalStateException("simulated ticket failure")).doCallRealMethod().when(ticketService).issueForPaidBooking(any());
+		assertThrows(IllegalStateException.class, () -> payments.receive(payment));
+		assertEquals("RESERVED", state(order)); assertEquals("PENDING", outcome(payment.id()));
+		assertEquals(0, db.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, order));
+		payments.recoverPending(); payments.recoverPending();
+		assertEquals("CONFIRMED", state(order)); assertEquals("MATCHED", outcome(payment.id()));
+		assertEquals(1, db.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, order));
+	}
+
+	@Test void recoveryRepairsOnlyProvenPaymentsAndPreservesExistingTickets() {
+		UUID paid = booking();
+		var payment = payload(id(), paid, "10000", "in", "123456");
+		payments.receive(payment);
+		var original = db.queryForObject("SELECT id FROM issued_tickets WHERE booking_id=?", UUID.class, paid);
+		ticketService.recoverMissing(); ticketService.recoverMissing();
+		assertEquals(original, db.queryForObject("SELECT id FROM issued_tickets WHERE booking_id=?", UUID.class, paid));
+		db.update("DELETE FROM issued_tickets WHERE booking_id=?", paid);
+		ticketService.recoverMissing();
+		assertEquals(1, db.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, paid));
+
+		UUID unproven = booking();
+		db.update("UPDATE bookings SET status='CONFIRMED' WHERE id=?", unproven);
+		ticketService.recoverMissing();
+		assertEquals(0, db.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, unproven));
 	}
 
 	@Test void checkoutReturnsOnlyOwnersPaymentStateAndStableDeadline() throws Exception {
@@ -119,7 +206,7 @@ class SepayIntegrationTests {
 		UUID order = booking();
 		var owner = new com.ticketbooking.booking_service.client.dto.UserDto(); owner.setId(buyer); owner.setRole("USER");
 		when(users.currentUser("Bearer owner")).thenReturn(owner);
-		var disabled = new SepayPaymentService(db, bookingRepository, inventory, "test-key", "123456", "VPBank", false, transactionManager);
+		var disabled = new SepayPaymentService(db, bookingRepository, inventory, "test-key", "123456", "VPBank", false, transactionManager, ticketService);
 		var failure = assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> disabled.instructions(query.getById(order)));
 		assertEquals(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, failure.getStatusCode());
 		var payment = payload(id(), order, "10000", "in", "123456");
@@ -263,6 +350,7 @@ class SepayIntegrationTests {
 		payments.receive(timely);
 		assertEquals("CONFIRMED", state(order));
 		assertEquals("MATCHED", outcome(timely.id()));
+		assertEquals(1, db.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, order));
 		var captor = org.mockito.ArgumentCaptor.forClass(com.ticketbooking.booking_service.client.dto.InventoryRequest.class);
 		org.mockito.Mockito.verify(inventory).reserve(captor.capture());
 		assertNotEquals(order, captor.getValue().getBookingId());
@@ -344,6 +432,7 @@ class SepayIntegrationTests {
 		assertEquals("MATCHED", outcome(overpaid.id()));
 		assertEquals("CONFIRMED", state(order));
 		assertEquals("APPROVED", db.queryForObject("SELECT action FROM reconciliation_actions WHERE provider_id=? ORDER BY id DESC LIMIT 1", String.class, overpaid.id()));
+		assertEquals(1, db.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, order));
 	}
 
 	@Test void adminCanLinkAnUnmatchedIncomingPaymentAndRecoverApprovalAfterTimeout() throws Exception {

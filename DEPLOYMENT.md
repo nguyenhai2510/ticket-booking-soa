@@ -9,6 +9,17 @@ Các đơn cũ giữ thông tin liên hệ rỗng. API tạo đơn mới yêu c�
 nhật trước khi nâng cấp. Trường `expectedTotal` cho phép từ chối nếu giá thay đổi
 trước lúc xác nhận; giá và tồn vẫn do server kiểm tra.
 
+### Phát vé QR · 9.3
+
+Trước khi khởi động Booking Service phiên bản 9.3, chạy
+`booking-service/migrations/2026-12-19-issued-tickets.sql` trên `db_booking`.
+Ứng dụng từ chối khởi động nếu thiếu migration. Mỗi vé có một mã bí mật riêng;
+chỉ chủ đơn hoặc ADMIN được tải PNG/PDF. Không ghi QR hoặc giá trị bên trong vào
+log, tài liệu hay hệ thống bên thứ ba. Đơn cũ đã xác nhận chỉ được phục hồi vé
+nếu có giao dịch `MATCHED`; đơn cũ không đủ bằng chứng phải được đối soát thủ công.
+Chưa tích hợp hay nghiệm thu phần mềm quét vé bên ngoài. Thư gửi liên kết vé thuộc 9.4;
+cấp QR thanh toán vẫn mặc định tắt cho tới khi đủ điều kiện nghiệm thu Sprint 12.
+
 ### Migration sổ kho 8.2
 
 Migration sổ kho không thể tự xác minh các đơn đã giữ trước khi có sổ. Trước khi chạy phiên bản 8.2 trở đi trên bất kỳ dữ liệu hiện hữu nào phải dừng bán và đối soát từng đơn `PENDING`, `RESERVED`, `COMPENSATING` với tồn thực tế; không tự tạo chứng cứ giữ kho hoặc coi đơn cũ là đã trả. Chỉ áp dụng sau khi hoàn tất quy trình chuyển đổi.

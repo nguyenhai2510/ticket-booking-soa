@@ -40,14 +40,16 @@ public class SepayPaymentService {
 	private final String bank;
 	private final TransactionTemplate transactions;
 	private final boolean checkoutEnabled;
+	private final TicketService tickets;
 
 	public SepayPaymentService(JdbcTemplate db, BookingRepository bookings, EventInventoryClient inventory,
 			@Value("${eventpass.sepay.api-key:}") String apiKey,
 			@Value("${eventpass.sepay.account:}") String account,
 			@Value("${eventpass.sepay.bank:}") String bank,
-			@Value("${eventpass.checkout.enabled:false}") boolean checkoutEnabled, PlatformTransactionManager transactionManager) {
+			@Value("${eventpass.checkout.enabled:false}") boolean checkoutEnabled, PlatformTransactionManager transactionManager, TicketService tickets) {
 		this.db = db; this.bookings = bookings; this.inventory = inventory; this.apiKey = apiKey; this.account = account; this.bank = bank;
 		this.checkoutEnabled = checkoutEnabled;
+		this.tickets = tickets;
 		this.transactions = new TransactionTemplate(transactionManager);
 	}
 
@@ -172,6 +174,7 @@ public class SepayPaymentService {
 				catch (RuntimeException ex) { throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE); }
 				booking.setStatus(BookingStatus.CONFIRMED);
 				bookings.save(booking);
+				tickets.issueForPaidBooking(booking);
 				finish(request.id(), "MATCHED", null, adminId, adminReason);
 				return;
 			}
@@ -186,6 +189,7 @@ public class SepayPaymentService {
 				}
 				booking.setStatus(BookingStatus.CONFIRMED);
 				bookings.save(booking);
+				tickets.issueForPaidBooking(booking);
 				finish(request.id(), "MATCHED", null, adminId, adminReason);
 				return;
 			}

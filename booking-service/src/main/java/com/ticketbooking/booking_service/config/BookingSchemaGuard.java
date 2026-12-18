@@ -28,6 +28,10 @@ public class BookingSchemaGuard {
 					|| jdbc.queryForObject("SELECT count(*) FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='sepay_transactions' AND column_name IN ('approval_admin_id','approval_reason','recovery_attempted_at')", Integer.class) != 3)) {
 				throw new IllegalStateException("Missing booking migration 2026-12-18-reconciliation.sql");
 			}
+			if (jdbc.queryForObject("SELECT to_regclass('issued_tickets')::text", String.class) == null
+					|| jdbc.queryForObject("SELECT count(*) FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='bookings' AND column_name='ticket_recovery_attempted_at'", Integer.class) != 1) {
+				throw new IllegalStateException("Missing booking migration 2026-12-19-issued-tickets.sql");
+			}
 		};
 	}
 }

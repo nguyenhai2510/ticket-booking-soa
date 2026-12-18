@@ -40,6 +40,13 @@ export interface PaymentInstructions {
   expiresAt: string;
 }
 
+export interface IssuedTicket {
+  id: string;
+  ticketCategoryId: string;
+  ordinal: number;
+  issuedAt: string;
+}
+
 export interface CreateBookingItem {
   ticketCategoryId: string;
   quantity: number;
@@ -71,6 +78,15 @@ export const bookingService = {
 
   getPaymentInfo: async (id: string): Promise<PaymentInstructions> => {
     return await axiosClient.get(`/api/bookings/${id}/payment-info`);
+  },
+
+  getTickets: async (bookingId: string): Promise<IssuedTicket[]> => {
+    return await axiosClient.get(`/api/bookings/${bookingId}/tickets`);
+  },
+
+  downloadTicket: async (bookingId: string, ticketId: string, format: 'png' | 'pdf'): Promise<Blob> => {
+    const filename = format === 'png' ? 'qr.png' : 'ticket.pdf';
+    return await axiosClient.get<unknown, Blob>(`/api/bookings/${bookingId}/tickets/${ticketId}/${filename}`, { responseType: 'blob' });
   },
 
   cancelBooking: async (id: string): Promise<Booking> => {

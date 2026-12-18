@@ -36,6 +36,7 @@ class SepayCrossServiceTests {
 	@Autowired JdbcTemplate bookingsDb;
 	@Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
 	@Autowired com.ticketbooking.booking_service.repository.BookingRepository bookingRepository;
+	@Autowired com.ticketbooking.booking_service.service.TicketService ticketService;
 	@MockitoBean EventInventoryClient inventory;
 	private final JdbcTemplate eventsDb = new JdbcTemplate(new DriverManagerDataSource("jdbc:postgresql://localhost:55432/db_event", "postgres", "123456"));
 	private final RestTemplate http = new RestTemplate();
@@ -82,10 +83,11 @@ class SepayCrossServiceTests {
 		assertEquals("PENDING", outcome());
 		assertEquals(0, available());
 		// A new service instance has no in-memory knowledge of the first attempt.
-		var restarted = new SepayPaymentService(bookingsDb, bookingRepository, inventory, "test-key", "123456", "VPBank", false, transactionManager);
+		var restarted = new SepayPaymentService(bookingsDb, bookingRepository, inventory, "test-key", "123456", "VPBank", false, transactionManager, ticketService);
 		restarted.recoverPending();
 		assertEquals("MATCHED", outcome());
 		assertEquals("CONFIRMED", state());
+		assertEquals(1, bookingsDb.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, booking));
 		assertEquals(0, available());
 		callInventory("release", request(booking));
 		assertEquals(0, available());
@@ -102,6 +104,7 @@ class SepayCrossServiceTests {
 			assertEquals(0, available());
 			assertEquals(otherWon ? "REVIEW" : "MATCHED", outcome());
 			assertEquals(otherWon ? "CANCELLED" : "CONFIRMED", state());
+			assertEquals(otherWon ? 0 : 1, bookingsDb.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, booking));
 		} finally { pool.shutdownNow(); }
 	}
 
@@ -116,6 +119,7 @@ class SepayCrossServiceTests {
 			assertEquals(0, available());
 			assertEquals(1, bookingsDb.queryForObject("SELECT count(*) FROM sepay_transactions WHERE provider_id IN (?, ?) AND outcome='MATCHED'", Integer.class, transaction, secondTransaction));
 			assertEquals(1, bookingsDb.queryForObject("SELECT count(*) FROM sepay_transactions WHERE provider_id IN (?, ?) AND outcome='REVIEW'", Integer.class, transaction, secondTransaction));
+			assertEquals(1, bookingsDb.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, booking));
 		} finally { pool.shutdownNow(); }
 	}
 
