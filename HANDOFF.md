@@ -2,7 +2,7 @@
 
 ## 1. Thông tin bàn giao
 
-- Cập nhật 18/12/2026 khoảng 19:25, UTC+07 (Asia/Bangkok). Nhánh `codex/sprint-7-auth`, chưa merge `main`. Kiểm tra `git status -sb`, commit và nhánh từ xa khi bắt đầu; file không thể tự ghi hash commit chứa chính nó.
+- Cập nhật 18/12/2026 khoảng 19:28, UTC+07 (Asia/Bangkok). Nhánh `codex/sprint-7-auth`, commit triển khai 9.3 `b9c01ad`, đã đẩy lên nhánh từ xa, chưa merge `main`. Kiểm tra lại trạng thái commit và đồng bộ khi bắt đầu phiên mới.
 
 ## 2. Cách bắt đầu phiên mới
 
@@ -22,7 +22,7 @@
 - 9.1: chọn nhiều hạng vé, giới hạn theo sự kiện; mobile có nút cố định và bảng chọn; xác nhận tên, điện thoại, email đã xác minh và tổng trước khi giữ. Booking lưu liên hệ, lấy email từ User và kiểm tra giá/tồn phía server. Migration contact và thay đổi hợp đồng API được ghi trong DEPLOYMENT.md.
 - 8.4: webhook được ghi `PENDING` bền vững trước khi xử lý; tác vụ định kỳ phục hồi cả yêu cầu ADMIN. Tiền đúng hạn báo chậm sau hết hạn được thử giữ lại bằng ID kho riêng, an toàn với lệnh trả kho cũ. Không tự mở đơn khách hủy; dữ liệu cũ thiếu nguyên nhân không suy đoán.
 - API ADMIN xem, liên kết và duyệt khoản hợp lệ khi đủ tiền và kho hoặc ghi xử lý ngoài hệ thống; lưu người, lý do, thời điểm, kết quả. Hai migration Booking phải chạy theo [DEPLOYMENT.md](DEPLOYMENT.md). Không tự cộng gộp khoản thiếu.
-- Commit và đồng bộ GitHub theo yêu cầu người dùng; xác minh trạng thái thực tế qua Git vì snapshot này được viết trước khi commit hoàn thành.
+- Commit 9.3 `b9c01ad` đã đẩy; lúc bàn giao đã đọc lại issue #3 và #7, cả hai thống nhất 9.3 đạt theo giai đoạn, 9.4 chưa xong.
 
 ## 5. Kiểm thử và nghiệm thu
 
@@ -40,12 +40,12 @@
 
 ## 7. Bước tiếp theo đề xuất
 
-1. Khi người dùng yêu cầu tiếp tục: triển khai 9.4 theo [plan.md](plan.md). Cập nhật issue tương ứng và bảng tổng sau mỗi SubSprint đủ bằng chứng.
+1. Khi người dùng yêu cầu tiếp tục: triển khai 9.4 theo [plan.md](plan.md): email liên kết xem vé, gửi lỗi không làm mất vé và ADMIN gửi lại được; kiểm thử API/tích hợp và cập nhật issue Sprint cùng bảng tổng khi đủ bằng chứng.
 2. Chuẩn bị dữ liệu, tài khoản dịch vụ và lịch khôi phục/kiểm thử thực tế cho Sprint 12; không tự dùng dịch vụ trả phí.
 
 ## 8. Trạng thái workspace và môi trường
 
-- Trước 8.4, `README.md`, `frontend/package-lock.json` đã sửa và `docs/SPEC-DRIVEN-DEVELOPMENT.md` chưa được theo dõi; không hoàn nguyên hoặc đưa vào commit 8.4. Kiểm tra trạng thái mới nhất bằng Git.
+- Các thay đổi có sẵn `README.md`, `frontend/package-lock.json` và file chưa theo dõi `docs/SPEC-DRIVEN-DEVELOPMENT.md` vẫn còn; giữ nguyên. Kiểm tra trạng thái mới nhất bằng Git.
 - `eventpass-test-postgres` trên 127.0.0.1:55432 và `ticket-booking-postgres-dev` trên 5432 là môi trường phát triển. Maven cache từng dùng tại `booking-service/target/maven-cache`, có thể mất sau clean. Các migration mới chỉ chạy trên DB thử.
 
 ## 9. Quyết định và tài liệu quan trọng
