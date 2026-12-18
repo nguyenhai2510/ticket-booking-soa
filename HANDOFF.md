@@ -2,7 +2,7 @@
 
 ## 1. Thông tin bàn giao
 
-- Cập nhật 18/12/2026 khoảng 19:28, UTC+07 (Asia/Bangkok). Nhánh `codex/sprint-7-auth`, commit triển khai 9.3 `b9c01ad`, đã đẩy lên nhánh từ xa, chưa merge `main`. Kiểm tra lại trạng thái commit và đồng bộ khi bắt đầu phiên mới.
+- Cập nhật cuối phiên 18/12/2026, UTC+07 (Asia/Bangkok). Commit triển khai 9.3 `b9c01ad` và bàn giao `c301ab6` đã được đưa vào `main` bằng fast-forward theo yêu cầu; kiểm tra lại nhánh, commit và đồng bộ khi bắt đầu phiên mới.
 
 ## 2. Cách bắt đầu phiên mới
 
