@@ -17,9 +17,34 @@ public class EventAdminController {
 
 	private final JdbcTemplate db;
 
-	public EventAdminController(EventDraftService drafts, JdbcTemplate db) {
+	private final com.ticketbooking.event_service.service.EventChangeService changes;
+
+	public EventAdminController(EventDraftService drafts, JdbcTemplate db,
+			com.ticketbooking.event_service.service.EventChangeService changes) {
 		this.drafts = drafts;
 		this.db = db;
+		this.changes = changes;
+	}
+
+	@PutMapping("/{id}/schedule")
+	public Event changeSchedule(@PathVariable UUID id,
+			@RequestBody com.ticketbooking.event_service.service.EventChangeService.ChangeRequest input,
+			jakarta.servlet.http.HttpServletRequest request) {
+		return changes.change(id, (UUID) request.getAttribute("eventpass.userId"), input, false);
+	}
+
+	@PostMapping("/{id}/cancel")
+	public Event cancel(@PathVariable UUID id,
+			@RequestBody com.ticketbooking.event_service.service.EventChangeService.ChangeRequest input,
+			jakarta.servlet.http.HttpServletRequest request) {
+		return changes.change(id, (UUID) request.getAttribute("eventpass.userId"), input, true);
+	}
+
+	@GetMapping("/{id}/changes")
+	public java.util.List<java.util.Map<String, Object>> history(@PathVariable UUID id) {
+		return db.queryForList(
+				"SELECT id,actor_id,kind,reason,old_event_date,new_event_date,old_event_end_at,new_event_end_at,old_location,new_location,old_map_url,new_map_url,created_at,delivered_at FROM event_changes WHERE event_id=? ORDER BY created_at DESC,id DESC",
+				id);
 	}
 
 	@GetMapping

@@ -244,9 +244,17 @@ SMTP không hỗ trợ cam kết giao đúng một lần: nếu SMTP nhận thư
 
 ## Sự kiện nháp và ảnh (10.1)
 
-Trước khi khởi động Event Service, sao lưu database Event và chạy `event-service/migrations/2026-12-20-event-drafts.sql` sau migration sổ kho. Migration giữ các sự kiện đã có ở trạng thái xuất bản để tương thích; cần kiểm tra dữ liệu cũ trước khi công khai. Sự kiện mới bắt đầu ở trạng thái nháp. Chỉ ADMIN xem, sửa và xuất bản nháp; sự kiện xuất bản chưa hỗ trợ chỉnh sửa hoặc xóa trong 10.1, vòng đời và thay đổi quan trọng thuộc 10.2.
+Trước khi khởi động Event Service, sao lưu database Event và chạy `event-service/migrations/2026-12-20-event-drafts.sql` sau migration sổ kho. Migration giữ các sự kiện đã có ở trạng thái xuất bản để tương thích; cần kiểm tra dữ liệu cũ trước khi công khai. Sự kiện mới bắt đầu ở trạng thái nháp. Chỉ ADMIN xem, sửa và xuất bản nháp; xem hướng dẫn 10.2 bên dưới để thay đổi sự kiện đã xuất bản.
 
 Ảnh tải lên tối đa 5 MB và 16 triệu pixel, được giải mã rồi ghi lại thành PNG trong bảng `event_images` của database Event. Sao lưu database này bao gồm ảnh; ảnh của bản nháp chỉ xem qua API ADMIN, ảnh gắn sự kiện xuất bản được công khai. File ảnh đã tải nhưng không gắn sự kiện có thể còn lưu trong database; chưa có tác vụ dọn tự động, cần kiểm tra tham chiếu trước khi dọn thủ công. Không đưa thông tin nhạy cảm vào poster. Reverse proxy phải cho phép upload tương ứng và route `/api/events/**` đến Gateway.
+
+## Vòng đời và thông báo sự kiện (10.2)
+
+Sao lưu cả hai database, dừng phiên bản cũ, rồi chạy `event-service/migrations/2026-12-20-event-lifecycle.sql` trên `db_event` và `booking-service/migrations/2026-12-20-event-change-email.sql` trên `db_booking` trước khi khởi động mã mới. Cả hai dịch vụ kiểm tra schema khi khởi động. Migration không suy đoán giờ kết thúc các sự kiện cũ: ADMIN cần cập nhật giờ kết thúc và lịch phù hợp. Giờ sự kiện được hiểu theo `Asia/Ho_Chi_Minh`; sự kiện mới phải có giờ kết thúc sau giờ bắt đầu, và hạn bán không sau giờ bắt đầu.
+
+ADMIN điều chỉnh sức chứa từng hạng (không thấp hơn số đã giữ/phát), thay lịch/địa điểm hoặc hủy với xác nhận và lý do. Thay đổi và bản ghi chờ thông báo được ghi cùng giao dịch Event; Booking lấy qua API nội bộ bằng `EVENTPASS_INVENTORY_KEY` và ghi hàng đợi email riêng trước khi xác nhận. Giữ cả hai dịch vụ hoạt động, kiểm tra `event_changes.delivered_at`, `event_change_email_outbox.state`, `attempts` và `next_attempt_at`. `delivered_at` chỉ xác nhận Booking đã tiếp nhận, không chứng minh thư đã đến hộp thư. Hàng đợi email dùng SMTP của Booking và `EVENTPASS_TICKET_MAIL_ENABLED`; mặc định tắt gửi, vẫn nhận và lưu yêu cầu. SMTP có thể gửi trùng khi mất tiến trình sau khi nhận thư; không tự xóa hàng chờ. Chỉ các đơn PENDING, RESERVED, CONFIRMED có email tại thời điểm tiếp nhận được đưa vào hàng đợi.
+
+Sự kiện hủy vẫn xem được để khách biết trạng thái; không cấp QR thanh toán mới hay nhận giữ mới. Đơn và vé cũ được giữ. Tiền chuyển sau hủy, hoặc có giây giao dịch trùng giây hủy, vào REVIEW; tiền trước hủy còn giữ kho có thể xác nhận khi webhook đến muộn. Không tự hoàn tiền. Đồng bộ đồng hồ các máy; thời gian giao dịch SePay chỉ chính xác tới giây và cần xác minh khi nghiệm thu thật. Không bật thu tiền thật trước Sprint 12.
 
 Để tạo admin đầu tiên, đặt đủ `EVENTPASS_ADMIN_USERNAME`, `EVENTPASS_ADMIN_EMAIL` và `EVENTPASS_ADMIN_PASSWORD`. Bỏ cả ba sau lần khởi tạo. Khi nâng cấp, kiểm tra email trùng nhau sau khi chuyển về chữ thường trước khi chạy migration V1. Rà soát và đổi mật khẩu các tài khoản quản trị cũ.
 

@@ -41,6 +41,77 @@ class InventoryIntegrationTests {
 	@Autowired
 	com.ticketbooking.event_service.service.EventDraftService drafts;
 
+	@Autowired
+	com.ticketbooking.event_service.service.EventChangeService changes;
+
+	@Test
+	void onlyPaidRecoveryCanReserveAfterSalesClose() {
+		var event = fixture(2);
+		UUID category = event.getTicketCategories().get(0).getId();
+		UUID original = UUID.randomUUID(), recovery = UUID.randomUUID();
+		try {
+			db.update("UPDATE events SET sales_end_at=CURRENT_TIMESTAMP-interval '1 second' WHERE id=?", event.getId());
+			assertThrows(IllegalArgumentException.class, () -> inventory.reserve(request(original, category, 1)));
+			var retry = request(recovery, category, 1);
+			retry.setRecovery(true);
+			inventory.reserve(retry);
+			assertEquals(1, categories.findById(category).orElseThrow().getAvailableQuantity());
+			db.update("UPDATE events SET publication_status='CANCELLED' WHERE id=?", event.getId());
+			var anotherRetry = request(UUID.randomUUID(), category, 1);
+			anotherRetry.setRecovery(true);
+			assertThrows(IllegalArgumentException.class, () -> inventory.reserve(anotherRetry));
+		}
+		finally {
+			db.update("DELETE FROM inventory_reservations WHERE booking_id IN (?,?)", original, recovery);
+			events.deleteById(event.getId());
+		}
+	}
+
+	@org.junit.jupiter.api.RepeatedTest(5)
+	void cancellationAndReservationAreSerialized() throws Exception {
+		var event = fixture(1);
+		UUID category = event.getTicketCategories().get(0).getId();
+		UUID booking = UUID.randomUUID();
+		var pool = Executors.newFixedThreadPool(2);
+		var start = new CountDownLatch(1);
+		try {
+			var held = pool.submit(() -> {
+				start.await();
+				try {
+					inventory.reserve(request(booking, category, 1));
+					return true;
+				}
+				catch (IllegalArgumentException ex) {
+					return false;
+				}
+			});
+			var cancelled = pool.submit(() -> {
+				start.await();
+				changes.change(event.getId(), UUID.randomUUID(),
+						new com.ticketbooking.event_service.service.EventChangeService.ChangeRequest(event.getVersion(),
+								true, "Weather", null, null, null, null),
+						true);
+				return null;
+			});
+			start.countDown();
+			boolean reserved = held.get(30, TimeUnit.SECONDS);
+			cancelled.get(30, TimeUnit.SECONDS);
+			assertEquals(reserved ? 0 : 1, categories.findById(category).orElseThrow().getAvailableQuantity());
+			assertThrows(IllegalArgumentException.class,
+					() -> inventory.reserve(request(UUID.randomUUID(), category, 1)));
+			if (reserved) {
+				inventory.release(request(booking, category, 1));
+				assertEquals(1, categories.findById(category).orElseThrow().getAvailableQuantity());
+			}
+		}
+		finally {
+			pool.shutdownNow();
+			db.update("DELETE FROM inventory_reservations WHERE booking_id=?", booking);
+			db.update("DELETE FROM event_changes WHERE event_id=?", event.getId());
+			events.deleteById(event.getId());
+		}
+	}
+
 	@Test
 	void capacityKeepsHeldStockAndReturnedStockConsistent() {
 		var event = fixture(5);
@@ -56,6 +127,8 @@ class InventoryIntegrationTests {
 			assertEquals(4, categories.findById(category).orElseThrow().getAvailableQuantity());
 			inventory.release(request(booking, category, 3));
 			assertEquals(7, categories.findById(category).orElseThrow().getAvailableQuantity());
+			drafts.updateCapacity(event.getId(), category, 0);
+			assertEquals(0, categories.findById(category).orElseThrow().getAvailableQuantity());
 		}
 		finally {
 			db.update("DELETE FROM inventory_reservations WHERE booking_id = ?", booking);
@@ -276,6 +349,8 @@ class InventoryIntegrationTests {
 		event.setTitle("Inventory integration test");
 		event.setLocation("test");
 		event.setEventDate(LocalDateTime.of(2030, 1, 1, 0, 0));
+		event.setSalesStartAt(java.time.Instant.now().minusSeconds(60));
+		event.setSalesEndAt(java.time.Instant.now().plusSeconds(3600));
 		event.setMaxTicketsPerOrder(10);
 		var category = new TicketCategory();
 		category.setName("test");

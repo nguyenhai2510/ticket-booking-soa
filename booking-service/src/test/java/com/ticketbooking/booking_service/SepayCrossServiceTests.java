@@ -47,7 +47,12 @@ class SepayCrossServiceTests {
 	private final AtomicBoolean loseReply = new AtomicBoolean();
 
 	@BeforeEach void setup() {
-		eventsDb.update("INSERT INTO events(id,title,location,event_date,version,max_tickets_per_order,publication_status) VALUES (?, '84 isolated', 'test', '2030-01-01', 0, 10, 'PUBLISHED')", event);
+		when(inventory.eventState(any())).thenAnswer(invocation -> {
+			var headers = new HttpHeaders(); headers.set("X-Inventory-Key", "test-inventory-key-12345678901234567890");
+			return http.exchange("http://localhost:8082/api/inventory/events/" + invocation.getArgument(0) + "/state", HttpMethod.GET,
+					new HttpEntity<Void>(headers), EventInventoryClient.EventState.class).getBody();
+		});
+		eventsDb.update("INSERT INTO events(id,title,location,event_date,sales_start_at,sales_end_at,version,max_tickets_per_order,publication_status) VALUES (?, '84 isolated', 'test', '2030-01-01', CURRENT_TIMESTAMP - interval '1 day', CURRENT_TIMESTAMP + interval '1 day', 0, 10, 'PUBLISHED')", event);
 		eventsDb.update("INSERT INTO ticket_categories(id,event_id,name,price,total_quantity,available_quantity,version) VALUES (?, ?, 'test', 10000, 1, 1, 0)", category, event);
 		booking = store.createPending(buyer, event, new BigDecimal("10000"), List.of(new ValidatedLine(category, 1, new BigDecimal("10000")))).getId();
 		var request = request(booking);
@@ -91,6 +96,16 @@ class SepayCrossServiceTests {
 		assertEquals(0, available());
 		callInventory("release", request(booking));
 		assertEquals(0, available());
+	}
+
+	@Test void cancelledEventRoutesLaterPaymentToReviewOverRealEventHttp() {
+		eventsDb.update("UPDATE events SET publication_status='CANCELLED', cancelled_at=CURRENT_TIMESTAMP-interval '10 seconds' WHERE id=?", event);
+		bookingsDb.update("UPDATE bookings SET status='RESERVED', reserved_until=CURRENT_TIMESTAMP+interval '3 minutes' WHERE id=?", booking);
+		String time = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.of("Asia/Ho_Chi_Minh")).format(Instant.now());
+		payments.receive(new SepayWebhookRequest(transaction, "VPBank", time, "123456", null, SepayPaymentService.reference(booking), "in", new BigDecimal("10000"), "test"));
+		assertEquals("REVIEW", outcome());
+		assertEquals("EVENT_CANCELLED", bookingsDb.queryForObject("SELECT reason FROM sepay_transactions WHERE provider_id=?", String.class, transaction));
+		assertEquals(0, bookingsDb.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, booking));
 	}
 
 	@RepeatedTest(5) void latePaymentCompetesForLastTicketWithoutOverselling() throws Exception {

@@ -50,7 +50,8 @@ public class EventServiceImpl implements EventService {
 	@Transactional(readOnly = true)
 	public Event getEventById(UUID id) {
 		return eventRepository.findByIdWithCategories(id)
-			.filter(event -> "PUBLISHED".equals(event.getPublicationStatus()))
+			.filter(event -> "PUBLISHED".equals(event.getPublicationStatus())
+					|| "CANCELLED".equals(event.getPublicationStatus()))
 			.orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
 					org.springframework.http.HttpStatus.NOT_FOUND));
 	}

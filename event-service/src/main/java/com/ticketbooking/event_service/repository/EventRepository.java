@@ -22,7 +22,7 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
 	@Query("SELECT DISTINCT e FROM Event e LEFT JOIN FETCH e.ticketCategories")
 	List<Event> findAllWithCategories();
 
-	@Query("SELECT DISTINCT e FROM Event e LEFT JOIN FETCH e.ticketCategories WHERE e.publicationStatus = 'PUBLISHED'")
+	@Query("SELECT DISTINCT e FROM Event e LEFT JOIN FETCH e.ticketCategories WHERE e.publicationStatus IN ('PUBLISHED', 'CANCELLED')")
 	List<Event> findPublishedWithCategories();
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)

@@ -49,6 +49,14 @@ public class InventoryService {
 			TicketCategory category = loadCategory(item.getKey());
 			if (!"PUBLISHED".equals(category.getEvent().getPublicationStatus()))
 				throw new IllegalArgumentException("Cannot reserve tickets for a draft event");
+			if (!request.isRecovery()) {
+				var event = category.getEvent();
+				var now = java.time.Instant.now();
+				if (event.getSalesStartAt() == null || event.getSalesEndAt() == null || event.getEventDate() == null
+						|| now.isBefore(event.getSalesStartAt()) || !now.isBefore(event.getSalesEndAt()) || !now
+							.isBefore(event.getEventDate().atZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toInstant()))
+					throw new IllegalArgumentException("Event is not currently on sale");
+			}
 			int available = category.getAvailableQuantity();
 			int quantity = item.getValue();
 			if (available < quantity) {

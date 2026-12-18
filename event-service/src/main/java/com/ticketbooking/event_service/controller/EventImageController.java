@@ -22,7 +22,7 @@ public class EventImageController {
 	@GetMapping("/{id}")
 	public ResponseEntity<byte[]> get(@PathVariable UUID id) {
 		var rows = db.query(
-				"SELECT data FROM event_images WHERE id=? AND EXISTS (SELECT 1 FROM events WHERE publication_status='PUBLISHED' AND image_url=?)",
+				"SELECT data FROM event_images WHERE id=? AND EXISTS (SELECT 1 FROM events WHERE publication_status IN ('PUBLISHED','CANCELLED') AND image_url=?)",
 				(rs, n) -> rs.getBytes(1), id, "/api/events/images/" + id);
 		if (rows.isEmpty())
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND);

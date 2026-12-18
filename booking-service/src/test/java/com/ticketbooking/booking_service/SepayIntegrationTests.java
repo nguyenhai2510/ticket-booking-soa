@@ -62,7 +62,31 @@ class SepayIntegrationTests {
 	private final List<Long> transactionIds = new ArrayList<>();
 	private long nextId = Math.abs(UUID.randomUUID().getMostSignificantBits() % 1000000000000L) + 1;
 
-	@BeforeEach void setup() { mvc = MockMvcBuilders.webAppContextSetup(context).build(); when(inventory.status(any())).thenReturn(new EventInventoryClient.ReservationStatus("RESERVED", Instant.now())); }
+	@BeforeEach void setup() { mvc = MockMvcBuilders.webAppContextSetup(context).build(); when(inventory.status(any())).thenReturn(new EventInventoryClient.ReservationStatus("RESERVED", Instant.now())); when(inventory.eventState(any())).thenReturn(new EventInventoryClient.EventState("PUBLISHED", null)); }
+
+	@Test void cancellationStopsCheckoutAndRoutesLaterTransferToReview() throws Exception {
+		UUID order = booking();
+		var owner = new com.ticketbooking.booking_service.client.dto.UserDto(); owner.setId(buyer); owner.setRole("CUSTOMER");
+		when(users.currentUser("Bearer owner")).thenReturn(owner);
+		when(inventory.eventState(any())).thenReturn(new EventInventoryClient.EventState("CANCELLED", Instant.now().minusSeconds(10)));
+		mvc.perform(get("/api/bookings/" + order + "/payment-info").header("Authorization", "Bearer owner"))
+			.andExpect(status().isConflict());
+		var transfer = payload(id(), order, "10000", "in", "123456");
+		payments.receive(transfer);
+		assertEquals("REVIEW", outcome(transfer.id()));
+		assertEquals("EVENT_CANCELLED", db.queryForObject("SELECT reason FROM sepay_transactions WHERE provider_id=?", String.class, transfer.id()));
+		assertEquals("RESERVED", state(order));
+		assertEquals(0, db.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, order));
+	}
+
+	@Test void paymentBeforeCancellationCanStillBeConfirmed() {
+		UUID order = booking();
+		when(inventory.eventState(any())).thenReturn(new EventInventoryClient.EventState("CANCELLED", Instant.now().plusSeconds(10)));
+		var transfer = payload(id(), order, "10000", "in", "123456");
+		payments.receive(transfer);
+		assertEquals("MATCHED", outcome(transfer.id()));
+		assertEquals("CONFIRMED", state(order));
+	}
 	@AfterEach void clean() {
 		transactionIds.forEach(id -> { db.update("DELETE FROM reconciliation_actions WHERE provider_id=?", id); db.update("DELETE FROM sepay_transactions WHERE provider_id=?", id); });
 		db.update("DELETE FROM booking_items WHERE booking_id IN (SELECT id FROM bookings WHERE user_id=?)", buyer);

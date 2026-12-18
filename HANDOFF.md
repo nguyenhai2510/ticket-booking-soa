@@ -2,7 +2,7 @@
 
 ## 1. Thông tin bàn giao
 
-- Cập nhật 18/12/2026, UTC+07 (Asia/Bangkok). 9.3, 9.4 và 10.1 đã triển khai; kiểm tra nhánh, commit và đồng bộ khi bắt đầu phiên mới.
+- Cập nhật 19/12/2026, UTC+07 (Asia/Bangkok). 10.2 đã triển khai theo giai đoạn trên `codex/sprint-7-auth`; kiểm tra nhánh, commit và đồng bộ khi bắt đầu phiên mới.
 
 ## 2. Cách bắt đầu phiên mới
 
@@ -13,13 +13,13 @@
 ## 3. Trạng thái dự án
 
 - EventPass là dự án outsourcing cho một ban tổ chức nhiều sự kiện, mục tiêu 22/12/2026, một người phát triển, ưu tiên 0 đồng. Phạm vi từ mở bán đến nhận QR vé và báo cáo, bàn giao để người nhận tự triển khai.
-- **17/29 SubSprint đạt theo giai đoạn:** Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 1/4. 6.4 còn cấu hình dịch vụ và làm rõ phí vượt SePay. 8.4–10.1 đạt API/tích hợp giả lập; không đồng nghĩa nghiệm thu tiền thật hay trình duyệt.
+- **18/29 SubSprint đạt theo giai đoạn:** Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 2/4. 6.4 còn cấu hình dịch vụ và làm rõ phí vượt SePay. 8.4–10.2 đạt API/tích hợp giả lập; không đồng nghĩa nghiệm thu tiền thật hay trình duyệt.
 
 ## 4. Công việc đã thực hiện
 
-- 10.2 đang làm: trạng thái tính từ lịch và tồn, hiển thị trong danh sách quản trị; API ADMIN thay sức chứa khóa cùng dòng tồn, không giảm dưới số đã giữ/phát. Chưa có UI chỉnh sức chứa, đổi ngày/địa điểm/hủy có xác nhận, lý do, lịch sử và email; chưa đạt 10.2. Trạng thái hoàn tất hiện lấy giờ bắt đầu vì chưa có giờ kết thúc; kiểm tra quy tắc này và điều kiện chặn bán khi tiếp tục.
+- 10.2: trạng thái theo giờ bắt đầu/kết thúc, lịch và tồn; ADMIN chỉnh sức chứa, thay lịch/địa điểm hoặc hủy với xác nhận, lý do và lịch sử. Event ghi hàng đợi bền vững, Booking nhận chống lặp và gửi email thử lại; gửi mặc định tắt. Sự kiện hủy vẫn công khai trạng thái, chặn giữ mới/QR, tiền sau hủy vào REVIEW. Hai migration mới bắt buộc, chỉ chạy trên DB thử; sự kiện cũ chưa có giờ kết thúc cần ADMIN bổ sung. Xem DEPLOYMENT.md.
 
-- 10.1: form tạo sự kiện 5 bước, lưu nháp và xem trước, xuất bản có kiểm tra dữ liệu; ảnh lưu DB Event, nháp và ảnh chưa công khai chỉ ADMIN xem, nháp không giữ kho. Migration `2026-12-20-event-drafts.sql` bắt buộc; dữ liệu cũ được giữ trạng thái xuất bản. Sửa/xóa sự kiện xuất bản đang chặn để bảo toàn lịch sử; xem DEPLOYMENT.md, tiếp tục 10.2.
+- 10.1: form tạo sự kiện 5 bước, lưu nháp và xem trước, xuất bản có kiểm tra dữ liệu; ảnh lưu DB Event, nháp và ảnh chưa công khai chỉ ADMIN xem, nháp không giữ kho. Migration `2026-12-20-event-drafts.sql` bắt buộc; dữ liệu cũ được giữ trạng thái xuất bản. Không xóa sự kiện xuất bản để bảo toàn lịch sử.
 
 - 9.4: hàng đợi email ghi cùng giao dịch phát vé, gửi lại khi SMTP lỗi; ADMIN yêu cầu gửi lại qua API hoặc nút trên trang đơn. Migration `2026-12-19-ticket-email.sql` bắt buộc, mặc định tắt gửi thư; xem DEPLOYMENT.md. SMTP có thể gửi trùng thư nếu mất tiến trình sau khi SMTP nhận, không phát trùng vé.
 
@@ -32,7 +32,7 @@
 
 ## 5. Kiểm thử và nghiệm thu
 
-- 10.2 một phần: 11 test Event/PostgreSQL thử đạt, gồm quyền API đổi sức chứa, tồn sau giữ/trả và một lượt giảm sức chứa cạnh tranh giữ vé; frontend lint/build đạt. Chưa kiểm API mới qua Gateway hay trình duyệt, chưa có kiểm thử đổi/hủy và email.
+- 10.2: 17 test Event/PostgreSQL, 14 test tồn chạy lại sau thay đổi cuối; Booking 69 test (3 opt-in bỏ qua), 15 test liên dịch vụ/email chạy riêng qua adapter HTTP tới Event thật và GreenMail. Kiểm phân quyền, đổi/hủy, trả kho, 5 lượt tranh hủy/giữ, chuyển sau hủy, nhận/ack lặp và SMTP lỗi thử lại. Frontend lint/build, migration chạy lặp đạt; chưa kiểm qua Gateway, browser, SMTP thật hay tiền thật.
 
 - 10.1: 8 test Event trên PostgreSQL thử, 11 test Booking gọi Event HTTP thật qua adapter thử và 1 test khởi động Gateway đạt; migration chạy lặp, frontend build/lint đạt. Chưa thử toàn luồng qua Gateway hoặc trình duyệt. Tiến trình Event thử đã dừng.
 
@@ -52,7 +52,7 @@
 
 ## 7. Bước tiếp theo đề xuất
 
-1. Tiếp tục 10.2 theo [plan.md](plan.md): UI sức chứa; điều kiện trạng thái/chặn bán; đổi/hủy có xác nhận, lý do, lịch sử và email bền vững đến các đơn liên quan; kiểm thử cạnh tranh, phục hồi và phân quyền trước khi đánh dấu đạt.
+1. Khi người dùng yêu cầu tiếp tục, triển khai 10.3 theo [plan.md](plan.md): quản lý người dùng, đơn, vé, giao dịch và đối soát; giữ phạm vi kiểm thử Sprint 6–11.
 2. Chuẩn bị dữ liệu, tài khoản dịch vụ và lịch khôi phục/kiểm thử thực tế cho Sprint 12; không tự dùng dịch vụ trả phí.
 
 ## 8. Trạng thái workspace và môi trường

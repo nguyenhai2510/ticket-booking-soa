@@ -19,6 +19,7 @@ class EventLifecycleTests {
 		ticket.setAvailableQuantity(1);
 		event.setTicketCategories(List.of(ticket));
 		event.setEventDate(LocalDateTime.parse("2030-01-02T07:00:00"));
+		event.setEventEndAt(LocalDateTime.parse("2030-01-02T08:00:00"));
 		event.setSalesStartAt(now.plusSeconds(1));
 		event.setSalesEndAt(now.plusSeconds(60));
 		assertEquals("DRAFT", event.lifecycleStatus(now));
@@ -30,7 +31,8 @@ class EventLifecycleTests {
 		ticket.setAvailableQuantity(1);
 		assertEquals("ON_SALE", event.lifecycleStatus(now.plusSeconds(1)));
 		assertEquals("CLOSED", event.lifecycleStatus(now.plusSeconds(60)));
-		assertEquals("COMPLETED", event.lifecycleStatus(now.plusSeconds(86400)));
+		assertEquals("CLOSED", event.lifecycleStatus(now.plusSeconds(86400)));
+		assertEquals("COMPLETED", event.lifecycleStatus(now.plusSeconds(90000)));
 		event.setPublicationStatus("CANCELLED");
 		assertEquals("CANCELLED", event.lifecycleStatus(now.plusSeconds(86400)));
 	}

@@ -29,6 +29,10 @@ public class BookingValidationService {
 			throw new InvalidBookingRequestException("Event id mismatch");
 		}
 		Instant now = Instant.now();
+		if (event.getPublicationStatus() != null && !"PUBLISHED".equals(event.getPublicationStatus()))
+			throw new InvalidBookingRequestException("Event is not available for booking");
+		if (event.getEventDate() != null && !now.isBefore(event.getEventDate().atZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toInstant()))
+			throw new InvalidBookingRequestException("Event has already started");
 		if (event.getSalesStartAt() == null || event.getSalesEndAt() == null
 				|| now.isBefore(event.getSalesStartAt()) || !now.isBefore(event.getSalesEndAt())) {
 			throw new InvalidBookingRequestException("Event is not currently on sale");

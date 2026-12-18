@@ -7,6 +7,9 @@ import java.util.UUID;
 public class InventoryRequest {
 
 	private UUID bookingId;
+	private boolean recovery;
+	public boolean isRecovery() { return recovery; }
+	public void setRecovery(boolean recovery) { this.recovery = recovery; }
 
 	private List<InventoryItemDto> items = new ArrayList<>();
 

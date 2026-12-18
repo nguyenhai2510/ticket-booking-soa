@@ -20,6 +20,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { eventService, eventImageSrc, Event } from '@/api/eventService';
 import EventWizard from '@/components/admin/EventWizard';
+import EventLifecycle from '@/components/admin/EventLifecycle';
 
 const Events: React.FC = () => {
   const [events, setEvents] = useState<Event[]>([]);
@@ -29,6 +30,7 @@ const Events: React.FC = () => {
   // Dialog states
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [lifecycleEvent, setLifecycleEvent] = useState<Event | null>(null);
 
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [eventToDelete, setEventToDelete] = useState<Event | null>(null);
@@ -325,6 +327,7 @@ const Events: React.FC = () => {
                         </TableCell>
 
                         <TableCell className="text-right space-x-1">
+                          {evt.publicationStatus !== 'DRAFT' && <button onClick={() => setLifecycleEvent(evt)} className="p-2 text-primary" title="Vòng đời và lịch sử"><span className="material-symbols-outlined">manage_history</span></button>}
                           <button
                             onClick={() => handleEditClick(evt)}
                             disabled={evt.publicationStatus !== 'DRAFT'}
@@ -353,6 +356,11 @@ const Events: React.FC = () => {
       </Card>
 
       {/* Create / Edit Form Dialog */}
+      <Dialog open={!!lifecycleEvent} onOpenChange={open => { if (!open) { setLifecycleEvent(null); void fetchEvents(); } }}>
+        <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto"><DialogHeader><DialogTitle>Quản lý sự kiện</DialogTitle><DialogDescription>Điều chỉnh sức chứa, thay đổi hoặc hủy sự kiện và xem lịch sử.</DialogDescription></DialogHeader>
+          {lifecycleEvent && <EventLifecycle event={lifecycleEvent} onDone={() => { setLifecycleEvent(null); void fetchEvents(); }} />}
+        </DialogContent>
+      </Dialog>
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
           <DialogHeader>

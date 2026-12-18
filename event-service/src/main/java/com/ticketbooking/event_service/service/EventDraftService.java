@@ -25,8 +25,8 @@ public class EventDraftService {
 
 	@Transactional
 	public TicketCategory updateCapacity(UUID eventId, UUID categoryId, Integer total) {
-		if (total == null || total < 1)
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Capacity must be positive");
+		if (total == null || total < 0)
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Capacity cannot be negative");
 		// Inventory reservations and releases lock this same row before changing
 		// availability.
 		var category = categories.findLockedById(categoryId)
@@ -75,8 +75,11 @@ public class EventDraftService {
 	public Event publish(UUID id) {
 		var draft = lockedDraft(id);
 		if (blank(draft.getTitle()) || blank(draft.getLocation()) || draft.getEventDate() == null
+				|| draft.getEventEndAt() == null || !draft.getEventEndAt().isAfter(draft.getEventDate())
 				|| blank(draft.getCategory()) || blank(draft.getDescription()) || draft.getSalesStartAt() == null
 				|| draft.getSalesEndAt() == null || !draft.getSalesStartAt().isBefore(draft.getSalesEndAt())
+				|| draft.getSalesEndAt()
+					.isAfter(draft.getEventDate().atZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toInstant())
 				|| draft.getTicketCategories().isEmpty() || draft.getMaxTicketsPerOrder() == null
 				|| draft.getMaxTicketsPerOrder() < 1)
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -106,6 +109,7 @@ public class EventDraftService {
 		draft.setDescription(input.getDescription());
 		draft.setLocation(input.getLocation());
 		draft.setEventDate(input.getEventDate());
+		draft.setEventEndAt(input.getEventEndAt());
 		draft.setImageUrl(input.getImageUrl());
 		draft.setCategory(input.getCategory());
 		draft.setMapUrl(input.getMapUrl());

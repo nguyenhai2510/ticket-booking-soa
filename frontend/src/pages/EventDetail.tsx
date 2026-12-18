@@ -82,7 +82,9 @@ export default function EventDetail() {
   const count = lineItems.reduce((sum, line) => sum + line.quantity, 0);
   const limit = event?.maxTicketsPerOrder ?? 10;
   const now = Date.now();
-  const saleMessage = !event?.salesStartAt || !event.salesEndAt || !Number.isFinite(Date.parse(event.salesStartAt)) || !Number.isFinite(Date.parse(event.salesEndAt)) ? 'Sự kiện chưa có lịch mở bán hợp lệ.'
+  const saleMessage = event?.publicationStatus === 'CANCELLED' ? 'Sự kiện đã bị hủy.'
+    : event?.eventDate && now >= Date.parse(`${event.eventDate}+07:00`) ? 'Sự kiện đã bắt đầu, ngừng bán vé.'
+    : !event?.salesStartAt || !event.salesEndAt || !Number.isFinite(Date.parse(event.salesStartAt)) || !Number.isFinite(Date.parse(event.salesEndAt)) ? 'Sự kiện chưa có lịch mở bán hợp lệ.'
     : now < Date.parse(event.salesStartAt) ? 'Sự kiện chưa mở bán.'
       : now >= Date.parse(event.salesEndAt) ? 'Sự kiện đã đóng bán.' : null;
 
@@ -374,7 +376,7 @@ export default function EventDetail() {
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-outline-variant bg-white px-4 py-3 shadow-lg lg:hidden">
         <div><div className="text-xs text-on-surface-variant">{count ? `${count} vé đã chọn` : 'Giá vé từ'}</div><strong className="text-primary">{formatCurrency(count ? total : (categories.length ? Math.min(...categories.map(c => Number(c.price))) : 0))}</strong></div>
-        <button type="button" disabled={!categories.length} onClick={() => setSelectionOpen(true)} className="rounded-xl bg-primary px-7 py-3 font-semibold text-on-primary disabled:opacity-50">Chọn vé</button>
+        <button type="button" disabled={!categories.length || !!saleMessage} onClick={() => setSelectionOpen(true)} className="rounded-xl bg-primary px-7 py-3 font-semibold text-on-primary disabled:opacity-50">Chọn vé</button>
       </div>
 
       <Dialog.Root open={selectionOpen} onOpenChange={setSelectionOpen}>

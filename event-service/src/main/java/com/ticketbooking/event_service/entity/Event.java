@@ -33,11 +33,13 @@ public class Event {
 			return "DRAFT";
 		if ("CANCELLED".equals(publicationStatus))
 			return "CANCELLED";
+		if (eventEndAt != null && !now.isBefore(eventEndAt.atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toInstant()))
+			return "COMPLETED";
+		if (eventDate != null && !now.isBefore(eventDate.atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toInstant()))
+			return "CLOSED";
 		if (salesStartAt == null || now.isBefore(salesStartAt))
 			return "UPCOMING";
 		if (salesEndAt == null || !now.isBefore(salesEndAt)) {
-			if (eventDate != null && !now.isBefore(eventDate.atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toInstant()))
-				return "COMPLETED";
 			return "CLOSED";
 		}
 		if (ticketCategories == null || ticketCategories.stream()
@@ -61,6 +63,10 @@ public class Event {
 
 	@Column
 	private LocalDateTime eventDate;
+
+	private LocalDateTime eventEndAt;
+
+	private Instant cancelledAt;
 
 	@Column(name = "image_url")
 	private String imageUrl;

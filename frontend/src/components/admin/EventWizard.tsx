@@ -4,7 +4,7 @@ import { eventService, eventImageSrc, type Event } from '@/api/eventService';
 
 type Ticket = { name: string; price: number; totalQuantity: number; benefits: string };
 type Fields = { title: string; description: string; category: string; imageUrl: string; location: string; mapUrl: string;
-  contactInfo: string; eventDate: string; salesStartAt: string; salesEndAt: string; terms: string;
+  contactInfo: string; eventDate: string; eventEndAt: string; salesStartAt: string; salesEndAt: string; terms: string;
   maxTicketsPerOrder: number; featured: boolean; tickets: Ticket[] };
 
 const localDate = (value?: string | null) => {
@@ -23,7 +23,7 @@ export default function EventWizard({ initial, onDone, onCancel }: { initial: Ev
   const [f, setF] = useState<Fields>({
     title: initial?.title ?? '', description: initial?.description ?? '', category: initial?.category ?? '', imageUrl: initial?.imageUrl ?? '',
     location: initial?.location ?? '', mapUrl: initial?.mapUrl ?? '', contactInfo: initial?.contactInfo ?? '',
-    eventDate: localDate(initial?.eventDate), salesStartAt: localDate(initial?.salesStartAt), salesEndAt: localDate(initial?.salesEndAt),
+    eventDate: localDate(initial?.eventDate), eventEndAt: localDate(initial?.eventEndAt), salesStartAt: localDate(initial?.salesStartAt), salesEndAt: localDate(initial?.salesEndAt),
     terms: initial?.terms ?? '', maxTicketsPerOrder: initial?.maxTicketsPerOrder ?? 10, featured: initial?.featured ?? false,
     tickets: (initial?.ticketCategories ?? []).map(t => ({ name: t.name, price: Number(t.price), totalQuantity: t.totalQuantity, benefits: t.benefits ?? '' })),
   });
@@ -45,7 +45,7 @@ export default function EventWizard({ initial, onDone, onCancel }: { initial: Ev
   </label>;
   const payload = (): Partial<Event> => ({
     title: f.title, description: f.description, category: f.category, imageUrl: f.imageUrl || null,
-    location: f.location, mapUrl: f.mapUrl, contactInfo: f.contactInfo, eventDate: f.eventDate || null as never,
+    location: f.location, mapUrl: f.mapUrl, contactInfo: f.contactInfo, eventDate: f.eventDate || null as never, eventEndAt: f.eventEndAt || null,
     salesStartAt: f.salesStartAt ? new Date(f.salesStartAt).toISOString() : null,
     salesEndAt: f.salesEndAt ? new Date(f.salesEndAt).toISOString() : null,
     terms: f.terms, featured: f.featured, maxTicketsPerOrder: Number(f.maxTicketsPerOrder),
@@ -84,7 +84,7 @@ export default function EventWizard({ initial, onDone, onCancel }: { initial: Ev
       <label className="flex gap-2 text-sm"><input type="checkbox" checked={f.featured} onChange={e => set('featured', e.target.checked)} />Đánh dấu nổi bật</label>
     </div>}
     {step === 1 && <div className="space-y-3">{field('location', 'Địa điểm')}{field('mapUrl', 'Liên kết bản đồ', 'url')}{field('contactInfo', 'Thông tin liên hệ')}</div>}
-    {step === 2 && <div className="space-y-3">{field('eventDate', 'Thời gian sự kiện', 'datetime-local')}{field('salesStartAt', 'Mở bán', 'datetime-local')}{field('salesEndAt', 'Đóng bán', 'datetime-local')}{text('terms', 'Điều khoản')}</div>}
+    {step === 2 && <div className="space-y-3">{field('eventDate', 'Bắt đầu sự kiện', 'datetime-local')}{field('eventEndAt', 'Kết thúc sự kiện', 'datetime-local')}{field('salesStartAt', 'Mở bán', 'datetime-local')}{field('salesEndAt', 'Đóng bán', 'datetime-local')}{text('terms', 'Điều khoản')}</div>}
     {step === 3 && <div className="space-y-3">
       <label className="block text-sm font-semibold">Số vé tối đa mỗi đơn<input type="number" min="1" max="1000" className={inputClass} value={f.maxTicketsPerOrder} onChange={e => set('maxTicketsPerOrder', Number(e.target.value))} /></label>
       {f.tickets.map((t, i) => <div key={i} className="space-y-2 rounded-xl border border-outline-variant p-3">

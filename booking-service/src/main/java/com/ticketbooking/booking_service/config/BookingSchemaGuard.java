@@ -35,6 +35,9 @@ public class BookingSchemaGuard {
 			if (jdbc.queryForObject("SELECT to_regclass('ticket_email_outbox')::text", String.class) == null) {
 				throw new IllegalStateException("Missing booking migration 2026-12-19-ticket-email.sql");
 			}
+			if (jdbc.queryForObject("SELECT to_regclass('event_change_email_outbox')::text", String.class) == null
+					|| jdbc.queryForObject("SELECT to_regclass('event_change_receipts')::text", String.class) == null)
+				throw new IllegalStateException("Missing booking migration 2026-12-20-event-change-email.sql");
 		};
 	}
 }

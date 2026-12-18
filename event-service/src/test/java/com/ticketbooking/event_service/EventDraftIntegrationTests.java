@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.WebApplicationContext;
 
-@SpringBootTest
+@SpringBootTest(properties = "eventpass.inventory.key=test-inventory-key-12345678901234567890")
 class EventDraftIntegrationTests {
 
 	@Autowired
@@ -108,7 +108,7 @@ class EventDraftIntegrationTests {
 				.andExpect(status().isOk());
 			String json = """
 					{"version":%d,"title":"Test Event","description":"Details","category":"Âm nhạc","location":"Hall",
-					 "eventDate":"2030-01-01T19:00:00","salesStartAt":"2029-01-01T00:00:00Z","salesEndAt":"2029-12-31T00:00:00Z",
+					 "eventDate":"2030-01-01T19:00:00","eventEndAt":"2030-01-01T22:00:00","salesStartAt":"2029-01-01T00:00:00Z","salesEndAt":"2029-12-31T00:00:00Z",
 					 "mapUrl":"https://example.test/map","contactInfo":"Contact","terms":"Terms","featured":true,
 					 "imageUrl":"%s","maxTicketsPerOrder":5,
 					 "ticketCategories":[{"name":"VIP","price":100000,"totalQuantity":3,"benefits":"Seat"}]}
@@ -156,8 +156,69 @@ class EventDraftIntegrationTests {
 				.content(json)).andExpect(status().isConflict());
 			mvc.perform(delete("/api/events/" + id).header("Authorization", "Bearer admin"))
 				.andExpect(status().isConflict());
+			String published = mvc.perform(get("/api/events/admin/" + id).header("Authorization", "Bearer admin"))
+				.andExpect(status().isOk())
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+			int publishedVersion = JsonPath.read(published, "$.version");
+			String change = """
+					{"version":%d,"confirmed":true,"reason":"New venue","eventDate":"2030-01-02T19:00:00",
+					 "eventEndAt":"2030-01-02T22:00:00","location":"New Hall","mapUrl":"https://example.test/new"}
+					""".formatted(publishedVersion);
+			mvc.perform(put("/api/events/admin/" + id + "/schedule").header("Authorization", "Bearer user")
+				.contentType("application/json")
+				.content(change)).andExpect(status().isForbidden());
+			mvc.perform(put("/api/events/admin/" + id + "/schedule").header("Authorization", "Bearer admin")
+				.contentType("application/json")
+				.content(change.replace("\"confirmed\":true", "\"confirmed\":false")))
+				.andExpect(status().isBadRequest());
+			String changed = mvc
+				.perform(put("/api/events/admin/" + id + "/schedule").header("Authorization", "Bearer admin")
+					.contentType("application/json")
+					.content(change))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.location").value("New Hall"))
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+			mvc.perform(put("/api/events/admin/" + id + "/schedule").header("Authorization", "Bearer admin")
+				.contentType("application/json")
+				.content(change)).andExpect(status().isConflict());
+			mvc.perform(get("/api/events/admin/" + id + "/changes").header("Authorization", "Bearer admin"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].reason").value("New venue"));
+			int updatedVersion = JsonPath.read(changed, "$.version");
+			mvc.perform(post("/api/events/admin/" + id + "/cancel").header("Authorization", "Bearer admin")
+				.contentType("application/json")
+				.content("{\"version\":" + updatedVersion + ",\"confirmed\":true,\"reason\":\"Weather\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.lifecycleStatus").value("CANCELLED"));
+			mvc.perform(get("/api/events/" + id))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.publicationStatus").value("CANCELLED"));
+			assertThrows(IllegalArgumentException.class, () -> inventory.reserve(reservation));
+			assertEquals(2,
+					db.queryForObject("SELECT count(*) FROM event_changes WHERE event_id=?", Integer.class, id));
+			UUID changeId = db.queryForObject("SELECT id FROM event_changes WHERE event_id=? AND kind='CANCELLED'",
+					UUID.class, id);
+			mvc.perform(get("/api/inventory/changes")).andExpect(status().isForbidden());
+			String pending = mvc
+				.perform(get("/api/inventory/changes").header("X-Inventory-Key",
+						"test-inventory-key-12345678901234567890"))
+				.andExpect(status().isOk())
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+			assertTrue(pending.contains(changeId.toString()));
+			mvc.perform(post("/api/inventory/changes/" + changeId + "/ack").header("X-Inventory-Key",
+					"test-inventory-key-12345678901234567890"))
+				.andExpect(status().isOk());
+			assertNotNull(db.queryForObject("SELECT delivered_at FROM event_changes WHERE id=?",
+					java.sql.Timestamp.class, changeId));
 		}
 		finally {
+			db.update("DELETE FROM event_changes WHERE event_id=?", id);
 			db.update("DELETE FROM ticket_categories WHERE event_id=?", id);
 			db.update("DELETE FROM events WHERE id=?", id);
 			if (imageId != null)

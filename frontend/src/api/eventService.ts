@@ -15,13 +15,14 @@ export interface Event {
   description?: string | null;
   location: string;
   eventDate: string;
+  eventEndAt?: string | null;
   imageUrl?: string | null;
   version?: number;
   createdAt?: string | null;
   maxTicketsPerOrder?: number;
   salesStartAt?: string | null;
   salesEndAt?: string | null;
-  publicationStatus?: 'DRAFT' | 'PUBLISHED';
+  publicationStatus?: 'DRAFT' | 'PUBLISHED' | 'CANCELLED';
   lifecycleStatus?: 'DRAFT' | 'UPCOMING' | 'ON_SALE' | 'SOLD_OUT' | 'CLOSED' | 'COMPLETED' | 'CANCELLED';
   category?: string | null;
   mapUrl?: string | null;
@@ -36,6 +37,10 @@ export const eventService = {
   createDraft: async (event: Partial<Event>): Promise<Event> => await axiosClient.post('/api/events/admin/drafts', event),
   updateDraft: async (id: string, event: Partial<Event>): Promise<Event> => await axiosClient.put(`/api/events/admin/drafts/${id}`, event),
   publishDraft: async (id: string): Promise<Event> => await axiosClient.post(`/api/events/admin/drafts/${id}/publish`, {}),
+  updateCapacity: async (id: string, categoryId: string, totalQuantity: number): Promise<TicketCategory> => await axiosClient.put(`/api/events/admin/${id}/categories/${categoryId}/capacity`, { totalQuantity }),
+  changeSchedule: async (id: string, input: object): Promise<Event> => await axiosClient.put(`/api/events/admin/${id}/schedule`, input),
+  cancelPublished: async (id: string, input: object): Promise<Event> => await axiosClient.post(`/api/events/admin/${id}/cancel`, input),
+  changeHistory: async (id: string): Promise<Array<{ id: string; kind: string; reason: string; created_at: string; actor_id: string; old_event_date: string | null; new_event_date: string | null; old_event_end_at: string | null; new_event_end_at: string | null; old_location: string | null; new_location: string | null; old_map_url: string | null; new_map_url: string | null }>> => await axiosClient.get(`/api/events/admin/${id}/changes`),
   uploadImage: async (file: File): Promise<{ imageUrl: string }> => {
     const data = new FormData(); data.append('file', file);
     return await axiosClient.post('/api/events/admin/images', data, { headers: { 'Content-Type': 'multipart/form-data' } });

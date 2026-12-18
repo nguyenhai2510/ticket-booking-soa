@@ -70,6 +70,8 @@ public class SepayPaymentService {
 		if (booking.getStatus() != BookingStatus.RESERVED || booking.getReservedUntil() == null
 				|| !Instant.now().isBefore(booking.getReservedUntil())) throw new ResponseStatusException(HttpStatus.CONFLICT);
 		if (!"WAITING".equals(booking.getPaymentState())) throw new ResponseStatusException(HttpStatus.CONFLICT);
+		var eventState = requireEventState(booking.getEventId());
+		if (!"PUBLISHED".equals(eventState.publicationStatus())) throw new ResponseStatusException(HttpStatus.CONFLICT);
 		String content = reference(booking.getId());
 		String amount;
 		try { amount = booking.getTotalAmount().toBigIntegerExact().toString(); }
@@ -156,6 +158,7 @@ public class SepayPaymentService {
 		if (reason == null) {
 			var booking = bookings.findLockedById(bookingId).orElse(null);
 			if (booking == null) reason = "BOOKING_NOT_FOUND";
+			else if (isPaymentAfterCancellation(booking.getEventId(), paymentTime)) reason = "EVENT_CANCELLED";
 			else if (adminApproval ? booking.getTotalAmount().compareTo(request.transferAmount()) > 0 : booking.getTotalAmount().compareTo(request.transferAmount()) != 0) reason = "AMOUNT_MISMATCH";
 			else if (!adminApproval && (booking.getReservedUntil() == null || paymentTime.isBefore(booking.getBookingTime().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)) || !paymentTime.isBefore(booking.getReservedUntil().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)))) reason = "OUTSIDE_RESERVATION";
 			else if (booking.getStatus() == BookingStatus.CANCELLED && (booking.getReservedUntil() == null
@@ -165,6 +168,7 @@ public class SepayPaymentService {
 				// The original hold remains released forever. A separate deterministic hold
 				// makes retries safe and prevents an old release from releasing this hold.
 				var retryHold = InventoryRequestMapper.fromBooking(booking);
+				retryHold.setRecovery(true);
 				retryHold.setBookingId(UUID.nameUUIDFromBytes(("eventpass-late-payment:" + bookingId).getBytes(StandardCharsets.UTF_8)));
 				try { inventory.reserve(retryHold); }
 				catch (InvalidBookingRequestException ex) {
@@ -195,6 +199,23 @@ public class SepayPaymentService {
 			}
 		}
 		finish(request.id(), "REVIEW", reason, adminId, adminReason);
+	}
+
+	private EventInventoryClient.EventState requireEventState(UUID id) {
+		try {
+			var state = inventory.eventState(id);
+			if (state == null || state.publicationStatus() == null) throw new IllegalStateException();
+			return state;
+		} catch (RuntimeException ex) {
+			throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Event status unavailable");
+		}
+	}
+
+	private boolean isPaymentAfterCancellation(UUID id, Instant paymentTime) {
+		var state = requireEventState(id);
+		if (!"CANCELLED".equals(state.publicationStatus())) return !"PUBLISHED".equals(state.publicationStatus());
+		// Bank timestamps have second precision; the cancellation second is ambiguous.
+		return state.cancelledAt() == null || !paymentTime.isBefore(state.cancelledAt().truncatedTo(java.time.temporal.ChronoUnit.SECONDS));
 	}
 
 	private static UUID extractReference(String content, String code) {

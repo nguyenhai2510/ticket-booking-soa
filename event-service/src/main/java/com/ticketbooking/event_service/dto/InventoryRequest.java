@@ -8,6 +8,16 @@ public class InventoryRequest {
 
 	private UUID bookingId;
 
+	private boolean recovery;
+
+	public boolean isRecovery() {
+		return recovery;
+	}
+
+	public void setRecovery(boolean recovery) {
+		this.recovery = recovery;
+	}
+
 	private List<InventoryItemRequest> items = new ArrayList<>();
 
 	public UUID getBookingId() {

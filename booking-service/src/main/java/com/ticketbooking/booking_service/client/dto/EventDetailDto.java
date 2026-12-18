@@ -17,6 +17,9 @@ public class EventDetailDto {
 	private String location;
 
 	private LocalDateTime eventDate;
+	private String publicationStatus;
+	public String getPublicationStatus() { return publicationStatus; }
+	public void setPublicationStatus(String publicationStatus) { this.publicationStatus = publicationStatus; }
 
 	private String imageUrl;
 

@@ -75,3 +75,7 @@ Booking/PostgreSQL thử: bộ hồi quy 64 test, 3 test liên dịch vụ opt-i
 
 PostgreSQL thử 55432: 8 test Event gồm quyền ADMIN, lưu nháp, ảnh hợp lệ/không hợp lệ, ẩn nháp và ảnh, chặn giữ kho, lỗi phiên bản, kiểm tra dữ liệu trước xuất bản, công khai sau xuất bản và không xóa/sửa sự kiện đã xuất bản. 11 test Booking gọi Event thật qua adapter HTTP kiểm lại tồn kho và đối soát; 1 test khởi động Gateway. Migration Event mới chạy lặp, frontend build/lint đạt. Chưa kiểm hành trình mới xuyên Gateway, trình duyệt hay tiền thật; thử browser thuộc Sprint 12.
 
+# Kiểm thử 10.2 · 19/12/2026
+
+PostgreSQL thử 55432: 17 test Event đạt, thêm 14 test tồn chạy lại sau chỉnh sức chứa bằng 0; kiểm quyền ADMIN/API nội bộ, thay lịch, lý do, phiên bản, lịch sử, hủy, đóng bán, phục hồi và 5 lần hủy cạnh tranh giữ vé. Booking hồi quy 69 test (3 opt-in bỏ qua); chạy riêng 15 test Event HTTP qua adapter và thông báo, gồm chuyển sau hủy vào REVIEW, thông báo HTTP nhận/ack lặp, SMTP GreenMail, lỗi SMTP và thử lại. Migration chạy lặp trên DB thử, frontend lint/build đạt. Event thực gọi qua adapter thử thay cho Feign/Eureka; chưa kiểm qua Gateway, trình duyệt, SMTP thật hoặc tiền thật. Kiểm thử thực tế thuộc Sprint 12.
+
