@@ -12,6 +12,10 @@ public class EventDetailDto {
 
 	private String title;
 
+	private String dataset = "REAL";
+	public String getDataset() { return dataset; }
+	public void setDataset(String dataset) { this.dataset = dataset; }
+
 	private String description;
 
 	private String location;

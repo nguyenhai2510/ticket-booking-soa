@@ -1,8 +1,9 @@
 import axiosClient from './axiosClient';
 
-export type AdminOrder = { id: string; user_id: string; event_id: string; status: string; total_amount: number; booking_time: string; reserved_until: string | null; contact_name: string | null; contact_email: string | null; contact_phone: string | null; ticket_count: number };
-export type AdminTicket = { id: string; booking_id: string; event_id: string; ticket_category_id: string; ordinal: number; issued_at: string; contact_name: string | null; contact_email: string | null };
-export type AdminTransaction = { provider_id: string; booking_id: string | null; event_id: string | null; transfer_amount: string; transfer_type: string; transaction_time: string; outcome: string; reason: string | null; gateway: string | null; reference_code: string | null; content: string | null; contact_email: string | null };
+type Dataset = 'REAL' | 'DEMO' | 'ACCEPTANCE';
+export type AdminOrder = { id: string; user_id: string; event_id: string; dataset: Dataset; status: string; total_amount: number; booking_time: string; reserved_until: string | null; contact_name: string | null; contact_email: string | null; contact_phone: string | null; ticket_count: number };
+export type AdminTicket = { id: string; booking_id: string; event_id: string; dataset: Dataset; ticket_category_id: string; ordinal: number; issued_at: string; contact_name: string | null; contact_email: string | null };
+export type AdminTransaction = { provider_id: string; booking_id: string | null; event_id: string | null; dataset: Dataset | null; transfer_amount: string; transfer_type: string; transaction_time: string; outcome: string; reason: string | null; gateway: string | null; reference_code: string | null; content: string | null; contact_email: string | null };
 export type Audit = { admin_id: string; action: string; reason: string; created_at: string };
 export type Page<T> = { items: T[]; page: number; hasNext: boolean };
 export type Filter = { search: string; status?: string; eventId?: string; page: number; size: number };

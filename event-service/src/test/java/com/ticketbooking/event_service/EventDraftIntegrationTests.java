@@ -66,7 +66,7 @@ class EventDraftIntegrationTests {
 		String response = mvc
 			.perform(post("/api/events/admin/drafts").header("Authorization", "Bearer admin")
 				.contentType("application/json")
-				.content("{}"))
+				.content("{\"dataset\":\"DEMO\"}"))
 			.andExpect(status().isCreated())
 			.andExpect(jsonPath("$.publicationStatus").value("DRAFT"))
 			.andReturn()
@@ -86,7 +86,8 @@ class EventDraftIntegrationTests {
 			mvc.perform(get("/api/events/admin/" + id).header("Authorization", "Bearer user"))
 				.andExpect(status().isForbidden());
 			mvc.perform(get("/api/events/admin/" + id).header("Authorization", "Bearer admin"))
-				.andExpect(status().isOk());
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.dataset").value("REAL"));
 			mvc.perform(post("/api/events/admin/drafts/" + id + "/publish").header("Authorization", "Bearer admin"))
 				.andExpect(status().isBadRequest());
 			mvc.perform(multipart("/api/events/admin/images")

@@ -74,7 +74,7 @@ public class BookingSagaOrchestrator {
 		Booking saved;
 		try {
 			saved = sagaBookingStore.createPending(request.getUserId(), request.getEventId(),
-					validated.totalAmount(), validated.lines(), request.getContactName(), request.getContactEmail(), request.getContactPhone());
+					validated.totalAmount(), validated.lines(), request.getContactName(), request.getContactEmail(), request.getContactPhone(), event.getDataset());
 		}
 		catch (DataIntegrityViolationException ex) {
 			if (ex.getMostSpecificCause().getMessage() != null

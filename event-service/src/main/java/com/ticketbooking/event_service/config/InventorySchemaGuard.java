@@ -24,6 +24,10 @@ public class InventorySchemaGuard {
 						"SELECT count(*) FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='events' AND column_name IN ('event_end_at','cancelled_at')",
 						Integer.class) != 2)
 				throw new IllegalStateException("Missing event migration 2026-12-20-event-lifecycle.sql");
+			if (jdbc.queryForObject(
+					"SELECT count(*) FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='events' AND column_name IN ('dataset','demo_seed_key')",
+					Integer.class) != 2)
+				throw new IllegalStateException("Missing event migration 2026-12-20-demo-dataset.sql");
 		};
 	}
 

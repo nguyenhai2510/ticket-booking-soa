@@ -2,7 +2,7 @@
 
 Hệ thống bán vé cho **một ban tổ chức quản lý nhiều sự kiện**, được xây dựng để người nhận bàn giao tự triển khai và vận hành. Mục tiêu bàn giao ngày 22/12/2026, một người phát triển, ưu tiên chi phí dịch vụ 0 đồng.
 
-> **Tiến độ ngày 19/12/2026** · 19/29 SubSprint đạt ở giai đoạn kiểm thử: Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4 và Sprint 10: 3/4. Sprint 6 còn cấu hình kết nối bên ngoài. Xem [kế hoạch](plan.md) và [bảng GitHub](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3).
+> **Tiến độ ngày 19/12/2026** · 20/29 SubSprint đạt ở giai đoạn kiểm thử: Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4 và Sprint 10: 4/4. Sprint 6 còn cấu hình kết nối bên ngoài. Xem [kế hoạch](plan.md) và [bảng GitHub](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3).
 >
 > Chưa mở thu tiền thật. SePay, đối soát và phát vé QR đã được kiểm thử giả lập; SMTP thật, hành trình trên trình duyệt và giao dịch thật chờ Sprint 12. Báo cáo đang chờ triển khai.
 
@@ -30,7 +30,8 @@ Giao dịch hợp lệ được xác nhận độc lập với trình duyệt. C
 | Quản lý tài khoản, phân quyền, khóa và nhật ký | Nghiệm thu giao diện quản trị trên trình duyệt |
 | Đơn, giữ vé 5 phút, tồn kho và SePay giả lập; đối soát có nhật ký | Nghiệm thu SePay và giao dịch thật tại Sprint 12 |
 | Phát QR, tải vé PNG/PDF và hàng đợi email thử cục bộ | Cấu hình SMTP thật; báo cáo và xuất CSV |
-| Tạo sự kiện, vòng đời, điều chỉnh kho và thông báo thay đổi qua hàng đợi | Dữ liệu demo (SubSprint 10.4) |
+| Tạo sự kiện, vòng đời, điều chỉnh kho và thông báo thay đổi qua hàng đợi | Nghiệm thu thay đổi và email thật tại Sprint 12 |
+| [Dữ liệu sự kiện demo có đánh dấu, nạp lại an toàn](docs/DEMO-DATA.md) | Tách dữ liệu demo trong báo cáo Sprint 11 |
 | Tra cứu đơn/vé/giao dịch, gửi lại email, hủy đơn chờ và đối soát có nhật ký | Dashboard, báo cáo và xuất CSV (Sprint 11) |
 
 Chủ tài khoản đã xác nhận SePay Free và liên kết VPBank. Cần làm rõ phí vượt hạn mức và hoàn tất cấu hình dịch vụ. Xem [kiểm tra kết nối](docs/EXTERNAL-SERVICES.md).

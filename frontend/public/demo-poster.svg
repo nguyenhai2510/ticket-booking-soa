@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-label="EventPass demo">
+  <defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#111b47"/><stop offset="1" stop-color="#643cc9"/></linearGradient></defs>
+  <rect width="1200" height="720" fill="url(#g)"/><circle cx="1000" cy="110" r="260" fill="#fbad73" opacity=".18"/><circle cx="900" cy="610" r="260" fill="#72dbdf" opacity=".2"/>
+  <text x="90" y="255" fill="#c4fbff" font-family="sans-serif" font-size="42" letter-spacing="12">EVENTPASS</text>
+  <text x="90" y="390" fill="white" font-family="sans-serif" font-weight="bold" font-size="110">DEMO EVENT</text>
+  <text x="90" y="475" fill="#e5dbff" font-family="sans-serif" font-size="35">DU LIEU MAU · KHONG PHAI SU KIEN THAT</text>
+</svg>

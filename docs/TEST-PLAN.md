@@ -83,3 +83,7 @@ PostgreSQL thử 55432: 17 test Event đạt, thêm 14 test tồn chạy lại s
 
 Booking/PostgreSQL thử 55432: 89 test đạt, gồm phân quyền ADMIN/CUSTOMER/ẩn danh cho danh sách vận hành, tìm/lọc/phân trang, không lộ QR, hủy PENDING, lỗi kho và thử lại, chặn khoản chưa xử lý, nhật ký, 5 lượt hủy cạnh tranh webhook và kiểm tombstone với Event thật qua adapter HTTP. Các test hiện có kiểm gửi lại email và duyệt/ghi xử lý ngoài. User 13 test đạt; migration chạy lặp, frontend lint/build đạt. Lần chạy song song ban đầu chạm giới hạn kết nối PostgreSQL; chạy lại tuần tự với pool thử 6 kết nối đạt. Chưa kiểm API mới qua Gateway, browser, SMTP thật hay tiền thật; browser và nghiệm thu thực tế tại Sprint 12.
 
+# Kiểm thử 10.4 · 19/12/2026
+
+PostgreSQL thử 55432: bộ Event 18 test đạt, sau thay đổi cuối chạy lại 2 test Event và test seed; seed trong schema cô lập xác nhận bảy mẫu, lịch, bản nháp nghiệm thu, chạy lặp giữ nguyên thay đổi/tồn và rollback toàn bộ khi trùng mã. API Event từ chối gán nhãn qua input; API tạo đơn Booking lưu nhãn từ Event giả lập. Bộ Booking 81 test, 6 test opt-in bỏ qua, không lỗi. Hai migration chạy lặp trên DB thử; frontend lint/build đạt. Seed chỉ tạo sự kiện/hạng vé, không tạo đơn hay giao dịch giả. Chưa kiểm qua Gateway, trình duyệt, SePay thật hay tiền thật; báo cáo tách demo ở 11.1.
+

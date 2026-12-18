@@ -274,6 +274,7 @@ const Events: React.FC = () => {
                               <p className="font-bold text-sm group-hover:text-primary transition-colors">
                                 {evt.title}
                               </p>
+                              {evt.dataset !== 'REAL' && evt.dataset && <span className="text-xs font-semibold text-primary">{evt.dataset === 'DEMO' ? 'Dữ liệu demo' : 'Sự kiện nghiệm thu'}</span>}
                               <p className="text-xs text-on-surface-variant flex items-center gap-1 mt-0.5">
                                 <span className="material-symbols-outlined text-[14px]">location_on</span>
                                 {evt.location}

@@ -47,9 +47,18 @@ public class SagaBookingStore {
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public Booking createPending(UUID userId, UUID eventId, BigDecimal totalAmount, List<ValidatedLine> lines,
 			String contactName, String contactEmail, String contactPhone) {
+		return createPending(userId, eventId, totalAmount, lines, contactName, contactEmail, contactPhone, "REAL");
+	}
+
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public Booking createPending(UUID userId, UUID eventId, BigDecimal totalAmount, List<ValidatedLine> lines,
+			String contactName, String contactEmail, String contactPhone, String dataset) {
 		Booking booking = new Booking();
 		booking.setUserId(userId);
 		booking.setEventId(eventId);
+		if (!java.util.Set.of("REAL", "DEMO", "ACCEPTANCE").contains(dataset))
+			throw new IllegalArgumentException("Invalid event dataset");
+		booking.setDataset(dataset);
 		booking.setStatus(BookingStatus.PENDING);
 		booking.setTotalAmount(totalAmount);
 		booking.setContactName(contactName == null ? null : contactName.trim());

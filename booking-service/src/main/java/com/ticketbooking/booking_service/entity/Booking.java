@@ -23,6 +23,11 @@ public class Booking {
 	@Column(name = "event_id", nullable = false)
 	private UUID eventId;
 
+	@Column(name = "dataset", nullable = false, updatable = false, length = 20)
+	private String dataset = "REAL";
+	public String getDataset() { return dataset; }
+	public void setDataset(String dataset) { this.dataset = dataset; }
+
 	@Column(name = "total_amount", nullable = false, precision = 12, scale = 2)
 	private BigDecimal totalAmount = BigDecimal.ZERO;
 

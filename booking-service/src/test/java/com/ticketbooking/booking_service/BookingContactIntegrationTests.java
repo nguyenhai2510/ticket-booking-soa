@@ -40,6 +40,7 @@ class BookingContactIntegrationTests {
 		var a = new TicketCategoryDto(); a.setId(first); a.setAvailableQuantity(5); a.setPrice(new BigDecimal("10000"));
 		var b = new TicketCategoryDto(); b.setId(second); b.setAvailableQuantity(5); b.setPrice(new BigDecimal("20000"));
 		var event = new EventDetailDto(); event.setId(eventId); event.setSalesStartAt(Instant.now().minusSeconds(10));
+		event.setDataset("DEMO");
 		event.setSalesEndAt(Instant.now().plusSeconds(300)); event.setTicketCategories(List.of(a, b));
 		when(events.getEvent(eventId)).thenReturn(event);
 		var mvc = MockMvcBuilders.webAppContextSetup(context).build();
@@ -61,7 +62,8 @@ class BookingContactIntegrationTests {
 			verify(inventory, never()).reserve(any());
 			mvc.perform(post("/api/bookings").header("Authorization", "Bearer test").contentType("application/json").content("{" + base + fields + ",\"contactEmail\":\"verified@example.test\",\"expectedTotal\":40000}"))
 					.andExpect(status().isCreated());
-			var row = db.queryForMap("SELECT id, contact_name, contact_email, contact_phone, total_amount, reserved_until FROM bookings WHERE user_id=?", userId);
+			var row = db.queryForMap("SELECT id, dataset, contact_name, contact_email, contact_phone, total_amount, reserved_until FROM bookings WHERE user_id=?", userId);
+			assertEquals("DEMO", row.get("dataset"));
 			assertEquals("Nguyen Van A", row.get("contact_name"));
 			assertEquals("verified@example.test", row.get("contact_email"));
 			assertEquals("0901234567", row.get("contact_phone"));

@@ -43,6 +43,8 @@ public class BookingSchemaGuard {
 				throw new IllegalStateException("Missing booking migration 2026-12-20-event-change-email.sql");
 			if (jdbc.queryForObject("SELECT to_regclass('booking_admin_actions')::text", String.class) == null)
 				throw new IllegalStateException("Missing booking migration 2026-12-20-admin-operations.sql");
+			if (jdbc.queryForObject("SELECT count(*) FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='bookings' AND column_name='dataset'", Integer.class) != 1)
+				throw new IllegalStateException("Missing booking migration 2026-12-20-demo-dataset.sql");
 		};
 	}
 

@@ -17,6 +17,7 @@ export interface Event {
   eventDate: string;
   eventEndAt?: string | null;
   imageUrl?: string | null;
+  dataset?: 'REAL' | 'DEMO' | 'ACCEPTANCE';
   version?: number;
   createdAt?: string | null;
   maxTicketsPerOrder?: number;

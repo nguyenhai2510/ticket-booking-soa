@@ -313,7 +313,7 @@ export default function EventDetail() {
             <div className="text-center md:text-left">
               <div className="inline-flex items-center gap-2 bg-primary/20 backdrop-blur-sm border border-primary/30 px-3 py-1 rounded-full mb-4">
                 <span className="material-symbols-outlined text-[16px] text-primary-fixed" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>
-                <span className="font-label-sm text-label-sm text-primary-fixed uppercase tracking-wider">Sự kiện chính thức</span>
+                <span className="font-label-sm text-label-sm text-primary-fixed uppercase tracking-wider">{event.dataset === 'DEMO' ? 'Dữ liệu demo' : event.dataset === 'ACCEPTANCE' ? 'Sự kiện nghiệm thu' : 'Sự kiện chính thức'}</span>
               </div>
               <h1 className="font-h1 text-h1 mb-2 text-white drop-shadow-md font-bold text-2xl md:text-4xl">{event.title}</h1>
               {event.description && (

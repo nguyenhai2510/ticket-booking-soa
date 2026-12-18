@@ -2,7 +2,7 @@
 
 ## 1. Thông tin bàn giao
 
-- Cập nhật 19/12/2026, UTC+07 (Asia/Bangkok). 10.3 đã triển khai theo giai đoạn trên `codex/sprint-7-auth`; kiểm tra nhánh, commit và đồng bộ khi bắt đầu phiên mới.
+- Cập nhật 19/12/2026, UTC+07 (Asia/Bangkok). 10.4 đã triển khai theo giai đoạn trên `codex/sprint-7-auth`; kiểm tra nhánh, commit và đồng bộ khi bắt đầu phiên mới.
 
 ## 2. Cách bắt đầu phiên mới
 
@@ -13,9 +13,11 @@
 ## 3. Trạng thái dự án
 
 - EventPass là dự án outsourcing cho một ban tổ chức nhiều sự kiện, mục tiêu 22/12/2026, một người phát triển, ưu tiên 0 đồng. Phạm vi từ mở bán đến nhận QR vé và báo cáo, bàn giao để người nhận tự triển khai.
-- **19/29 SubSprint đạt theo giai đoạn:** Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 3/4. 6.4 còn cấu hình dịch vụ và làm rõ phí vượt SePay. 8.4–10.3 đạt API/tích hợp giả lập; không đồng nghĩa nghiệm thu tiền thật hay trình duyệt.
+- **20/29 SubSprint đạt theo giai đoạn:** Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 4/4. 6.4 còn cấu hình dịch vụ và làm rõ phí vượt SePay. 8.4–10.4 đạt API/tích hợp giả lập; không đồng nghĩa nghiệm thu tiền thật hay trình duyệt.
 
 ## 4. Công việc đã thực hiện
+
+- 10.4: bộ nạp chỉ thêm bảy sự kiện demo nhiều trạng thái, poster và bản nháp nghiệm thu riêng; không ghi đơn/giao dịch giả. Nạp lại không sửa các mẫu đã có hay tồn, collision rollback. `dataset` trên Event và đơn để Sprint 11 tách báo cáo; vé/giao dịch đã liên kết suy theo đơn, chưa liên kết chưa phân loại. Hai migration mới bắt buộc, mới áp dụng DB thử; [hướng dẫn](docs/DEMO-DATA.md). Nhãn demo không ngăn chuyển khoản thật: cần môi trường demo tách biệt.
 
 - 10.3: trang ADMIN tra cứu, lọc và xem đơn, vé, giao dịch; gửi lại email vé, hủy đơn chờ có xác nhận/lý do/nhật ký và xử lý đối soát. Trang người dùng bổ sung khóa/mở khóa và lịch sử. ADMIN hủy dùng abandon/tombstone để chống yêu cầu giữ đến muộn, từ chối khi khoản tiền vào chưa xử lý. Migration `2026-12-20-admin-operations.sql` bắt buộc trên DB Booking, mới chạy DB thử; xem DEPLOYMENT.md.
 
@@ -33,6 +35,8 @@
 - Commit 9.3 `b9c01ad`, 9.4 `06123bb` và 10.1 `09c13e8` đã đẩy; đối chiếu issue #3, #7, #8 cùng Git để biết trạng thái đồng bộ mới nhất.
 
 ## 5. Kiểm thử và nghiệm thu
+
+- 10.4: Event 18 test PostgreSQL thử đạt, test seed và API chạy lại sau thay đổi cuối; kiểm nạp lại, giữ nguyên chỉnh sửa/tồn, rollback collision và nhãn chỉ đọc. Booking 81 test, 6 opt-in bỏ qua, không lỗi; API tạo đơn chụp nhãn từ Event giả lập. Migration chạy lặp, frontend lint/build đạt. Chưa thử Gateway, browser, SePay hay tiền thật; không coi nhãn là bằng chứng tiền giả.
 
 - 10.3: 89 test Booking/PostgreSQL thử đạt gồm 5 lần hủy ADMIN cạnh tranh webhook, quyền, tìm/lọc/phân trang, nhật ký, lỗi kho thử lại và tombstone qua Event HTTP thật dùng adapter. User 13 test đạt; frontend lint/build và migration chạy lặp đạt. Lượt chạy song song đầu chạm giới hạn kết nối PostgreSQL; chạy lại tuần tự với pool thử 6 đạt. Chưa thử qua Gateway, browser, SMTP thật hay tiền thật.
 
@@ -56,13 +60,13 @@
 
 ## 7. Bước tiếp theo đề xuất
 
-1. Khi người dùng yêu cầu tiếp tục, triển khai 10.4 theo [plan.md](plan.md): dữ liệu demo có đánh dấu, nạp lại an toàn và giữ nguyên giao dịch thật; giữ phạm vi kiểm thử Sprint 6–11.
+1. Khi người dùng yêu cầu tiếp tục, triển khai 11.1 theo [plan.md](plan.md): dashboard và CSV khớp nhau, tách DEMO, xử lý ACCEPTANCE và giao dịch chưa liên kết rõ ràng; giữ phạm vi kiểm thử Sprint 6–11.
 2. Chuẩn bị dữ liệu, tài khoản dịch vụ và lịch khôi phục/kiểm thử thực tế cho Sprint 12; không tự dùng dịch vụ trả phí.
 
 ## 8. Trạng thái workspace và môi trường
 
 - Thay đổi có sẵn `frontend/package-lock.json` và file chưa theo dõi `docs/SPEC-DRIVEN-DEVELOPMENT.md` cần được giữ nguyên. README đã được cập nhật theo tiến độ; kiểm tra trạng thái mới nhất bằng Git.
-- `eventpass-test-postgres` trên 127.0.0.1:55432 và `ticket-booking-postgres-dev` trên 5432 là môi trường phát triển. Maven cache từng dùng tại `booking-service/target/maven-cache`, có thể mất sau clean. Các migration mới chỉ chạy trên DB thử.
+- `eventpass-test-postgres` trên 127.0.0.1:55432 và `ticket-booking-postgres-dev` trên 5432 là môi trường phát triển. Maven cache từng dùng tại `booking-service/target/maven-cache`, có thể mất sau clean. Hai migration phân loại mới chỉ chạy trên DB thử; seed chỉ chạy trong schema thử cô lập, chưa nạp vào DB vận hành.
 
 ## 9. Quyết định và tài liệu quan trọng
 

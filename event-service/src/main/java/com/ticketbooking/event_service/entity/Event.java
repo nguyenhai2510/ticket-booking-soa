@@ -71,6 +71,12 @@ public class Event {
 	@Column(name = "image_url")
 	private String imageUrl;
 
+	/** Assigned only by the operator's demo seed, never by API input. */
+	@com.fasterxml.jackson.annotation.JsonProperty(
+			access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+	@Column(name = "dataset", nullable = false, updatable = false, insertable = false)
+	private String dataset;
+
 	@Column(name = "max_tickets_per_order", nullable = false)
 	private Integer maxTicketsPerOrder;
 

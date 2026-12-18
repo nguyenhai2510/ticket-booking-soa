@@ -79,7 +79,7 @@ public class AdminOperationsController {
 		admin(authorization);
 		return page(
 				"""
-						SELECT b.id,b.user_id,b.event_id,b.status,b.total_amount,b.booking_time,b.reserved_until,
+						SELECT b.id,b.user_id,b.event_id,b.dataset,b.status,b.total_amount,b.booking_time,b.reserved_until,
 						       b.contact_name,b.contact_email,b.contact_phone,
 						       (SELECT count(*) FROM issued_tickets t WHERE t.booking_id=b.id) AS ticket_count
 						FROM bookings b WHERE (:status='' OR b.status=:status) AND (:event='' OR CAST(b.event_id AS text)=:event)
@@ -97,7 +97,7 @@ public class AdminOperationsController {
 		admin(authorization);
 		return page(
 				"""
-						SELECT t.id,t.booking_id,t.ticket_category_id,t.ordinal,t.issued_at,b.event_id,b.contact_name,b.contact_email
+						SELECT t.id,t.booking_id,t.ticket_category_id,t.ordinal,t.issued_at,b.event_id,b.dataset,b.contact_name,b.contact_email
 						FROM issued_tickets t JOIN bookings b ON b.id=t.booking_id
 						WHERE (:event='' OR CAST(b.event_id AS text)=:event) AND (:status='')
 						AND (LOWER(CAST(t.id AS text)) LIKE :query OR LOWER(CAST(t.booking_id AS text)) LIKE :query
@@ -117,7 +117,7 @@ public class AdminOperationsController {
 		return page(
 				"""
 				SELECT CAST(p.provider_id AS text) AS provider_id,p.booking_id,CAST(p.transfer_amount AS text) AS transfer_amount,p.transfer_type,p.transaction_time,p.outcome,p.reason,
-						       p.gateway,p.reference_code,p.content,p.received_at,b.event_id,b.contact_email
+						       p.gateway,p.reference_code,p.content,p.received_at,b.event_id,b.dataset,b.contact_email
 						FROM sepay_transactions p LEFT JOIN bookings b ON b.id=p.booking_id
 						WHERE (:status='' OR p.outcome=:status) AND (:event='' OR CAST(b.event_id AS text)=:event)
 						AND (CAST(p.provider_id AS text) LIKE :query OR LOWER(COALESCE(CAST(p.booking_id AS text),'')) LIKE :query
