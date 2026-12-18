@@ -67,3 +67,7 @@ Số test ở mỗi mốc là kết quả bộ test tại mốc đó, không c�
 | … | … | … | … | … | Chưa chạy |
 
 Dùng các trạng thái chưa chạy, bị chặn, đạt, không đạt. Che email cá nhân, token, QR đang hiệu lực và thông tin ngân hàng. Không đánh dấu đạt khi chỉ có mock cho tiêu chí đòi tích hợp thật. Khi thiếu nhà cung cấp, ghi điều kiện còn thiếu và giữ ca nghiệm thu mở.
+# Kiểm thử 9.4 · 18/12/2026
+
+Booking/PostgreSQL thử: bộ hồi quy 64 test, 3 test liên dịch vụ opt-in bỏ qua; test GreenMail SMTP và rollback hàng đợi chạy riêng đều đạt. Đã kiểm lỗi SMTP không mất vé, thử lại, webhook lặp, quyền ADMIN, gửi lại và hai worker cạnh tranh. Migration hàng đợi chạy lặp trên DB thử; frontend build/lint đạt. Chưa kiểm Gateway cho API gửi lại, trình duyệt, SMTP thật hoặc tiền thật; các nghiệm thu thực tế thuộc Sprint 12. SMTP xác nhận vé mặc định tắt.
+

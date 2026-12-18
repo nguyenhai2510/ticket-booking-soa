@@ -234,6 +234,14 @@ Với Compose production, đặt `EVENTPASS_WEB_URL` là địa chỉ HTTPS côn
 
 Migration V2 đặt email hiện có về trạng thái chưa xác minh khi thêm cột lần đầu. JWT trước V2 yêu cầu đăng nhập lại. Khách có thể xem sự kiện và yêu cầu gửi lại từ hồ sơ trước khi đặt vé. Liên kết xác minh có hạn 24 giờ, đặt lại mật khẩu 30 phút. Mỗi loại dùng một lần, cách nhau ít nhất 60 giây giữa hai lần gửi. Thư được gửi sau khi lưu dữ liệu. Nếu thấy `Account email delivery failed` trong log user-service, kiểm tra SMTP rồi yêu cầu gửi lại.
 
+## Thư xác nhận vé (9.4)
+
+Trước khi khởi động Booking, chạy `booking-service/migrations/2026-12-19-ticket-email.sql` trên database Booking sau migration vé. Thử và sao lưu theo quy trình triển khai; migration này chưa được áp dụng tự động. Cấu hình các biến SMTP, `EVENTPASS_MAIL_FROM` và `EVENTPASS_WEB_URL` cho Booking như User. `EVENTPASS_TICKET_MAIL_ENABLED=false` là mặc định; chỉ đặt `true` khi SMTP và địa chỉ web đã sẵn sàng. Web server cần trả `index.html` cho `/bookings/{id}/success`.
+
+Hàng đợi ghi cùng giao dịch với xác nhận và phát vé, thử lại sau 5 phút khi SMTP lỗi. ADMIN mở trang xác nhận của đơn theo mã đơn và dùng nút gửi lại, hoặc gọi `POST /api/bookings/{id}/ticket-email/resend` với phiên ADMIN. Thông báo đã xếp hàng không có nghĩa là thư đã đến hộp thư. Các đơn xác nhận trước khi bổ sung hàng đợi không tự gửi bù; ADMIN có thể yêu cầu gửi lại nếu đơn có email và vé. Email chỉ chứa liên kết yêu cầu đăng nhập, không chứa QR.
+
+SMTP không hỗ trợ cam kết giao đúng một lần: nếu SMTP nhận thư nhưng tiến trình dừng trước khi lưu trạng thái, thư có thể được gửi lại; vé không được phát thêm. Theo dõi hàng `PENDING`, `attempts`, `next_attempt_at` và log không chứa địa chỉ để xử lý lỗi SMTP.
+
 Để tạo admin đầu tiên, đặt đủ `EVENTPASS_ADMIN_USERNAME`, `EVENTPASS_ADMIN_EMAIL` và `EVENTPASS_ADMIN_PASSWORD`. Bỏ cả ba sau lần khởi tạo. Khi nâng cấp, kiểm tra email trùng nhau sau khi chuyển về chữ thường trước khi chạy migration V1. Rà soát và đổi mật khẩu các tài khoản quản trị cũ.
 
 ## Google Login (7.4)

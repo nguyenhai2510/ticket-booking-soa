@@ -63,6 +63,9 @@ public class TicketService {
 				catch (org.springframework.dao.DataAccessException ex) { throw new IllegalStateException("Ticket issuance failed"); }
 			}
 		}
+		if (booking.getContactEmail() != null && !booking.getContactEmail().isBlank()) {
+			db.update("INSERT INTO ticket_email_outbox(booking_id) VALUES (?) ON CONFLICT (booking_id) DO NOTHING", booking.getId());
+		}
 	}
 
 	public void recoverPaidBooking(UUID id) {

@@ -11,6 +11,19 @@ export default function PaymentSuccess() {
   const navigate = useNavigate();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [error, setError] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [mailNotice, setMailNotice] = useState('');
+
+  const resend = async () => {
+    if (!bookingId) return;
+    setSending(true);
+    try {
+      await bookingService.resendTicketEmail(bookingId);
+      setMailNotice('Đã xếp yêu cầu gửi lại. Thư sẽ được gửi khi dịch vụ email hoạt động.');
+    } catch {
+      setMailNotice('Không thể yêu cầu gửi lại email. Vui lòng kiểm tra đơn và quyền quản trị.');
+    } finally { setSending(false); }
+  };
 
   useEffect(() => {
     if (!bookingId) return;
@@ -35,6 +48,10 @@ export default function PaymentSuccess() {
         {booking.paymentState === 'PROCESSING' && <p role="status" className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Có giao dịch khác đang được xử lý. Vui lòng không chuyển thêm.</p>}
         <div className="mt-5 rounded-xl bg-surface-container-low p-4 text-sm"><p className="break-all">Mã đơn: <strong>{booking.id}</strong></p><p className="mt-2">Tổng tiền: <strong>{formatCurrency(Number(booking.totalAmount))}</strong></p></div>
         <IssuedTickets bookingId={booking.id} eventId={booking.eventId} />
+        {localStorage.getItem('userRole') === 'ADMIN' && <div className="mt-5">
+          <button type="button" disabled={sending} onClick={() => void resend()} className="rounded-xl border border-outline-variant px-5 py-3 disabled:opacity-50">{sending ? 'Đang xử lý…' : 'Gửi lại email xác nhận'}</button>
+          {mailNotice && <p role="status" className="mt-2 text-sm">{mailNotice}</p>}
+        </div>}
       </> : <p>Đang kiểm tra trạng thái đơn…</p>}
       <div className="mt-6 flex flex-wrap justify-center gap-3"><Link to="/profile" className="inline-block rounded-xl bg-primary px-6 py-3 font-semibold text-on-primary">Xem đơn của tôi</Link><Link to="/" className="inline-block rounded-xl border border-outline-variant px-6 py-3">Về trang chủ</Link></div>
     </section>

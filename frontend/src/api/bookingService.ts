@@ -84,6 +84,10 @@ export const bookingService = {
     return await axiosClient.get(`/api/bookings/${bookingId}/tickets`);
   },
 
+  resendTicketEmail: async (bookingId: string): Promise<void> => {
+    await axiosClient.post(`/api/bookings/${bookingId}/ticket-email/resend`, {});
+  },
+
   downloadTicket: async (bookingId: string, ticketId: string, format: 'png' | 'pdf'): Promise<Blob> => {
     const filename = format === 'png' ? 'qr.png' : 'ticket.pdf';
     return await axiosClient.get<unknown, Blob>(`/api/bookings/${bookingId}/tickets/${ticketId}/${filename}`, { responseType: 'blob' });

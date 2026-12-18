@@ -55,6 +55,8 @@ class SepayIntegrationTests {
 	@MockitoBean EventServiceClient events;
 	@MockitoBean EventInventoryClient inventory;
 	@MockitoBean com.ticketbooking.booking_service.client.UserServiceClient users;
+	@MockitoBean org.springframework.mail.javamail.JavaMailSender mailSender;
+	@Autowired com.ticketbooking.booking_service.service.TicketEmailService ticketEmail;
 	private MockMvc mvc;
 	private final UUID buyer = UUID.randomUUID();
 	private final List<Long> transactionIds = new ArrayList<>();
@@ -85,6 +87,96 @@ class SepayIntegrationTests {
 		payments.receive(payload(second, order, "10000", "in", "123456"));
 		assertEquals("REVIEW", outcome(second));
 		assertEquals(1, db.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, order));
+	}
+
+	@Test void ticketEmailFailureRetryAndAdminResendDoNotDuplicateTickets() throws Exception {
+		UUID event = UUID.randomUUID(), category = UUID.randomUUID();
+		var order = store.createPending(buyer, event, new BigDecimal("10000"),
+				List.of(new ValidatedLine(category, 1, new BigDecimal("10000"))), "Buyer", "buyer@example.test", "0000000000");
+		UUID bookingId = order.getId();
+		store.markReserved(bookingId);
+		var payment = payload(id(), bookingId, "10000", "in", "123456");
+		payments.receive(payment); payments.receive(payment);
+		assertEquals(1, db.queryForObject("SELECT count(*) FROM ticket_email_outbox WHERE booking_id=?", Integer.class, bookingId));
+		org.mockito.Mockito.doThrow(new org.springframework.mail.MailSendException("offline"))
+				.doNothing().when(mailSender).send(any(org.springframework.mail.SimpleMailMessage.class));
+		ticketEmail.deliverOne(bookingId);
+		assertEquals("CONFIRMED", state(bookingId));
+		assertEquals("PENDING", db.queryForObject("SELECT state FROM ticket_email_outbox WHERE booking_id=?", String.class, bookingId));
+		assertEquals(1, db.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, bookingId));
+		db.update("UPDATE ticket_email_outbox SET next_attempt_at=CURRENT_TIMESTAMP WHERE booking_id=?", bookingId);
+		ticketEmail.deliverOne(bookingId);
+		assertEquals("SENT", db.queryForObject("SELECT state FROM ticket_email_outbox WHERE booking_id=?", String.class, bookingId));
+		var captured = org.mockito.ArgumentCaptor.forClass(org.springframework.mail.SimpleMailMessage.class);
+		org.mockito.Mockito.verify(mailSender, org.mockito.Mockito.times(2)).send(captured.capture());
+		assertEquals("buyer@example.test", captured.getValue().getTo()[0]);
+		assertTrue(captured.getValue().getText().contains("/bookings/" + bookingId + "/success"));
+		assertFalse(captured.getValue().getText().contains("EVENTPASS:T1:"));
+		var admin = new com.ticketbooking.booking_service.client.dto.UserDto(); admin.setId(UUID.randomUUID()); admin.setRole("ADMIN");
+		var user = new com.ticketbooking.booking_service.client.dto.UserDto(); user.setId(buyer); user.setRole("USER");
+		when(users.currentUser("Bearer admin")).thenReturn(admin);
+		when(users.currentUser("Bearer user")).thenReturn(user);
+		String path = "/api/bookings/" + bookingId + "/ticket-email/resend";
+		mvc.perform(post(path)).andExpect(status().isUnauthorized());
+		mvc.perform(post(path).header("Authorization", "Bearer user")).andExpect(status().isForbidden());
+		mvc.perform(post(path).header("Authorization", "Bearer admin")).andExpect(status().isAccepted());
+		assertEquals(admin.getId(), db.queryForObject("SELECT requested_by FROM ticket_email_outbox WHERE booking_id=?", UUID.class, bookingId));
+		ticketEmail.deliverOne(bookingId);
+		assertEquals("SENT", db.queryForObject("SELECT state FROM ticket_email_outbox WHERE booking_id=?", String.class, bookingId));
+		assertEquals(1, db.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, bookingId));
+	}
+
+	@Test void competingEmailWorkersSendOnlyOnce() throws Exception {
+		var order = store.createPending(buyer, UUID.randomUUID(), new BigDecimal("10000"),
+				List.of(new ValidatedLine(UUID.randomUUID(), 1, new BigDecimal("10000"))), "Buyer", "buyer@example.test", "0000000000");
+		store.markReserved(order.getId());
+		payments.receive(payload(id(), order.getId(), "10000", "in", "123456"));
+		var start = new CountDownLatch(1);
+		var pool = Executors.newFixedThreadPool(2);
+		try {
+			var first = pool.submit(() -> { start.await(); ticketEmail.deliverOne(order.getId()); return null; });
+			var second = pool.submit(() -> { start.await(); ticketEmail.deliverOne(order.getId()); return null; });
+			start.countDown(); first.get(10, TimeUnit.SECONDS); second.get(10, TimeUnit.SECONDS);
+		} finally { pool.shutdownNow(); }
+		org.mockito.Mockito.verify(mailSender, org.mockito.Mockito.times(1)).send(any(org.springframework.mail.SimpleMailMessage.class));
+		assertEquals("SENT", db.queryForObject("SELECT state FROM ticket_email_outbox WHERE booking_id=?", String.class, order.getId()));
+	}
+
+	@Test void sendsConfirmationThroughLocalSmtp() throws Exception {
+		var order = store.createPending(buyer, UUID.randomUUID(), new BigDecimal("10000"),
+				List.of(new ValidatedLine(UUID.randomUUID(), 1, new BigDecimal("10000"))), "Buyer", "buyer@example.test", "0000000000");
+		store.markReserved(order.getId());
+		payments.receive(payload(id(), order.getId(), "10000", "in", "123456"));
+		var smtp = new com.icegreen.greenmail.util.GreenMail(new com.icegreen.greenmail.util.ServerSetup(0, "127.0.0.1", "smtp"));
+		smtp.start();
+		try {
+			var sender = new org.springframework.mail.javamail.JavaMailSenderImpl();
+			sender.setHost("127.0.0.1"); sender.setPort(smtp.getSmtp().getPort());
+			var service = new com.ticketbooking.booking_service.service.TicketEmailService(db, sender, transactionManager, true,
+					"sender@example.test", "http://localhost:5173");
+			service.deliverOne(order.getId());
+			assertTrue(smtp.waitForIncomingEmail(3000, 1));
+			var message = smtp.getReceivedMessages()[0];
+			assertEquals("buyer@example.test", message.getRecipients(jakarta.mail.Message.RecipientType.TO)[0].toString());
+			assertTrue(message.getContent().toString().contains("/bookings/" + order.getId() + "/success"));
+			assertEquals("SENT", db.queryForObject("SELECT state FROM ticket_email_outbox WHERE booking_id=?", String.class, order.getId()));
+		} finally { smtp.stop(); }
+	}
+
+	@Test void ticketEmailQueueRollsBackWithTicketIssuance() {
+		var order = store.createPending(buyer, UUID.randomUUID(), new BigDecimal("10000"),
+				List.of(new ValidatedLine(UUID.randomUUID(), 1, new BigDecimal("10000"))), "Buyer", "buyer@example.test", "0000000000");
+		store.markReserved(order.getId());
+		var payment = payload(id(), order.getId(), "10000", "in", "123456");
+		org.mockito.Mockito.doAnswer(invocation -> { invocation.callRealMethod(); throw new IllegalStateException("failure after queue"); })
+				.doCallRealMethod().when(ticketService).issueForPaidBooking(any());
+		assertThrows(IllegalStateException.class, () -> payments.receive(payment));
+		assertEquals("RESERVED", state(order.getId()));
+		assertEquals(0, db.queryForObject("SELECT count(*) FROM issued_tickets WHERE booking_id=?", Integer.class, order.getId()));
+		assertEquals(0, db.queryForObject("SELECT count(*) FROM ticket_email_outbox WHERE booking_id=?", Integer.class, order.getId()));
+		payments.processPending(payment.id());
+		assertEquals("CONFIRMED", state(order.getId()));
+		assertEquals(1, db.queryForObject("SELECT count(*) FROM ticket_email_outbox WHERE booking_id=?", Integer.class, order.getId()));
 	}
 
 	@Test void threePaidTicketsHaveStableUniqueQrAndOwnerOnlyDownloads() throws Exception {

@@ -119,7 +119,7 @@ sequenceDiagram
 | Sai mã, thiếu/thừa tiền, quá hạn, thiếu dữ liệu đáng tin, hai khoản riêng cho một đơn | Ghi riêng khoản cần kiểm tra, không tự cộng gộp hoặc phát thêm vé. |
 | ADMIN xử lý | Kiểm tra đủ tiền và kho trước khi duyệt. Lưu bằng chứng tham chiếu, lý do, người, thời điểm và kết quả ngoài hệ thống. |
 
-Booking xác nhận đơn và tạo từng vé duy nhất theo dòng đơn/số thứ tự trong cùng giao dịch; QR chứa bí mật ngẫu nhiên, không nhúng dữ liệu cá nhân. `GET /api/bookings/{id}/tickets` liệt kê vé; đường dẫn `/{ticketId}/qr.png` và `/{ticketId}/ticket.pdf` tải từng vé, chỉ chủ đơn hoặc ADMIN, không cache. Tác vụ phục hồi chỉ tạo vé thiếu cho đơn đã xác nhận có giao dịch MATCHED. Hàng đợi thư và gửi lại thuộc 9.4. Chưa có hợp đồng quét tại cửa.
+Booking xác nhận đơn, tạo từng vé duy nhất và ghi hàng đợi email trong cùng giao dịch; QR chứa bí mật ngẫu nhiên, không nhúng dữ liệu cá nhân. `GET /api/bookings/{id}/tickets` liệt kê vé; đường dẫn `/{ticketId}/qr.png` và `/{ticketId}/ticket.pdf` tải từng vé, chỉ chủ đơn hoặc ADMIN, không cache. Tác vụ phục hồi chỉ tạo vé thiếu cho đơn đã xác nhận có giao dịch MATCHED. Thư gửi bất đồng bộ, liên kết tới trang vé yêu cầu đăng nhập; lỗi SMTP thử lại không mất vé. `POST /api/bookings/{id}/ticket-email/resend` yêu cầu ADMIN và xếp hàng gửi lại. SMTP có thể gửi thư trùng nếu mất kết nối tại thời điểm xác nhận, nhưng không tạo vé trùng. Chưa có hợp đồng quét tại cửa.
 
 ## 5. Dữ liệu và quản trị · R09–R11
 
