@@ -61,14 +61,19 @@ public class BookingController {
 	public ResponseEntity<BookingResponse> getBooking(@RequestHeader(value = "Authorization", required = false) String authorization,
 			@PathVariable UUID id) {
 		requireAccess(authorization, id);
-		return ResponseEntity.ok(bookingQueryService.getById(id));
+		return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(bookingQueryService.getById(id));
+	}
+
+	@GetMapping("/mine")
+	public ResponseEntity<java.util.List<BookingResponse>> myBookings(@RequestHeader(value = "Authorization", required = false) String authorization) {
+		return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(bookingQueryService.getForUser(authenticate(authorization).getId()));
 	}
 
 	@GetMapping("/{id}/payment-info")
-	public SepayPaymentService.PaymentInstructions paymentInfo(@RequestHeader(value = "Authorization", required = false) String authorization,
+	public ResponseEntity<SepayPaymentService.PaymentInstructions> paymentInfo(@RequestHeader(value = "Authorization", required = false) String authorization,
 			@PathVariable UUID id) {
 		requireAccess(authorization, id);
-		return payments.instructions(bookingQueryService.getById(id));
+		return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(payments.instructions(bookingQueryService.getById(id)));
 	}
 
 	@PostMapping("/{id}/confirm-payment")

@@ -1,306 +1,154 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { bookingService, type Booking, type BookingStatus } from '@/api/bookingService';
+import { bookingService, type Booking, type PaymentInstructions } from '@/api/bookingService';
+import { eventService, type Event } from '@/api/eventService';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useReservationCountdown } from '@/hooks/useReservationCountdown';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { formatCurrency, formatEventDate } from '@/lib/format';
 
-const STATUS_LABEL: Record<BookingStatus, string> = {
-  PENDING: 'Đang xử lý',
-  RESERVED: 'Đã giữ vé — chờ thanh toán',
-  CONFIRMED: 'Thanh toán thành công',
-  FAILED: 'Đặt vé thất bại',
-  CANCELLED: 'Đã hủy',
-  COMPENSATING: 'Đang hoàn tồn kho...',
-};
-
 export default function Checkout() {
   useRequireAuth();
-
   const { bookingId } = useParams<{ bookingId: string }>();
   const navigate = useNavigate();
-
   const [booking, setBooking] = useState<Booking | null>(null);
+  const [event, setEvent] = useState<Event | null>(null);
+  const [payment, setPayment] = useState<PaymentInstructions | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [syncError, setSyncError] = useState(false);
+  const [paymentError, setPaymentError] = useState(false);
+  const [imageError, setImageError] = useState(false);
+  const [paymentAttempt, setPaymentAttempt] = useState(0);
   const [cancelling, setCancelling] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [clockOffset, setClockOffset] = useState(0);
+  const [lastCheckedAt, setLastCheckedAt] = useState(0);
+  const sequence = useRef(0);
+  const inFlight = useRef(0);
+  const cancelInProgress = useRef(false);
 
-  const loadBooking = useCallback(async () => {
-    if (!bookingId) return;
+  const load = useCallback(async (initial = false) => {
+    if (!bookingId || cancelInProgress.current || inFlight.current) return;
+    const request = ++sequence.current;
+    const started = Date.now();
+    inFlight.current = request;
     try {
-      setLoading(true);
-      const data = await bookingService.getBooking(bookingId);
-      setBooking(data);
+      const result = await bookingService.getBooking(bookingId);
+      if (request !== sequence.current) return;
+      const serverTime = result.serverTime ? Date.parse(result.serverTime) : NaN;
+      if (Number.isFinite(serverTime)) setClockOffset(started - serverTime);
+      setBooking(result);
+      setLastCheckedAt(Date.now());
+      setError('');
+      setSyncError(false);
+      if (result.status === 'CONFIRMED') navigate(`/bookings/${bookingId}/success`, { replace: true });
     } catch (e) {
-      toast.error(getApiErrorMessage(e, 'Không thể tải đơn đặt vé'));
-      setBooking(null);
+      if (request !== sequence.current) return;
+      if (initial) setError(getApiErrorMessage(e, 'Không thể tải đơn đặt vé.'));
+      else setSyncError(true);
     } finally {
-      setLoading(false);
+      if (inFlight.current === request) inFlight.current = 0;
+      if (request === sequence.current) setLoading(false);
     }
-  }, [bookingId]);
+  }, [bookingId, navigate]);
 
   useEffect(() => {
-    loadBooking();
-  }, [loadBooking]);
+    void load(true);
+    const timer = window.setInterval(() => { void load(); }, 5000);
+    const refresh = () => { if (document.visibilityState === 'visible') { setSyncError(true); void load(); } };
+    document.addEventListener('visibilitychange', refresh);
+    return () => { sequence.current++; inFlight.current = 0; window.clearInterval(timer); document.removeEventListener('visibilitychange', refresh); };
+  }, [load]);
+
+  useEffect(() => {
+    if (!booking?.eventId) return;
+    let active = true;
+    eventService.getEventById(booking.eventId).then(value => { if (active) setEvent(value); }).catch(() => { if (active) setEvent(null); });
+    return () => { active = false; };
+  }, [booking?.eventId]);
 
   const isReserved = booking?.status === 'RESERVED';
-  const { display: countdownDisplay, isExpired: reservationExpired, secondsLeft } =
-    useReservationCountdown(isReserved ? booking?.reservedUntil : null);
+  const { display, isExpired } = useReservationCountdown(isReserved ? booking?.reservedUntil : null, clockOffset);
+  const validServerTime = !!booking?.serverTime && Number.isFinite(Date.parse(booking.serverTime));
+  const stale = Date.now() - lastCheckedAt > 10000;
+  const mayShowPayment = !!bookingId && isReserved && !isExpired && validServerTime && !syncError && !stale && !cancelling && !confirmCancel && booking?.paymentState === 'WAITING';
 
   useEffect(() => {
-    if (!isReserved || !reservationExpired || !bookingId) return;
-    void (async () => {
-      await loadBooking();
-      toast.warning('Hết thời gian giữ vé (5 phút). Đơn đã được hủy tự động.');
-    })();
-  }, [isReserved, reservationExpired, bookingId, loadBooking]);
+    if (!mayShowPayment || !bookingId) return;
+    let active = true;
+    bookingService.getPaymentInfo(bookingId).then(value => {
+      if (active) { setPayment(value); setPaymentError(false); setImageError(false); }
+    }).catch(() => { if (active) { setPayment(null); setPaymentError(true); } });
+    return () => { active = false; };
+  }, [bookingId, mayShowPayment, paymentAttempt]);
 
-  const handleCancel = async () => {
-    if (reservationExpired) {
-      await loadBooking();
-      return;
-    }
-    if (!bookingId) return;
+  const cancel = async () => {
+    if (!bookingId || cancelling) return;
+    cancelInProgress.current = true;
+    sequence.current++;
+    inFlight.current = 0;
     setCancelling(true);
     try {
-      const updated = await bookingService.cancelBooking(bookingId);
-      setBooking(updated);
-      toast.success('Đã hủy đơn đặt vé thành công.');
+      const result = await bookingService.cancelBooking(bookingId);
+      setBooking(result);
+      setPayment(null);
+      setConfirmCancel(false);
+      toast.success('Đã hủy đơn đặt vé.');
     } catch (e) {
-      toast.error(getApiErrorMessage(e, 'Không thể hủy đơn'));
+      toast.error(getApiErrorMessage(e, 'Không thể hủy đơn. Vui lòng kiểm tra trạng thái.'));
     } finally {
+      cancelInProgress.current = false;
       setCancelling(false);
+      void load();
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-surface flex flex-col items-center justify-center gap-4">
-        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-on-surface-variant font-label-md">Đang tải thông tin thanh toán...</p>
-      </div>
-    );
-  }
+  const copy = async (value: string) => {
+    try { await navigator.clipboard.writeText(value); toast.success('Đã sao chép.'); }
+    catch { toast.error('Không thể sao chép tự động. Bạn có thể chọn và sao chép thông tin.'); }
+  };
 
-  if (!booking) {
-    return (
-      <div className="min-h-screen bg-surface flex flex-col items-center justify-center gap-4">
-        <span className="material-symbols-outlined text-error text-6xl">receipt_long</span>
-        <h3 className="font-h3 text-h3 font-bold text-on-surface">Không tìm thấy đơn đặt vé</h3>
-        <button 
-          onClick={() => navigate('/')}
-          className="bg-primary text-on-primary font-label-md px-6 py-2.5 rounded-xl hover:bg-primary-container transition-colors shadow-sm active:scale-95 duration-100"
-        >
-          Quay lại trang chủ
-        </button>
-      </div>
-    );
-  }
+  if (loading) return <main className="p-8 text-center">Đang tải đơn đặt vé…</main>;
+  if (!booking) return <main className="p-8 text-center"><p>{error || 'Không tìm thấy đơn đặt vé.'}</p><Link to="/" className="text-primary underline">Về trang chủ</Link></main>;
 
-  const isTerminal = ['CONFIRMED', 'CANCELLED', 'FAILED'].includes(booking.status);
-  const canPay = isReserved && !reservationExpired;
+  const review = booking.paymentState === 'REVIEW';
+  const processing = booking.paymentState === 'PROCESSING';
+  const paymentMatches = !!payment && !!booking.reservedUntil
+    && Number.isFinite(Date.parse(payment.expiresAt))
+    && Date.parse(payment.expiresAt) === Date.parse(booking.reservedUntil)
+    && Number(payment.amount) === Number(booking.totalAmount);
+  const showInstructions = mayShowPayment && payment && paymentMatches;
 
   return (
-    <div className="bg-background text-on-surface font-body-base antialiased min-h-screen flex flex-col">
-      {/* Minimal Transactional Header */}
-      <header className="bg-surface-container-lowest border-b border-outline-variant py-4 px-gutter flex justify-between items-center z-10 relative">
-        <div className="max-w-container-max mx-auto w-full flex justify-between items-center">
-          <div 
-            onClick={() => navigate('/')}
-            className="font-h2 text-h2 font-bold text-primary cursor-pointer flex items-center gap-2"
-          >
-            <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>
-            EventPass
+    <div className="min-h-screen bg-surface text-on-surface">
+      <header className="border-b border-outline-variant bg-white px-6 py-4"><div className="mx-auto flex max-w-6xl items-center justify-between"><Link to="/" className="text-xl font-bold text-primary">EventPass</Link><Link to="/" className="text-sm text-on-surface-variant">Về trang chủ</Link></div></header>
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <h1 className="text-3xl font-bold">Thanh toán đơn hàng</h1>
+        <p className="mt-2 text-sm text-on-surface-variant">Trạng thái được cập nhật tự động. Nếu đã chuyển khoản, vui lòng chờ và không chuyển thêm.</p>
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="space-y-5">
+            {isReserved && <section className="rounded-2xl border border-primary/20 bg-primary/5 p-5 text-center"><p className="text-sm">Thời gian giữ vé còn lại</p><p className="mt-1 font-mono text-4xl font-bold text-primary" aria-live="off">{display}</p><p className="mt-2 text-xs text-on-surface-variant">Thời hạn được tính theo máy chủ và không thay đổi khi tải lại.</p></section>}
+            {(syncError || stale) && <div role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-900">Không thể cập nhật trạng thái. Kiểm tra kết nối và chờ trước khi chuyển khoản. <button type="button" onClick={() => void load()} className="underline">Thử lại</button></div>}
+            {review && <div role="status" className="rounded-xl bg-amber-50 p-4 text-amber-900">Giao dịch cần được đối soát. Vui lòng liên hệ ban tổ chức và không chuyển thêm.</div>}
+            {processing && !review && <div role="status" className="rounded-xl bg-primary/5 p-4">Đang xử lý giao dịch. Vui lòng chờ, không chuyển thêm.</div>}
+            {isReserved && (!validServerTime || booking.paymentState === 'UNAVAILABLE' || !booking.paymentState) && <div role="status" className="rounded-xl bg-amber-50 p-4 text-amber-900">Chưa thể xác minh thông tin thanh toán hoặc thời gian giữ vé. Vui lòng không chuyển khoản.</div>}
+            {booking.status === 'CANCELLED' && <div role="status" className="rounded-xl border border-outline-variant bg-white p-5"><h2 className="font-bold">Đơn đã kết thúc</h2><p className="mt-2 text-sm">Nếu bạn đã chuyển tiền, hãy chờ cập nhật hoặc liên hệ ban tổ chức; không chuyển thêm.</p></div>}
+            {booking.status === 'FAILED' && <div role="status" className="rounded-xl bg-white p-5">Không thể giữ vé cho đơn này. Vui lòng chọn lại vé.</div>}
+            {isReserved && isExpired && !review && !processing && <div role="status" className="rounded-xl bg-amber-50 p-4 text-amber-900">Đã hết thời gian giữ vé. Đang kiểm tra trạng thái với máy chủ; không chuyển khoản.</div>}
+            {mayShowPayment && <section className="rounded-2xl border border-outline-variant bg-white p-5 sm:p-6">
+              <h2 className="text-lg font-bold">Chuyển khoản bằng mã QR</h2>
+              {showInstructions ? <div className="mt-4 grid gap-5 sm:grid-cols-[200px_1fr]">
+                <div>{imageError ? <p className="rounded-xl bg-surface-container-low p-4 text-sm">Không tải được ảnh QR. Dùng thông tin chuyển khoản bên cạnh.</p> : <img src={payment.qrUrl} alt="Mã QR chuyển khoản cho đơn này" onError={() => setImageError(true)} className="mx-auto w-full max-w-[200px] rounded-xl border border-outline-variant" referrerPolicy="no-referrer" />}</div>
+                <dl className="space-y-3 text-sm">
+                  {([['Ngân hàng', payment.bank], ['Số tài khoản', payment.account], ['Số tiền', String(payment.amount)], ['Nội dung chuyển khoản', payment.content]] as const).map(([label, value]) => <div key={label} className="flex justify-between gap-3 border-b border-outline-variant/50 pb-2"><div><dt className="text-on-surface-variant">{label}</dt><dd className="mt-1 break-all font-semibold">{label === 'Số tiền' ? formatCurrency(Number(value)) : value}</dd></div><button type="button" onClick={() => void copy(value)} aria-label={`Sao chép ${label.toLowerCase()}`} className="self-center text-primary underline">Sao chép</button></div>)}
+                </dl>
+              </div> : <div role="status" className="mt-4 rounded-xl bg-surface-container-low p-4 text-sm">{paymentError || (payment && !paymentMatches) ? 'Chưa thể xác minh thông tin chuyển khoản. Vui lòng không chuyển tiền và thử lại sau.' : 'Đang tải thông tin chuyển khoản…'} {(paymentError || (payment && !paymentMatches)) && <button type="button" className="text-primary underline" onClick={() => setPaymentAttempt(value => value + 1)}>Thử lại</button>}</div>}
+            </section>}
+            {isReserved && !isExpired && !review && !processing && !syncError && !stale && <section className="rounded-2xl border border-outline-variant bg-white p-5"><p className="text-sm text-on-surface-variant">Chỉ hủy nếu bạn chưa chuyển tiền. Nếu đã chuyển, hãy chờ cập nhật để tránh phát sinh đối soát.</p>{confirmCancel ? <div className="mt-3 flex gap-3"><button type="button" disabled={cancelling} onClick={() => setConfirmCancel(false)} className="rounded-lg border border-outline-variant px-4 py-2">Quay lại</button><button type="button" disabled={cancelling} onClick={() => void cancel()} className="rounded-lg bg-error px-4 py-2 text-white">{cancelling ? 'Đang hủy…' : 'Xác nhận hủy đơn'}</button></div> : <button type="button" onClick={() => setConfirmCancel(true)} className="mt-3 rounded-lg border border-outline-variant px-4 py-2">Hủy đơn</button>}</section>}
           </div>
-          <a 
-            onClick={(e) => { e.preventDefault(); navigate('/'); }}
-            className="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-[20px]">arrow_back</span>
-            <span className="font-label-md text-label-md hidden sm:inline">Quay lại trang chủ</span>
-          </a>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-grow w-full max-w-container-max mx-auto px-gutter py-8">
-        <div className="mb-stack-gap">
-          <h1 className="font-h1 text-h1 text-on-surface font-bold text-3xl">Trang Thanh toán</h1>
-          <p className="font-body-base text-body-base text-on-surface-variant mt-2">Hoàn tất các bước giả lập để thanh toán vé của bạn.</p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* Left Column: Transactional details */}
-          <div className="lg:col-span-8 flex flex-col gap-8">
-            
-            {/* Countdown and Status Alert Card */}
-            {isReserved && booking.reservedUntil && (
-              <section className="bg-surface-container-lowest p-card-padding rounded-xl border border-outline-variant shadow-sm flex flex-col gap-4">
-                <div
-                  className={`rounded-xl border p-5 text-center flex flex-col items-center justify-center gap-2 ${
-                    reservationExpired
-                      ? 'border-error/40 bg-error/5 text-error'
-                      : secondsLeft <= 60
-                        ? 'border-amber-500/60 bg-amber-50 text-amber-900'
-                        : 'border-primary/30 bg-primary/5 text-primary'
-                  }`}
-                >
-                  <p className="text-xs font-bold uppercase tracking-wider">
-                    Thời gian giữ vé còn lại
-                  </p>
-                  <p className="text-4xl font-mono font-bold tabular-nums tracking-wide">{countdownDisplay}</p>
-                  <p className="text-xs text-on-surface-variant mt-1 max-w-md">
-                    Vui lòng thanh toán trước khi hết giờ. Hết thời gian giữ vé, đơn đặt vé sẽ bị hủy tự động và hoàn trả vé vào kho.
-                  </p>
-                </div>
-              </section>
-            )}
-
-            {/* Status Information for Completed bookings */}
-            {isTerminal && (
-              <section className="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant shadow-sm flex flex-col items-center gap-4 text-center">
-                {booking.status === 'CONFIRMED' ? (
-                  <>
-                    <span className="material-symbols-outlined text-green-600 text-6xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
-                    <h2 className="font-h3 text-h3 text-green-700 font-bold">Đặt Vé Thành Công!</h2>
-                    <p className="text-on-surface-variant max-w-md">Đơn đặt vé đã được thanh toán hoàn tất. Bạn có thể xem vé của mình trong lịch sử đặt vé.</p>
-                    <div className="flex gap-4 w-full max-w-sm mt-2">
-                      <button 
-                        onClick={() => navigate('/profile')}
-                        className="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md py-3 rounded-xl transition-all font-semibold shadow-sm"
-                      >
-                        Xem Lịch sử mua vé
-                      </button>
-                      <button 
-                        onClick={() => navigate('/')}
-                        className="w-full border border-primary text-primary font-label-md py-3 rounded-xl hover:bg-surface-container-low transition-all font-semibold"
-                      >
-                        Về Trang chủ
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <span className="material-symbols-outlined text-error text-6xl">cancel</span>
-                    <h2 className="font-h3 text-h3 text-error font-bold">Đơn Đặt Vé Đã Bị Hủy</h2>
-                    <p className="text-on-surface-variant max-w-md">Đơn đặt vé này hiện đã ở trạng thái: <strong>{STATUS_LABEL[booking.status]}</strong>. Vé đã được trả lại về kho chứa hệ thống.</p>
-                    <button 
-                      onClick={() => navigate('/')}
-                      className="mt-2 bg-primary text-on-primary font-label-md px-6 py-2.5 rounded-xl hover:bg-primary-container transition-colors shadow-sm active:scale-95 duration-100"
-                    >
-                      Quay lại trang chủ
-                    </button>
-                  </>
-                )}
-              </section>
-            )}
-
-            {/* Booking Details / Customer info */}
-            {!isTerminal && (
-              <>
-                <section className="bg-surface-container-lowest p-card-padding rounded-xl border border-outline-variant shadow-sm flex flex-col gap-6">
-                  <div className="flex items-center gap-3 border-b border-outline-variant pb-4">
-                    <span className="material-symbols-outlined text-primary text-[28px]" style={{ fontVariationSettings: "'FILL' 1" }}>person</span>
-                    <h2 className="font-h3 text-h3 font-bold text-lg">Thông tin giao dịch</h2>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-body-base">
-                    <div>
-                      <span className="text-on-surface-variant text-body-sm block">Mã đơn đặt vé</span>
-                      <strong className="font-mono text-sm text-on-surface select-all">{booking.id}</strong>
-                    </div>
-                    <div>
-                      <span className="text-on-surface-variant text-body-sm block">Trạng thái đơn hàng</span>
-                      <strong className="text-primary font-semibold">{STATUS_LABEL[booking.status] ?? booking.status}</strong>
-                    </div>
-                    <div className="md:col-span-2">
-                      <span className="text-on-surface-variant text-body-sm block">Phương thức thanh toán</span>
-                      <span className="font-medium">Cổng giả lập (Mock Gate)</span>
-                    </div>
-                  </div>
-                </section>
-
-                {/* Payment status */}
-                <section className="bg-surface-container-lowest p-card-padding rounded-xl border border-outline-variant shadow-sm flex flex-col gap-4">
-                  <div className="flex items-center gap-3 border-b border-outline-variant pb-4 mb-2">
-                    <span className="material-symbols-outlined text-primary text-[28px]" style={{ fontVariationSettings: "'FILL' 1" }}>payments</span>
-                    <h2 className="font-h3 text-h3 font-bold text-lg">Thanh toán</h2>
-                  </div>
-                  
-                  {reservationExpired ? (
-                    <p className="text-error text-center font-medium py-4">Đơn hàng đã hết hạn giữ vé. Không thể thực hiện thanh toán.</p>
-                  ) : (
-                    <div className="flex flex-col gap-4">
-                      <p>Chưa mở thu tiền. Vui lòng không chuyển khoản.</p>
-                      <button 
-                        onClick={handleCancel}
-                        disabled={!canPay || cancelling}
-                        className="w-full border border-outline-variant text-on-surface hover:bg-surface-container-low py-3 px-6 rounded-xl font-label-md text-label-md flex items-center justify-center gap-2 font-semibold disabled:opacity-50 transition-all duration-100"
-                      >
-                        {cancelling ? (
-                          <span>Đang hủy đơn...</span>
-                        ) : (
-                          <>
-                            <span>Hủy đặt vé này</span>
-                            <span className="material-symbols-outlined text-[18px]">delete</span>
-                          </>
-                        )}
-                      </button>
-
-
-                    </div>
-                  )}
-                </section>
-              </>
-            )}
-
-          </div>
-
-          {/* Right Column: Order Summary */}
-          <div className="lg:col-span-4 relative">
-            <div className="sticky top-24 bg-surface-container-lowest p-card-padding rounded-xl border border-outline-variant shadow-sm flex flex-col gap-6">
-              <h2 className="font-h3 text-h3 font-bold border-b border-outline-variant pb-4 text-lg">Tóm tắt đơn hàng</h2>
-              
-              {/* Ticket Details list */}
-              <div className="flex flex-col gap-4">
-                {booking.items?.map((item) => (
-                  <div key={item.id} className="flex justify-between items-start font-body-base text-body-base">
-                    <div className="flex flex-col">
-                      <span className="text-on-surface font-semibold">Vé Hạng phổ thông</span>
-                      <span className="font-body-sm text-body-sm text-on-surface-variant">Số lượng: x{item.quantity}</span>
-                    </div>
-                    <span className="text-on-surface font-bold">{formatCurrency(Number(item.price) * item.quantity)}</span>
-                  </div>
-                ))}
-              </div>
-
-              <hr className="border-outline-variant"/>
-
-              {/* Cost Calculations */}
-              <div className="flex flex-col gap-2">
-                <div className="flex justify-between font-body-sm text-body-sm text-on-surface-variant">
-                  <span>Tạm tính</span>
-                  <span>{formatCurrency(Number(booking.totalAmount))}</span>
-                </div>
-                <div className="flex justify-between font-body-sm text-body-sm text-on-surface-variant">
-                  <span>Phí dịch vụ</span>
-                  <span>0 đ</span>
-                </div>
-              </div>
-
-              {/* Total final price */}
-              <div className="p-4 bg-surface-container-low rounded-xl flex flex-col gap-1 border border-outline-variant/50">
-                <div className="flex justify-between items-end">
-                  <span className="font-label-md text-label-md text-on-surface-variant font-semibold">Tổng thanh toán</span>
-                  <span className="font-h2 text-h2 text-primary font-bold text-xl">{formatCurrency(Number(booking.totalAmount))}</span>
-                </div>
-                <div className="text-right font-body-sm text-body-sm text-on-surface-variant text-[11px]">(Đã bao gồm phí và thuế)</div>
-              </div>
-
-            </div>
-          </div>
-
+          <aside className="rounded-2xl border border-outline-variant bg-white p-5 sm:p-6"><h2 className="text-lg font-bold">Tóm tắt đơn hàng</h2><p className="mt-3 font-semibold">{event?.title ?? 'Sự kiện'}</p>{event && <p className="mt-1 text-sm text-on-surface-variant">{formatEventDate(event.eventDate)} · {event.location}</p>}<p className="mt-3 break-all text-xs text-on-surface-variant">Mã đơn: {booking.id}</p><div className="mt-4 space-y-3 border-t border-outline-variant pt-4">{booking.items.map(item => <div key={item.id} className="flex justify-between gap-3 text-sm"><span>{event?.ticketCategories?.find(category => category.id === item.ticketCategoryId)?.name ?? `Hạng vé ${item.ticketCategoryId.slice(0, 8)}`} × {item.quantity}</span><strong>{formatCurrency(Number(item.price) * item.quantity)}</strong></div>)}</div><div className="mt-5 flex justify-between border-t border-outline-variant pt-4 font-bold"><span>Tổng cộng</span><span className="text-primary">{formatCurrency(Number(booking.totalAmount))}</span></div><p className="mt-2 text-xs text-on-surface-variant">Không có phụ phí.</p></aside>
         </div>
       </main>
     </div>

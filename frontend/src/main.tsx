@@ -9,6 +9,7 @@ import Register from './pages/Register'
 import Home from './pages/Home'
 import EventDetail from './pages/EventDetail'
 import Checkout from './pages/Checkout'
+import PaymentSuccess from './pages/PaymentSuccess'
 import Profile from './pages/Profile'
 import AdminLayout from './components/layout/AdminLayout'
 import Dashboard from './pages/admin/Dashboard'
@@ -33,6 +34,10 @@ const router = createBrowserRouter([
   {
     path: '/checkout/:bookingId',
     element: <Checkout />,
+  },
+  {
+    path: '/bookings/:bookingId/success',
+    element: <PaymentSuccess />,
   },
   {
     path: '/login',

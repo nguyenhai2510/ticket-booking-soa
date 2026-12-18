@@ -82,7 +82,7 @@ class SepayCrossServiceTests {
 		assertEquals("PENDING", outcome());
 		assertEquals(0, available());
 		// A new service instance has no in-memory knowledge of the first attempt.
-		var restarted = new SepayPaymentService(bookingsDb, bookingRepository, inventory, "test-key", "123456", "VPBank", transactionManager);
+		var restarted = new SepayPaymentService(bookingsDb, bookingRepository, inventory, "test-key", "123456", "VPBank", false, transactionManager);
 		restarted.recoverPending();
 		assertEquals("MATCHED", outcome());
 		assertEquals("CONFIRMED", state());

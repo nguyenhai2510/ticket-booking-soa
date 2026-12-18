@@ -1,5 +1,6 @@
 #requires -Version 7.0
 # Isolated local stack only. Never use real bank details or a real SePay key here.
+# Start Booking with EVENTPASS_CHECKOUT_ENABLED=true and dummy SePay settings for this test.
 param([Parameter(Mandatory)][pscredential]$TestAdmin)
 $ErrorActionPreference='Stop'
 if ((docker port eventpass-test-postgres 5432) -ne '127.0.0.1:55432') { throw 'Expected isolated PostgreSQL' }

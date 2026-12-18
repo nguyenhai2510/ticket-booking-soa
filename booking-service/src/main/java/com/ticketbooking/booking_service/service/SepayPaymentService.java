@@ -39,12 +39,15 @@ public class SepayPaymentService {
 	private final String account;
 	private final String bank;
 	private final TransactionTemplate transactions;
+	private final boolean checkoutEnabled;
 
 	public SepayPaymentService(JdbcTemplate db, BookingRepository bookings, EventInventoryClient inventory,
 			@Value("${eventpass.sepay.api-key:}") String apiKey,
 			@Value("${eventpass.sepay.account:}") String account,
-			@Value("${eventpass.sepay.bank:}") String bank, PlatformTransactionManager transactionManager) {
+			@Value("${eventpass.sepay.bank:}") String bank,
+			@Value("${eventpass.checkout.enabled:false}") boolean checkoutEnabled, PlatformTransactionManager transactionManager) {
 		this.db = db; this.bookings = bookings; this.inventory = inventory; this.apiKey = apiKey; this.account = account; this.bank = bank;
+		this.checkoutEnabled = checkoutEnabled;
 		this.transactions = new TransactionTemplate(transactionManager);
 	}
 
@@ -61,9 +64,10 @@ public class SepayPaymentService {
 	public record PaymentInstructions(String bank, String account, BigDecimal amount, String content, String qrUrl, Instant expiresAt) {}
 
 	public PaymentInstructions instructions(BookingResponse booking) {
-		if (apiKey.isBlank() || account.isBlank() || bank.isBlank()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+		if (!checkoutEnabled || apiKey.isBlank() || account.isBlank() || bank.isBlank()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
 		if (booking.getStatus() != BookingStatus.RESERVED || booking.getReservedUntil() == null
 				|| !Instant.now().isBefore(booking.getReservedUntil())) throw new ResponseStatusException(HttpStatus.CONFLICT);
+		if (!"WAITING".equals(booking.getPaymentState())) throw new ResponseStatusException(HttpStatus.CONFLICT);
 		String content = reference(booking.getId());
 		String amount;
 		try { amount = booking.getTotalAmount().toBigIntegerExact().toString(); }

@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { formatCurrency, formatEventDate } from '@/lib/format';
 import { eventService, type Event } from '@/api/eventService';
+import { bookingService } from '@/api/bookingService';
 
 interface LocalBooking {
   id: string;
@@ -47,6 +48,8 @@ export default function Profile() {
 
   const [activeTab, setActiveTab] = useState<'upcoming' | 'past'>('upcoming');
   const [realBookings, setRealBookings] = useState<LocalBooking[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
+  const [ordersError, setOrdersError] = useState(false);
   const [eventsMap, setEventsMap] = useState<Record<string, Event>>({});
 
   const username = localStorage.getItem('username') || 'Khách hàng';
@@ -59,32 +62,30 @@ export default function Profile() {
   };
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(`confirmedBookings:${localStorage.getItem('userId')}`);
-      if (stored) {
-        const bookings: LocalBooking[] = JSON.parse(stored);
-        setRealBookings(bookings);
-
-        // Fetch event details for each unique eventId
-        const uniqueEventIds = Array.from(new Set(bookings.map((b) => b.eventId)));
-        uniqueEventIds.forEach(async (id) => {
-          try {
-            const event = await eventService.getEventById(id);
-            setEventsMap((prev) => ({ ...prev, [id]: event }));
-          } catch (err) {
-            console.error(`Không thể tải thông tin sự kiện ${id}:`, err);
-          }
-        });
-      }
-    } catch (e) {
-      console.error('Không thể đọc dữ liệu vé đã thanh toán:', e);
-    }
+    let active = true;
+    bookingService.getMyBookings().then(bookings => {
+      if (!active) return;
+      setRealBookings(bookings);
+      const ids = Array.from(new Set(bookings.map(booking => booking.eventId)));
+      ids.forEach(id => {
+        eventService.getEventById(id).then(event => {
+          if (active) setEventsMap(previous => ({ ...previous, [id]: event }));
+        }).catch(() => {});
+      });
+    }).catch(() => { if (active) setOrdersError(true); })
+      .finally(() => { if (active) setOrdersLoading(false); });
+    return () => { active = false; };
   }, []);
 
+  const bookingLabel = (status: string) => ({
+    RESERVED: 'Đang giữ vé', PENDING: 'Đang xử lý', CONFIRMED: 'Đã thanh toán',
+    CANCELLED: 'Đã hủy hoặc hết hạn', FAILED: 'Không thể giữ vé', COMPENSATING: 'Đang xử lý',
+  }[status] ?? status);
+
   const getTicketCategoryNames = (b: LocalBooking) => {
-    if (!b.items || b.items.length === 0) return 'Vé Phổ thông';
+    if (!b.items || b.items.length === 0) return 'Chưa có thông tin hạng vé';
     const event = eventsMap[b.eventId];
-    if (!event || !event.ticketCategories) return 'Vé Phổ thông / VIP';
+    if (!event || !event.ticketCategories) return 'Không tải được tên hạng vé';
     return b.items
       .map((item) => {
         const cat = event.ticketCategories?.find((c) => c.id === item.ticketCategoryId);
@@ -187,7 +188,7 @@ export default function Profile() {
           <nav className="flex flex-col gap-2 flex-1">
             <a className="flex items-center gap-3 px-4 py-3 bg-primary text-on-primary rounded-lg font-bold transition-all duration-200" href="#">
               <span className="material-symbols-outlined text-lg">confirmation_number</span>
-              <span className="font-label-md text-label-md">Vé của tôi</span>
+              <span className="font-label-md text-label-md">Đơn của tôi</span>
             </a>
             <a className="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg cursor-pointer">
               <span className="material-symbols-outlined text-lg">favorite</span>
@@ -223,7 +224,7 @@ export default function Profile() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-4 border-b border-outline-variant pb-4 gap-4">
             <div>
               <h1 className="font-h1 text-h1 text-on-surface font-bold text-2xl md:text-3xl">Lịch sử đặt vé</h1>
-              <p className="font-body-base text-body-base text-on-surface-variant mt-2">Quản lý và xem lại thông tin chi tiết các vé sự kiện của bạn.</p>
+              <p className="font-body-base text-body-base text-on-surface-variant mt-2">Xem và tiếp tục các đơn đặt vé của bạn.</p>
             </div>
             
             <div className="flex gap-2 bg-surface-container-low p-1 rounded-xl border border-outline-variant h-fit">
@@ -251,7 +252,7 @@ export default function Profile() {
           </div>
 
           <div className="flex flex-col gap-4">
-            {activeTab === 'upcoming' ? (
+            {ordersLoading ? <p role="status">Đang tải đơn đặt vé…</p> : ordersError ? <p role="alert">Không thể tải danh sách đơn. Vui lòng tải lại trang.</p> : activeTab === 'upcoming' ? (
               upcomingBookings.length > 0 ? (
                 upcomingBookings.map((b) => {
                   const event = eventsMap[b.eventId];
@@ -267,7 +268,7 @@ export default function Profile() {
                         ) : (
                           <div className="w-full h-full bg-primary flex flex-col items-center justify-center text-on-primary p-4">
                             <span className="material-symbols-outlined text-5xl opacity-40">local_activity</span>
-                            <span className="text-[10px] uppercase font-bold tracking-wider mt-2">Vé điện tử</span>
+                            <span className="text-[10px] uppercase font-bold tracking-wider mt-2">Đơn đặt vé</span>
                           </div>
                         )}
                       </div>
@@ -277,14 +278,14 @@ export default function Profile() {
                             {event?.title || 'Đang tải thông tin...'}
                           </h3>
                           <span className="bg-primary/10 text-primary px-3 py-1 rounded-full font-label-sm text-label-sm whitespace-nowrap font-bold">
-                            Đã thanh toán
+                            {bookingLabel(b.status)}
                           </span>
                         </div>
                         
                         <div className="flex flex-col gap-1.5">
                           <div className="flex items-center gap-2 text-on-surface-variant">
                             <span className="material-symbols-outlined text-[16px]">qr_code_scanner</span>
-                            <span className="font-body-sm text-body-sm select-all font-mono">Mã vé: {b.id}</span>
+                            <span className="font-body-sm text-body-sm select-all font-mono">Mã đơn: {b.id}</span>
                           </div>
                           {event?.eventDate && (
                             <div className="flex items-center gap-2 text-on-surface-variant">
@@ -325,7 +326,7 @@ export default function Profile() {
               ) : (
                 <div className="flex flex-col items-center justify-center py-12 px-4 border border-dashed border-outline-variant rounded-xl bg-surface-container-lowest text-center">
                   <span className="material-symbols-outlined text-4xl text-on-surface-variant/60 mb-2">event_busy</span>
-                  <p className="font-label-md text-label-md text-on-surface-variant">Không có vé nào sắp diễn ra</p>
+                  <p className="font-label-md text-label-md text-on-surface-variant">Không có đơn nào cho sự kiện sắp diễn ra</p>
                   <button 
                     onClick={() => navigate('/')}
                     className="mt-4 bg-primary text-on-primary font-label-md text-label-md px-4 py-2 rounded-lg hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm"
@@ -350,7 +351,7 @@ export default function Profile() {
                         ) : (
                           <div className="w-full h-full bg-primary flex flex-col items-center justify-center text-on-primary p-4">
                             <span className="material-symbols-outlined text-5xl opacity-40">local_activity</span>
-                            <span className="text-[10px] uppercase font-bold tracking-wider mt-2">Vé điện tử</span>
+                            <span className="text-[10px] uppercase font-bold tracking-wider mt-2">Đơn đặt vé</span>
                           </div>
                         )}
                       </div>
@@ -360,14 +361,14 @@ export default function Profile() {
                             {event?.title || 'Đang tải thông tin...'}
                           </h3>
                           <span className="bg-surface-container-highest text-on-surface-variant px-3 py-1 rounded-full font-label-sm text-label-sm whitespace-nowrap font-bold">
-                            Đã diễn ra
+                            {bookingLabel(b.status)}
                           </span>
                         </div>
                         
                         <div className="flex flex-col gap-1.5">
                           <div className="flex items-center gap-2 text-on-surface-variant">
                             <span className="material-symbols-outlined text-[16px]">qr_code_scanner</span>
-                            <span className="font-body-sm text-body-sm select-all font-mono">Mã vé: {b.id}</span>
+                            <span className="font-body-sm text-body-sm select-all font-mono">Mã đơn: {b.id}</span>
                           </div>
                           {event?.eventDate && (
                             <div className="flex items-center gap-2 text-on-surface-variant">

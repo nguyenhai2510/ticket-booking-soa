@@ -36,15 +36,20 @@ import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.doReturn;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
-@SpringBootTest(properties = {"eventpass.sepay.api-key=test-key", "eventpass.sepay.account=123456", "eventpass.sepay.bank=VPBank", "eventpass.sepay.recovery-interval-ms=3600000"})
+@SpringBootTest(properties = {"eventpass.sepay.api-key=test-key", "eventpass.sepay.account=123456", "eventpass.sepay.bank=VPBank", "eventpass.checkout.enabled=true", "eventpass.sepay.recovery-interval-ms=3600000"})
 class SepayIntegrationTests {
 	@Autowired SagaBookingStore store;
 	@Autowired BookingSagaOrchestrator saga;
 	@Autowired SepayPaymentService payments;
 	@Autowired BookingQueryService query;
 	@Autowired JdbcTemplate db;
+	@Autowired com.ticketbooking.booking_service.repository.BookingRepository bookingRepository;
+	@Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
 	@Autowired WebApplicationContext context;
 	@MockitoBean EventServiceClient events;
 	@MockitoBean EventInventoryClient inventory;
@@ -78,6 +83,88 @@ class SepayIntegrationTests {
 		long second = id();
 		payments.receive(payload(second, order, "10000", "in", "123456"));
 		assertEquals("REVIEW", outcome(second));
+	}
+
+	@Test void checkoutReturnsOnlyOwnersPaymentStateAndStableDeadline() throws Exception {
+		UUID order = booking();
+		var owner = new com.ticketbooking.booking_service.client.dto.UserDto(); owner.setId(buyer); owner.setRole("USER");
+		var stranger = new com.ticketbooking.booking_service.client.dto.UserDto(); stranger.setId(UUID.randomUUID()); stranger.setRole("USER");
+		when(users.currentUser("Bearer owner")).thenReturn(owner);
+		when(users.currentUser("Bearer stranger")).thenReturn(stranger);
+		mvc.perform(get("/api/bookings/" + order).header("Authorization", "Bearer stranger")).andExpect(status().isNotFound());
+		mvc.perform(get("/api/bookings/" + order + "/payment-info").header("Authorization", "Bearer stranger")).andExpect(status().isNotFound());
+		var before = query.getById(order);
+		mvc.perform(get("/api/bookings/" + order).header("Authorization", "Bearer owner"))
+				.andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+				.andExpect(jsonPath("$.paymentState").value("WAITING")).andExpect(jsonPath("$.serverTime").exists());
+		mvc.perform(get("/api/bookings/" + order + "/payment-info").header("Authorization", "Bearer owner"))
+				.andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store")).andExpect(jsonPath("$.amount").value(10000))
+				.andExpect(jsonPath("$.content").value(SepayPaymentService.reference(order)))
+				.andExpect(jsonPath("$.account").value("123456"));
+		assertEquals(before.getReservedUntil(), query.getById(order).getReservedUntil());
+		var mismatch = payload(id(), order, "9999", "in", "123456");
+		payments.receive(mismatch);
+		mvc.perform(get("/api/bookings/" + order).header("Authorization", "Bearer owner"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.paymentState").value("REVIEW"));
+		mvc.perform(get("/api/bookings/" + order + "/payment-info").header("Authorization", "Bearer owner")).andExpect(status().isConflict());
+		var correct = payload(id(), order, "10000", "in", "123456");
+		payments.receive(correct);
+		mvc.perform(get("/api/bookings/" + order).header("Authorization", "Bearer owner"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CONFIRMED"))
+				.andExpect(jsonPath("$.paymentState").value("REVIEW"));
+		mvc.perform(get("/api/bookings/" + order + "/payment-info").header("Authorization", "Bearer owner")).andExpect(status().isConflict());
+	}
+
+	@Test void checkoutShowsProcessingAndDisablesInstructionsByDefault() throws Exception {
+		UUID order = booking();
+		var owner = new com.ticketbooking.booking_service.client.dto.UserDto(); owner.setId(buyer); owner.setRole("USER");
+		when(users.currentUser("Bearer owner")).thenReturn(owner);
+		var disabled = new SepayPaymentService(db, bookingRepository, inventory, "test-key", "123456", "VPBank", false, transactionManager);
+		var failure = assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> disabled.instructions(query.getById(order)));
+		assertEquals(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, failure.getStatusCode());
+		var payment = payload(id(), order, "10000", "in", "123456");
+		doThrow(new RuntimeException("offline")).when(inventory).status(order);
+		assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> payments.receive(payment));
+		mvc.perform(get("/api/bookings/" + order).header("Authorization", "Bearer owner"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.paymentState").value("PROCESSING"));
+		mvc.perform(get("/api/bookings/" + order + "/payment-info").header("Authorization", "Bearer owner")).andExpect(status().isConflict());
+		doReturn(new EventInventoryClient.ReservationStatus("RESERVED", Instant.now())).when(inventory).status(order);
+		payments.recoverPending();
+		mvc.perform(get("/api/bookings/" + order).header("Authorization", "Bearer owner"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.paymentState").value("CONFIRMED"));
+	}
+
+	@Test void buyerCanFindOnlyTheirOwnBookingsAfterReturning() throws Exception {
+		UUID own = booking();
+		UUID otherBuyer = UUID.randomUUID();
+		var other = store.createPending(otherBuyer, UUID.randomUUID(), BigDecimal.TEN,
+				List.of(new ValidatedLine(UUID.randomUUID(), 1, BigDecimal.TEN)));
+		var user = new com.ticketbooking.booking_service.client.dto.UserDto(); user.setId(buyer); user.setRole("USER");
+		when(users.currentUser("Bearer owner")).thenReturn(user);
+		try {
+			mvc.perform(get("/api/bookings/mine")).andExpect(status().isUnauthorized());
+			mvc.perform(get("/api/bookings/mine").header("Authorization", "Bearer owner"))
+					.andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+					.andExpect(jsonPath("$[0].id").value(own.toString()))
+					.andExpect(jsonPath("$[0].paymentState").value("WAITING"));
+		} finally {
+			db.update("DELETE FROM booking_items WHERE booking_id=?", other.getId());
+			db.update("DELETE FROM bookings WHERE id=?", other.getId());
+		}
+	}
+
+	@Test void expiredOrderStillExposesReviewToOwnerWithoutReopeningPaymentInstructions() throws Exception {
+		UUID order = booking();
+		var owner = new com.ticketbooking.booking_service.client.dto.UserDto(); owner.setId(buyer); owner.setRole("USER");
+		when(users.currentUser("Bearer owner")).thenReturn(owner);
+		var mismatch = payload(id(), order, "9999", "in", "123456");
+		payments.receive(mismatch);
+		db.update("UPDATE bookings SET reserved_until=? WHERE id=?", java.sql.Timestamp.from(Instant.now().minusSeconds(1)), order);
+		mvc.perform(get("/api/bookings/" + order).header("Authorization", "Bearer owner"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"))
+				.andExpect(jsonPath("$.paymentState").value("REVIEW"));
+		mvc.perform(get("/api/bookings/" + order + "/payment-info").header("Authorization", "Bearer owner"))
+				.andExpect(status().isConflict());
 	}
 
 	@Test void cancellationCauseDistinguishesCustomerFromExpiry() {

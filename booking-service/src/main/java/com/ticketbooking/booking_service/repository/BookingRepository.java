@@ -18,6 +18,8 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
 
 	boolean existsByIdAndUserId(UUID id, UUID userId);
 
+	List<Booking> findTop100ByUserIdOrderByBookingTimeDesc(UUID userId);
+
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("SELECT b FROM Booking b WHERE b.id = :id")
 	Optional<Booking> findLockedById(@Param("id") UUID id);

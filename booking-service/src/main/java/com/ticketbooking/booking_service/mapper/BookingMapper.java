@@ -22,6 +22,7 @@ public final class BookingMapper {
 		response.setStatus(booking.getStatus());
 		response.setBookingTime(booking.getBookingTime());
 		response.setReservedUntil(booking.getReservedUntil());
+		response.setServerTime(java.time.Instant.now());
 		response.setContactName(booking.getContactName());
 		response.setContactEmail(booking.getContactEmail());
 		response.setContactPhone(booking.getContactPhone());

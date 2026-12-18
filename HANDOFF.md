@@ -2,7 +2,7 @@
 
 ## 1. Thông tin bàn giao
 
-- Cập nhật 18/12/2026 khoảng 18:50, UTC+07 (Asia/Bangkok). Nhánh `codex/sprint-7-auth`, chưa merge `main`. Kiểm tra `git status -sb`, commit và nhánh từ xa khi bắt đầu; file không thể tự ghi hash commit chứa chính nó.
+- Cập nhật 18/12/2026 khoảng 19:10, UTC+07 (Asia/Bangkok). Nhánh `codex/sprint-7-auth`, chưa merge `main`. Kiểm tra `git status -sb`, commit và nhánh từ xa khi bắt đầu; file không thể tự ghi hash commit chứa chính nó.
 
 ## 2. Cách bắt đầu phiên mới
 
@@ -13,10 +13,11 @@
 ## 3. Trạng thái dự án
 
 - EventPass là dự án outsourcing cho một ban tổ chức nhiều sự kiện, mục tiêu 22/12/2026, một người phát triển, ưu tiên 0 đồng. Phạm vi từ mở bán đến nhận QR vé và báo cáo, bàn giao để người nhận tự triển khai.
-- **13/29 SubSprint đạt theo giai đoạn:** Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 1/4. 6.4 còn cấu hình dịch vụ và làm rõ phí vượt SePay. 8.4 và 9.1 đạt API/tích hợp giả lập; không đồng nghĩa nghiệm thu tiền thật hay trình duyệt.
+- **14/29 SubSprint đạt theo giai đoạn:** Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 2/4. 6.4 còn cấu hình dịch vụ và làm rõ phí vượt SePay. 8.4–9.2 đạt API/tích hợp giả lập; không đồng nghĩa nghiệm thu tiền thật hay trình duyệt.
 
 ## 4. Công việc đã thực hiện
 
+- 9.2: checkout lấy thông tin QR cho chủ đơn, cho sao chép, hiển thị hạn theo giờ server, thăm dò trạng thái và chuyển trang khi xác nhận. Có cảnh báo đối soát, hủy, tìm lại đơn từ API trong hồ sơ và header không cache. Cấp QR mặc định tắt bằng `EVENTPASS_CHECKOUT_ENABLED`; chỉ bật với cấu hình giả lập trước Sprint 12. Xem DEPLOYMENT.md và migration chỉ mục checkout.
 - 9.1: chọn nhiều hạng vé, giới hạn theo sự kiện; mobile có nút cố định và bảng chọn; xác nhận tên, điện thoại, email đã xác minh và tổng trước khi giữ. Booking lưu liên hệ, lấy email từ User và kiểm tra giá/tồn phía server. Migration contact và thay đổi hợp đồng API được ghi trong DEPLOYMENT.md.
 - 8.4: webhook được ghi `PENDING` bền vững trước khi xử lý; tác vụ định kỳ phục hồi cả yêu cầu ADMIN. Tiền đúng hạn báo chậm sau hết hạn được thử giữ lại bằng ID kho riêng, an toàn với lệnh trả kho cũ. Không tự mở đơn khách hủy; dữ liệu cũ thiếu nguyên nhân không suy đoán.
 - API ADMIN xem, liên kết và duyệt khoản hợp lệ khi đủ tiền và kho hoặc ghi xử lý ngoài hệ thống; lưu người, lý do, thời điểm, kết quả. Hai migration Booking phải chạy theo [DEPLOYMENT.md](DEPLOYMENT.md). Không tự cộng gộp khoản thiếu.
@@ -24,19 +25,20 @@
 
 ## 5. Kiểm thử và nghiệm thu
 
+- 9.2: 59 test Booking chạy, 3 test liên dịch vụ opt-in bỏ qua; MockMvc/PostgreSQL kiểm quyền QR, số tiền/nội dung, hạn giữ, trạng thái, hủy/hết hạn, danh sách chủ đơn và gate mặc định. Migration chỉ mục thử mới/chạy lặp, Compose config, frontend build/lint đạt. Chưa thử browser, quét QR, API 9.2 xuyên Gateway hoặc SePay/tiền thật. `tsc` riêng còn lỗi đã có ở các phần khác.
 - 9.1: 55 test Booking chạy, 3 test liên dịch vụ opt-in bỏ qua; test MockMvc/PostgreSQL mới và migration thử trên schema mới chạy lặp đạt. Frontend build/lint đạt. Typecheck độc lập báo lỗi đã có ở cấu hình và các phần khác; chưa thử UI trên trình duyệt hoặc API 9.1 xuyên Gateway. Checkout và QR thanh toán vẫn ở 9.2.
 - PostgreSQL thử 55432, Java 21, Maven 3.9.14: **62 test Booking, 7 Event** đạt. MockMvc kiểm các giao dịch, quyền ADMIN, đồng thời và nhật ký. Booking test gọi HTTP Event thật thông qua adapter kiểm thử: mất phản hồi sau Event commit, instance xử lý mới phục hồi, 5 lượt tranh vé cuối, 5 lượt hai khoản cùng đơn; 5 lượt ADMIN tranh duyệt. Migration kiểm trên schema thử mới, chạy lặp, rồi rollback.
 - Chưa thử API mới qua Gateway hoặc restart tiến trình thật; Event được gọi qua adapter thử thay vì Feign/Eureka. Chưa thử SePay thật, quét QR, tiền thật, SMTP/Google tương tác hay trình duyệt. Sprint 12 dành cho các nghiệm thu đó. Không mở thu tiền thật trước khi hoàn thiện phát vé và nghiệm thu.
 
 ## 6. Công việc còn dở và rủi ro
 
-- Sprint 9: checkout, phát từng vé QR, tải vé và email chưa hoàn thành. 6.4: SePay Free/VPBank đã được người dùng xác nhận liên kết, chưa rõ phí vượt; OAuth, SMTP, HTTPS và lưu ảnh chưa được cấu hình/nghiệm thu.
+- Sprint 9: phát từng vé QR, tải vé và email chưa hoàn thành. 6.4: SePay Free/VPBank đã được người dùng xác nhận liên kết, chưa rõ phí vượt; OAuth, SMTP, HTTPS và lưu ảnh chưa được cấu hình/nghiệm thu. Không mở QR tiền thật trước khi có vé và nghiệm thu.
 - Thời gian SePay không có múi giờ được diễn giải theo Asia/Ho_Chi_Minh ở độ chính xác giây; giây trùng hạn chuyển REVIEW. Cần xác minh với tài khoản nhà cung cấp thật ở Sprint 12.
 - Chuyển sang sổ kho phải dừng ghi, đối soát các đơn cũ trước migration; không tạo chứng cứ giữ kho giả. Xem [quy trình](docs/INVENTORY-UPGRADE.md).
 
 ## 7. Bước tiếp theo đề xuất
 
-1. Khi người dùng yêu cầu tiếp tục: triển khai 9.2, rồi 9.3–9.4 theo [plan.md](plan.md). Cập nhật issue tương ứng và bảng tổng sau mỗi SubSprint đủ bằng chứng.
+1. Khi người dùng yêu cầu tiếp tục: triển khai 9.3, rồi 9.4 theo [plan.md](plan.md). Cập nhật issue tương ứng và bảng tổng sau mỗi SubSprint đủ bằng chứng.
 2. Chuẩn bị dữ liệu, tài khoản dịch vụ và lịch khôi phục/kiểm thử thực tế cho Sprint 12; không tự dùng dịch vụ trả phí.
 
 ## 8. Trạng thái workspace và môi trường

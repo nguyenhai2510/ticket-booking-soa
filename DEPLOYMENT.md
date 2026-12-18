@@ -17,6 +17,16 @@ Xem [quy trình chuyển đổi sổ kho](docs/INVENTORY-UPGRADE.md) và preflig
 
 ### SePay · đang kiểm thử giả lập
 
+`EVENTPASS_CHECKOUT_ENABLED` mặc định là `false`: Booking từ chối cấp thông tin
+QR để không mở thu tiền khi chưa hoàn thành phát vé và nghiệm thu. Chỉ đặt `true`
+trong môi trường thử với tài khoản và webhook giả lập; đối với tiền thật, chỉ bật
+sau khi đủ điều kiện và chủ dự án nghiệm thu ở Sprint 12. QR đang xử lý hoặc cần
+đối soát không được cấp lại. Cấu hình này không tự tắt webhook đã cấu hình.
+Trước khi chạy 9.2, chạy `booking-service/migrations/2026-12-19-checkout-status-index.sql`
+trên `db_booking` để hỗ trợ tra cứu trạng thái và danh sách đơn. `GET /api/bookings/mine`
+trả tối đa 100 đơn gần nhất của tài khoản đã đăng nhập; các phản hồi đơn và QR
+không được cache.
+
 SubSprint 8.4: trước khi chạy mã có cột nguyên nhân hủy, chạy
 `booking-service/migrations/2026-12-18-cancellation-reason.sql` trên `db_booking`.
 Các đơn hủy trước migration giữ nguyên nguyên nhân `NULL`; không suy đoán đây là

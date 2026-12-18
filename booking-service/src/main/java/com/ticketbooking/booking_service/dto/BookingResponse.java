@@ -23,6 +23,12 @@ public class BookingResponse {
 	private Instant bookingTime;
 
 	private Instant reservedUntil;
+	private Instant serverTime;
+	private String paymentState;
+	public Instant getServerTime() { return serverTime; }
+	public void setServerTime(Instant serverTime) { this.serverTime = serverTime; }
+	public String getPaymentState() { return paymentState; }
+	public void setPaymentState(String paymentState) { this.paymentState = paymentState; }
 	private String contactName;
 	private String contactEmail;
 	private String contactPhone;

@@ -23,7 +23,21 @@ export interface Booking {
   status: BookingStatus;
   bookingTime?: string;
   reservedUntil?: string;
+  serverTime?: string;
+  paymentState?: 'WAITING' | 'PROCESSING' | 'REVIEW' | 'CONFIRMED' | 'UNAVAILABLE';
+  contactName?: string | null;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
   items: BookingItem[];
+}
+
+export interface PaymentInstructions {
+  bank: string;
+  account: string;
+  amount: number;
+  content: string;
+  qrUrl: string;
+  expiresAt: string;
 }
 
 export interface CreateBookingItem {
@@ -49,6 +63,14 @@ export const bookingService = {
 
   getBooking: async (id: string): Promise<Booking> => {
     return await axiosClient.get(`/api/bookings/${id}`);
+  },
+
+  getMyBookings: async (): Promise<Booking[]> => {
+    return await axiosClient.get('/api/bookings/mine');
+  },
+
+  getPaymentInfo: async (id: string): Promise<PaymentInstructions> => {
+    return await axiosClient.get(`/api/bookings/${id}/payment-info`);
   },
 
   cancelBooking: async (id: string): Promise<Booking> => {

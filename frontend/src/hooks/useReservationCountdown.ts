@@ -7,19 +7,19 @@ export function formatReservationCountdown(totalSeconds: number): string {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 }
 
-export function useReservationCountdown(reservedUntil?: string | null) {
-  const [secondsLeft, setSecondsLeft] = useState(() => computeSecondsLeft(reservedUntil));
+export function useReservationCountdown(reservedUntil?: string | null, clockOffsetMs = 0) {
+  const [secondsLeft, setSecondsLeft] = useState(() => computeSecondsLeft(reservedUntil, clockOffsetMs));
 
   useEffect(() => {
-    setSecondsLeft(computeSecondsLeft(reservedUntil));
+    setSecondsLeft(computeSecondsLeft(reservedUntil, clockOffsetMs));
     if (!reservedUntil) return;
 
     const timer = window.setInterval(() => {
-      setSecondsLeft(computeSecondsLeft(reservedUntil));
+      setSecondsLeft(computeSecondsLeft(reservedUntil, clockOffsetMs));
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [reservedUntil]);
+  }, [reservedUntil, clockOffsetMs]);
 
   return {
     secondsLeft,
@@ -28,9 +28,9 @@ export function useReservationCountdown(reservedUntil?: string | null) {
   };
 }
 
-function computeSecondsLeft(reservedUntil?: string | null): number {
+function computeSecondsLeft(reservedUntil?: string | null, clockOffsetMs = 0): number {
   if (!reservedUntil) return 0;
   const end = new Date(reservedUntil).getTime();
   if (Number.isNaN(end)) return 0;
-  return Math.max(0, Math.ceil((end - Date.now()) / 1000));
+  return Math.max(0, Math.ceil((end - (Date.now() - clockOffsetMs)) / 1000));
 }

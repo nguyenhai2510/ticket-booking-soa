@@ -51,7 +51,7 @@ Java 17, Spring Boot, React, TypeScript, Vite và PostgreSQL. Gateway dùng Java
 | POST /api/inventory/reserve và /api/inventory/release | Nội bộ giữa Booking và Event. Không có route công khai cho inventory. Event kiểm tra X-Inventory-Key riêng cho Booking, thiếu khóa thì từ chối. |
 | POST /api/bookings/{id}/confirm-payment | Đường mô phỏng MVP. Gateway và Booking trả 403 từ 7.5. Không sử dụng làm bằng chứng trả tiền. |
 
-Webhook, thông tin QR và API đối soát được mô tả tại mục 4 và DEPLOYMENT.md. Các API danh sách vé, tải vé, gửi lại, báo cáo và CSV vẫn là **hợp đồng dự kiến**. Không để client quyết định vai trò, tiền, giá, số vé đã phát hoặc kết quả thanh toán.
+Webhook, thông tin QR và API đối soát được mô tả tại mục 4 và DEPLOYMENT.md. `GET /api/bookings/mine` trả tối đa 100 đơn gần nhất của người dùng; chi tiết trả thời gian server và trạng thái thanh toán rút gọn. Các API danh sách vé, tải vé, gửi lại, báo cáo và CSV vẫn là **hợp đồng dự kiến**. Không để client quyết định vai trò, tiền, giá, số vé đã phát hoặc kết quả thanh toán.
 
 ### Phiên và liên kết tài khoản
 
