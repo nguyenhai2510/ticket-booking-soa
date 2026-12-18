@@ -17,6 +17,8 @@
 
 ## 4. Công việc đã thực hiện
 
+- 10.2 đang làm: trạng thái tính từ lịch và tồn, hiển thị trong danh sách quản trị; API ADMIN thay sức chứa khóa cùng dòng tồn, không giảm dưới số đã giữ/phát. Chưa có UI chỉnh sức chứa, đổi ngày/địa điểm/hủy có xác nhận, lý do, lịch sử và email; chưa đạt 10.2. Trạng thái hoàn tất hiện lấy giờ bắt đầu vì chưa có giờ kết thúc; kiểm tra quy tắc này và điều kiện chặn bán khi tiếp tục.
+
 - 10.1: form tạo sự kiện 5 bước, lưu nháp và xem trước, xuất bản có kiểm tra dữ liệu; ảnh lưu DB Event, nháp và ảnh chưa công khai chỉ ADMIN xem, nháp không giữ kho. Migration `2026-12-20-event-drafts.sql` bắt buộc; dữ liệu cũ được giữ trạng thái xuất bản. Sửa/xóa sự kiện xuất bản đang chặn để bảo toàn lịch sử; xem DEPLOYMENT.md, tiếp tục 10.2.
 
 - 9.4: hàng đợi email ghi cùng giao dịch phát vé, gửi lại khi SMTP lỗi; ADMIN yêu cầu gửi lại qua API hoặc nút trên trang đơn. Migration `2026-12-19-ticket-email.sql` bắt buộc, mặc định tắt gửi thư; xem DEPLOYMENT.md. SMTP có thể gửi trùng thư nếu mất tiến trình sau khi SMTP nhận, không phát trùng vé.
@@ -29,6 +31,8 @@
 - Commit 9.3 `b9c01ad`, 9.4 `06123bb` và 10.1 `09c13e8` đã đẩy; đối chiếu issue #3, #7, #8 cùng Git để biết trạng thái đồng bộ mới nhất.
 
 ## 5. Kiểm thử và nghiệm thu
+
+- 10.2 một phần: 11 test Event/PostgreSQL thử đạt, gồm quyền API đổi sức chứa, tồn sau giữ/trả và một lượt giảm sức chứa cạnh tranh giữ vé; frontend lint/build đạt. Chưa kiểm API mới qua Gateway hay trình duyệt, chưa có kiểm thử đổi/hủy và email.
 
 - 10.1: 8 test Event trên PostgreSQL thử, 11 test Booking gọi Event HTTP thật qua adapter thử và 1 test khởi động Gateway đạt; migration chạy lặp, frontend build/lint đạt. Chưa thử toàn luồng qua Gateway hoặc trình duyệt. Tiến trình Event thử đã dừng.
 
@@ -48,7 +52,7 @@
 
 ## 7. Bước tiếp theo đề xuất
 
-1. Khi người dùng yêu cầu tiếp tục: triển khai 10.2 theo [plan.md](plan.md), gồm vòng đời và thay đổi an toàn sự kiện đã xuất bản. Cập nhật issue Sprint và bảng tổng khi đủ bằng chứng.
+1. Tiếp tục 10.2 theo [plan.md](plan.md): UI sức chứa; điều kiện trạng thái/chặn bán; đổi/hủy có xác nhận, lý do, lịch sử và email bền vững đến các đơn liên quan; kiểm thử cạnh tranh, phục hồi và phân quyền trước khi đánh dấu đạt.
 2. Chuẩn bị dữ liệu, tài khoản dịch vụ và lịch khôi phục/kiểm thử thực tế cho Sprint 12; không tự dùng dịch vụ trả phí.
 
 ## 8. Trạng thái workspace và môi trường

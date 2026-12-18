@@ -48,6 +48,15 @@ public class EventAdminController {
 		return drafts.publish(id);
 	}
 
+	public record CapacityRequest(Integer totalQuantity) {
+	}
+
+	@PutMapping("/{id}/categories/{categoryId}/capacity")
+	public com.ticketbooking.event_service.entity.TicketCategory updateCapacity(@PathVariable UUID id,
+			@PathVariable UUID categoryId, @RequestBody CapacityRequest request) {
+		return drafts.updateCapacity(id, categoryId, request.totalQuantity());
+	}
+
 	@PostMapping(value = "/images", consumes = "multipart/form-data")
 	@ResponseStatus(HttpStatus.CREATED)
 	public java.util.Map<String, String> upload(@RequestParam("file") MultipartFile file) throws java.io.IOException {

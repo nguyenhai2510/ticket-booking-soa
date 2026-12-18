@@ -4,6 +4,8 @@
 
 ## Điểm tiếp tục ngày 18/12
 
+- 18/12 · **10.2 đang làm**: API trả trạng thái tính theo lịch, tồn hiện tại; trang quản trị hiển thị trạng thái. API ADMIN đổi sức chứa từng hạng, khóa cùng dòng với giữ/trả kho, không giảm dưới lượng đang giữ hoặc đã phát. Kiểm thử Event/PostgreSQL và build/lint frontend đạt. Còn giao diện đổi sức chứa, xử lý đổi ngày/địa điểm/hủy có xác nhận, lý do, lịch sử, email bền vững và cạnh tranh với thanh toán; chưa đánh dấu hoàn thành. Trạng thái hoàn tất hiện dựa trên thời điểm bắt đầu sự kiện vì chưa có giờ kết thúc; cần thống nhất quy tắc và kiểm tra chặn bán.
+
 - 18/12 · **10.1 đạt API/tích hợp và build**: form 5 bước, nháp/preview/xuất bản, ảnh lưu DB và nội dung sự kiện; nháp chỉ ADMIN xem và không giữ kho. PostgreSQL thử: 8 test Event, 11 test Booking gọi Event HTTP qua adapter, 1 test khởi động Gateway; migration chạy lặp, frontend build/lint đạt. Chưa thử qua Gateway đầy đủ hoặc trình duyệt; sửa/xóa sự kiện đã xuất bản thuộc 10.2.
 
 - 18/12 · **9.4 đạt API/tích hợp và build**: email qua hàng đợi giao dịch, thử lại khi SMTP lỗi, ADMIN yêu cầu gửi lại; SMTP GreenMail cục bộ nhận thư, kiểm rollback, quyền và hai worker. 64 test Booking (3 opt-in bỏ qua), thêm 2 test SMTP/rollback chạy riêng; frontend build/lint, migration chạy lặp đạt. Chưa thử SMTP thật, Gateway hay trình duyệt. SMTP gửi vé mặc định tắt. Chi tiết ở DEPLOYMENT.md.

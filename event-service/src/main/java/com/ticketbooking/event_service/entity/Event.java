@@ -7,6 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -19,6 +20,31 @@ import java.util.UUID;
 @ToString(exclude = "ticketCategories")
 @EqualsAndHashCode(exclude = "ticketCategories")
 public class Event {
+
+	/** Derived on every response so that expiry and returned stock need no scheduler. */
+	@com.fasterxml.jackson.annotation.JsonProperty(
+			access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+	public String getLifecycleStatus() {
+		return lifecycleStatus(Instant.now());
+	}
+
+	public String lifecycleStatus(Instant now) {
+		if ("DRAFT".equals(publicationStatus))
+			return "DRAFT";
+		if ("CANCELLED".equals(publicationStatus))
+			return "CANCELLED";
+		if (salesStartAt == null || now.isBefore(salesStartAt))
+			return "UPCOMING";
+		if (salesEndAt == null || !now.isBefore(salesEndAt)) {
+			if (eventDate != null && !now.isBefore(eventDate.atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toInstant()))
+				return "COMPLETED";
+			return "CLOSED";
+		}
+		if (ticketCategories == null || ticketCategories.stream()
+			.noneMatch(c -> c.getAvailableQuantity() != null && c.getAvailableQuantity() > 0))
+			return "SOLD_OUT";
+		return "ON_SALE";
+	}
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.UUID)

@@ -38,6 +38,72 @@ class InventoryIntegrationTests {
 	@Autowired
 	JdbcTemplate db;
 
+	@Autowired
+	com.ticketbooking.event_service.service.EventDraftService drafts;
+
+	@Test
+	void capacityKeepsHeldStockAndReturnedStockConsistent() {
+		var event = fixture(5);
+		UUID category = event.getTicketCategories().get(0).getId();
+		UUID booking = UUID.randomUUID();
+		try {
+			inventory.reserve(request(booking, category, 3));
+			assertThrows(org.springframework.web.server.ResponseStatusException.class,
+					() -> drafts.updateCapacity(event.getId(), category, 2));
+			drafts.updateCapacity(event.getId(), category, 3);
+			assertEquals(0, categories.findById(category).orElseThrow().getAvailableQuantity());
+			drafts.updateCapacity(event.getId(), category, 7);
+			assertEquals(4, categories.findById(category).orElseThrow().getAvailableQuantity());
+			inventory.release(request(booking, category, 3));
+			assertEquals(7, categories.findById(category).orElseThrow().getAvailableQuantity());
+		}
+		finally {
+			db.update("DELETE FROM inventory_reservations WHERE booking_id = ?", booking);
+			events.deleteById(event.getId());
+		}
+	}
+
+	@Test
+	void capacityReductionAndReservationSerializeOnTheSameStockRow() throws Exception {
+		var event = fixture(2);
+		UUID category = event.getTicketCategories().get(0).getId();
+		UUID booking = UUID.randomUUID();
+		var pool = Executors.newFixedThreadPool(2);
+		var start = new CountDownLatch(1);
+		try {
+			var reservation = pool.submit(() -> {
+				start.await();
+				try {
+					inventory.reserve(request(booking, category, 2));
+					return true;
+				}
+				catch (com.ticketbooking.event_service.exception.InsufficientInventoryException ex) {
+					return false;
+				}
+			});
+			var reduction = pool.submit(() -> {
+				start.await();
+				try {
+					drafts.updateCapacity(event.getId(), category, 1);
+					return true;
+				}
+				catch (org.springframework.web.server.ResponseStatusException ex) {
+					return false;
+				}
+			});
+			start.countDown();
+			assertNotEquals(reservation.get(30, TimeUnit.SECONDS), reduction.get(30, TimeUnit.SECONDS));
+			var stored = categories.findById(category).orElseThrow();
+			assertTrue(stored.getAvailableQuantity() >= 0);
+			assertTrue(stored.getAvailableQuantity() <= stored.getTotalQuantity());
+		}
+		finally {
+			pool.shutdownNow();
+			db.update("DELETE FROM inventory_reservations WHERE booking_id = ?", booking);
+			events.deleteById(event.getId());
+		}
+	}
+
 	@Test
 	void newHoldIsUnaffectedByLateReleaseOfOriginalHold() {
 		var event = fixture(2);

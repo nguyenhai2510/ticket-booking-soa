@@ -22,6 +22,7 @@ export interface Event {
   salesStartAt?: string | null;
   salesEndAt?: string | null;
   publicationStatus?: 'DRAFT' | 'PUBLISHED';
+  lifecycleStatus?: 'DRAFT' | 'UPCOMING' | 'ON_SALE' | 'SOLD_OUT' | 'CLOSED' | 'COMPLETED' | 'CANCELLED';
   category?: string | null;
   mapUrl?: string | null;
   contactInfo?: string | null;

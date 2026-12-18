@@ -151,21 +151,17 @@ const Events: React.FC = () => {
   };
 
   const getEventStatus = (event: Event) => {
-    if (event.publicationStatus === 'DRAFT') return { label: 'Bản nháp', color: 'text-outline' };
-    const now = new Date();
-    const eventDate = new Date(event.eventDate);
-    const { sold, total } = getTicketStats(event);
-
-    if (eventDate < now) {
-      return { label: 'Đã kết thúc', color: 'text-error' };
-    }
-    if (total > 0 && sold >= total) {
-      return { label: 'Hết vé', color: 'text-error' };
-    }
-    if (!event.ticketCategories || event.ticketCategories.length === 0) {
-      return { label: 'Bản nháp', color: 'text-outline' };
-    }
-    return { label: 'Hoạt động', color: 'text-emerald-600', active: true };
+    const statuses = {
+      DRAFT: { label: 'Bản nháp', color: 'text-outline' },
+      UPCOMING: { label: 'Sắp bán', color: 'text-outline' },
+      ON_SALE: { label: 'Đang bán', color: 'text-emerald-600', active: true },
+      SOLD_OUT: { label: 'Hết vé', color: 'text-error' },
+      CLOSED: { label: 'Đóng bán', color: 'text-outline' },
+      COMPLETED: { label: 'Đã kết thúc', color: 'text-outline' },
+      CANCELLED: { label: 'Đã hủy', color: 'text-error' },
+    };
+    const status: { label: string; color: string; active?: boolean } = statuses[event.lifecycleStatus || 'DRAFT'];
+    return status;
   };
 
   // Filter events based on search query
@@ -236,7 +232,7 @@ const Events: React.FC = () => {
                       Ngày diễn ra
                     </TableHead>
                     <TableHead className="font-bold text-on-surface-variant uppercase tracking-wider text-xs">
-                      Vé đã bán
+                      Vé đã giữ / phát
                     </TableHead>
                     <TableHead className="font-bold text-on-surface-variant uppercase tracking-wider text-xs">
                       Giá vé

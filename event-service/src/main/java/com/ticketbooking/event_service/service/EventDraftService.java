@@ -3,6 +3,7 @@ package com.ticketbooking.event_service.service;
 import com.ticketbooking.event_service.entity.Event;
 import com.ticketbooking.event_service.entity.TicketCategory;
 import com.ticketbooking.event_service.repository.EventRepository;
+import com.ticketbooking.event_service.repository.TicketCategoryRepository;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -15,8 +16,31 @@ public class EventDraftService {
 
 	private final EventRepository events;
 
-	public EventDraftService(EventRepository events) {
+	private final TicketCategoryRepository categories;
+
+	public EventDraftService(EventRepository events, TicketCategoryRepository categories) {
 		this.events = events;
+		this.categories = categories;
+	}
+
+	@Transactional
+	public TicketCategory updateCapacity(UUID eventId, UUID categoryId, Integer total) {
+		if (total == null || total < 1)
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Capacity must be positive");
+		// Inventory reservations and releases lock this same row before changing
+		// availability.
+		var category = categories.findLockedById(categoryId)
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+		if (!category.getEvent().getId().equals(eventId))
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+		if (!"PUBLISHED".equals(category.getEvent().getPublicationStatus()))
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Only published events may adjust capacity");
+		int committed = category.getTotalQuantity() - category.getAvailableQuantity();
+		if (total < committed)
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Capacity is below held and issued tickets");
+		category.setTotalQuantity(total);
+		category.setAvailableQuantity(total - committed);
+		return categories.saveAndFlush(category);
 	}
 
 	@Transactional(readOnly = true)

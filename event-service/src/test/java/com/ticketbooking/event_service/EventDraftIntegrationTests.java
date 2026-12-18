@@ -135,6 +135,17 @@ class EventDraftIntegrationTests {
 			mvc.perform(post("/api/events/admin/drafts/" + id + "/publish").header("Authorization", "Bearer admin"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.publicationStatus").value("PUBLISHED"));
+			String capacityUrl = "/api/events/admin/" + id + "/categories/" + categoryId + "/capacity";
+			mvc.perform(put(capacityUrl).contentType("application/json").content("{\"totalQuantity\":5}"))
+				.andExpect(status().isUnauthorized());
+			mvc.perform(put(capacityUrl).header("Authorization", "Bearer user")
+				.contentType("application/json")
+				.content("{\"totalQuantity\":5}")).andExpect(status().isForbidden());
+			mvc.perform(put(capacityUrl).header("Authorization", "Bearer admin")
+				.contentType("application/json")
+				.content("{\"totalQuantity\":5}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.availableQuantity").value(5));
 			mvc.perform(get("/api/events/" + id))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.featured").value(true))
