@@ -47,7 +47,7 @@ Java 17, Spring Boot, React, TypeScript, Vite và PostgreSQL. Gateway dùng Java
 | GET /api/users/me, POST /api/users/resend-verification và /api/users/change-password | Lấy danh tính từ Bearer JWT. Đổi mật khẩu cần mật khẩu hiện tại. Phản hồi hồ sơ có emailVerified. |
 | /api/users và /api/users/{id} | Quản trị người dùng dành cho ADMIN. PUT nhận locked và role (USER hoặc ADMIN). Không tự khóa hay đổi quyền bản thân. Thay đổi thu hồi phiên và ghi nhật ký trong cùng giao dịch. GET /api/users/{id}/access-history dành cho ADMIN. |
 | GET /api/events và /api/events/{id} | Danh mục công khai cần lọc nháp. Tạo, sửa, gỡ và xem nháp giới hạn ADMIN. |
-| POST /api/bookings, GET /api/bookings/{id}, POST /api/bookings/{id}/cancel | Kiểm tra chủ đơn. Tạo đơn đối chiếu userId với phiên và emailVerified trước Saga, thành công trả 201. Thiếu phiên trả 401, sai chủ hoặc chưa xác minh trả 403. Hủy chỉ khi còn chờ. |
+| POST /api/bookings, GET /api/bookings/{id}, POST /api/bookings/{id}/cancel | Kiểm tra chủ đơn. Tạo đơn yêu cầu họ tên, điện thoại, đối chiếu userId và email đã xác minh với phiên; email trong đơn lấy từ User. `expectedTotal` nếu có phải khớp giá server trước khi giữ kho. Thành công trả 201. Thiếu phiên trả 401, sai chủ hoặc chưa xác minh trả 403. Hủy chỉ khi còn chờ. |
 | POST /api/inventory/reserve và /api/inventory/release | Nội bộ giữa Booking và Event. Không có route công khai cho inventory. Event kiểm tra X-Inventory-Key riêng cho Booking, thiếu khóa thì từ chối. |
 | POST /api/bookings/{id}/confirm-payment | Đường mô phỏng MVP. Gateway và Booking trả 403 từ 7.5. Không sử dụng làm bằng chứng trả tiền. |
 

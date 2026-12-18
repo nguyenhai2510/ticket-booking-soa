@@ -41,6 +41,20 @@ public class Booking {
 	@Column(name = "cancellation_reason", length = 32)
 	private String cancellationReason;
 
+	@Column(name = "contact_name", length = 120)
+	private String contactName;
+	@Column(name = "contact_email", length = 254)
+	private String contactEmail;
+	@Column(name = "contact_phone", length = 25)
+	private String contactPhone;
+
+	public String getContactName() { return contactName; }
+	public void setContactName(String contactName) { this.contactName = contactName; }
+	public String getContactEmail() { return contactEmail; }
+	public void setContactEmail(String contactEmail) { this.contactEmail = contactEmail; }
+	public String getContactPhone() { return contactPhone; }
+	public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
+
 	@OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<BookingItem> items = new ArrayList<>();
 

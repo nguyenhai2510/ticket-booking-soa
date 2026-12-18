@@ -17,6 +17,9 @@ export interface Event {
   imageUrl?: string | null;
   version?: number;
   createdAt?: string | null;
+  maxTicketsPerOrder?: number;
+  salesStartAt?: string | null;
+  salesEndAt?: string | null;
   ticketCategories?: TicketCategory[];
 }
 

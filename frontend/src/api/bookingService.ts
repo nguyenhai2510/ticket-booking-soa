@@ -35,6 +35,10 @@ export interface CreateBookingPayload {
   userId: string;
   eventId: string;
   items: CreateBookingItem[];
+  contactName: string;
+  contactPhone: string;
+  contactEmail: string;
+  expectedTotal: number;
 }
 
 

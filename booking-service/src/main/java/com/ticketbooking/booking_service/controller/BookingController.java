@@ -48,7 +48,11 @@ public class BookingController {
 		if (!user.isEmailVerified()) {
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).header("X-Reason", "EMAIL_UNVERIFIED").build();
 		}
+		if (request.getContactEmail() != null && !request.getContactEmail().equalsIgnoreCase(user.getEmail())) {
+			throw new com.ticketbooking.booking_service.exception.InventoryConflictException("Email đã xác minh đã thay đổi. Vui lòng kiểm tra lại thông tin.");
+		}
 		request.setUserId(user.getId());
+		request.setContactEmail(user.getEmail());
 		BookingResponse response = sagaOrchestrator.startBooking(request);
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}

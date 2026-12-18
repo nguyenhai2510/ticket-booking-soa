@@ -1,6 +1,15 @@
 # 🚀 HƯỚNG DẪN DEPLOY DỰ ÁN EVENTPASS LÊN PRODUCTION
 
-### Migration đặt vé 8.1
+### Thông tin liên hệ khi đặt vé · 9.1
+
+Trước khi chạy Booking Service phiên bản 9.1, chạy
+`booking-service/migrations/2026-12-19-booking-contact.sql` trên `db_booking`.
+Các đơn cũ giữ thông tin liên hệ rỗng. API tạo đơn mới yêu cầu `contactName` và
+`contactPhone`; email được lấy từ tài khoản đã xác minh. Các client cũ cần cập
+nhật trước khi nâng cấp. Trường `expectedTotal` cho phép từ chối nếu giá thay đổi
+trước lúc xác nhận; giá và tồn vẫn do server kiểm tra.
+
+### Migration sổ kho 8.2
 
 Migration sổ kho không thể tự xác minh các đơn đã giữ trước khi có sổ. Trước khi chạy phiên bản 8.2 trở đi trên bất kỳ dữ liệu hiện hữu nào phải dừng bán và đối soát từng đơn `PENDING`, `RESERVED`, `COMPENSATING` với tồn thực tế; không tự tạo chứng cứ giữ kho hoặc coi đơn cũ là đã trả. Chỉ áp dụng sau khi hoàn tất quy trình chuyển đổi.
 
@@ -30,6 +39,8 @@ Các API yêu cầu phiên ADMIN. Không tự cộng nhiều khoản thiếu và
 ngoài hệ thống và ghi lý do trong trường hợp này.
 
 Chạy `booking-service/migrations/2026-12-18-sepay-transactions.sql` trên `db_booking`. Cấu hình riêng `EVENTPASS_SEPAY_API_KEY`, `EVENTPASS_SEPAY_ACCOUNT`, `EVENTPASS_SEPAY_BANK`; để trống sẽ từ chối webhook. Tạo webhook SePay định dạng JSON, dùng API Key, HTTPS và đường dẫn `/api/webhooks/sepay`, bật retry khi HTTP ngoài 2xx. Hệ thống trả 201 khi đã ghi nhận; khoản sai hoặc đến khi kho không còn giữ được lưu REVIEW để đối soát. Chưa mở nhận tiền thật cho tới khi hoàn thành phát vé, đối soát, cấu hình và nghiệm thu Sprint 12. Thời gian giao dịch SePay không có múi giờ được diễn giải theo Asia/Ho_Chi_Minh và so sánh ở độ chính xác giây; giây trùng hạn giữ được chuyển đối soát.
+
+### Migration đặt vé 8.1
 
 Trước khi bật phiên bản có thay đổi 8.1, sao lưu cơ sở dữ liệu; chạy `event-service/migrations/2026-12-17-ticket-limit.sql` trên `db_event` và `booking-service/migrations/2026-12-17-active-booking.sql` trên `db_booking` bằng tài khoản có quyền thay đổi schema. Nếu chỉ mục báo trùng đơn đang xử lý, đối soát từng đơn và kho trước khi chạy lại; không tự xóa đơn. Booking từ chối khởi động khi thiếu chỉ mục. Với database mới, tạo schema trước rồi chạy hai migration. Sự kiện cũ chưa có khoảng mở bán sẽ không nhận đơn đến khi quản trị cấu hình `salesStartAt` và `salesEndAt` (ISO-8601 có múi giờ, bắt đầu trước kết thúc).
 

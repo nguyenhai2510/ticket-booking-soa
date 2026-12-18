@@ -28,9 +28,9 @@ $event = Call-Api POST 'events' 201 $admin.token @{
 }
 $a = ($event.ticketCategories | Where-Object name -eq 'A').id
 $b = ($event.ticketCategories | Where-Object name -eq 'B').id
-$order = @{userId=$id;eventId=$event.id;items=@(@{ticketCategoryId=$a;quantity=1},@{ticketCategoryId=$a;quantity=1},@{ticketCategoryId=$b;quantity=1})}
-$tooMany = @{userId=$id;eventId=$event.id;items=@(@{ticketCategoryId=$a;quantity=3},@{ticketCategoryId=$b;quantity=2})}
-$wrongCategory = @{userId=$id;eventId=$event.id;items=@(@{ticketCategoryId=[guid]::NewGuid();quantity=1})}
+$order = @{userId=$id;eventId=$event.id;contactName='Khach Thu';contactPhone='0901234567';items=@(@{ticketCategoryId=$a;quantity=1},@{ticketCategoryId=$a;quantity=1},@{ticketCategoryId=$b;quantity=1})}
+$tooMany = @{userId=$id;eventId=$event.id;contactName='Khach Thu';contactPhone='0901234567';items=@(@{ticketCategoryId=$a;quantity=3},@{ticketCategoryId=$b;quantity=2})}
+$wrongCategory = @{userId=$id;eventId=$event.id;contactName='Khach Thu';contactPhone='0901234567';items=@(@{ticketCategoryId=[guid]::NewGuid();quantity=1})}
 $null = Call-Api POST 'bookings' 400 $buyer $tooMany
 $null = Call-Api POST 'bookings' 400 $buyer $wrongCategory
 $closed = Call-Api POST 'events' 201 $admin.token @{
@@ -38,7 +38,7 @@ $closed = Call-Api POST 'events' 201 $admin.token @{
     salesStartAt=[DateTimeOffset]::UtcNow.AddHours(-2).ToString('o');salesEndAt=[DateTimeOffset]::UtcNow.AddHours(-1).ToString('o');
     ticketCategories=@(@{name='C';price=10000;totalQuantity=3})
 }
-$closedOrder = @{userId=$id;eventId=$closed.id;items=@(@{ticketCategoryId=$closed.ticketCategories[0].id;quantity=1})}
+$closedOrder = @{userId=$id;eventId=$closed.id;contactName='Khach Thu';contactPhone='0901234567';items=@(@{ticketCategoryId=$closed.ticketCategories[0].id;quantity=1})}
 $null = Call-Api POST 'bookings' 400 $buyer $closedOrder
 $closedAgain = Call-Api GET "events/$($closed.id)" 200 $null $null
 if ($closedAgain.ticketCategories[0].availableQuantity -ne 3) { throw 'Closed event stock changed' }

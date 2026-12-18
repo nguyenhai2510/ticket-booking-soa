@@ -42,7 +42,7 @@ $event=Invoke-AccessCheck 8080 POST events 201 $root @{
 }
 $detail=Invoke-AccessCheck 8080 GET "events/$($event.id)" 200
 if ($detail.title -ne $event.title) {throw 'Wrong event detail'}
-$order=@{userId=$a.id;eventId=$event.id;items=@(@{ticketCategoryId=$event.ticketCategories[0].id;quantity=1})}
+$order=@{userId=$a.id;eventId=$event.id;contactName='Khach Thu';contactPhone='0901234567';items=@(@{ticketCategoryId=$event.ticketCategories[0].id;quantity=1})}
 $null=Invoke-AccessCheck 8080 POST bookings 403 $a.token $order
 # Seed verification only for the new test buyer. Email delivery has a separate GreenMail suite.
 $id=[guid]$a.id

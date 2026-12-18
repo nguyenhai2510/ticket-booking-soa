@@ -30,7 +30,7 @@ $buyers=foreach ($n in 1..20) {
 $eventId=$event.id
 $categoryId=$event.ticketCategories[0].id
 $results=$buyers | ForEach-Object -ThrottleLimit 20 -Parallel {
-    $body=@{userId=$_.id;eventId=$using:eventId;items=@(@{ticketCategoryId=$using:categoryId;quantity=1})} | ConvertTo-Json -Depth 6
+    $body=@{userId=$_.id;eventId=$using:eventId;contactName='Khach Thu';contactPhone='0901234567';items=@(@{ticketCategoryId=$using:categoryId;quantity=1})} | ConvertTo-Json -Depth 6
     $response=Invoke-WebRequest -Uri 'http://127.0.0.1:8080/api/bookings' -Method POST -Headers @{Authorization="Bearer $($_.token)"} -ContentType 'application/json' -Body $body -TimeoutSec 60 -SkipHttpErrorCheck
     [int]$response.StatusCode
 }

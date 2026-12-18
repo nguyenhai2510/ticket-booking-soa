@@ -1,6 +1,6 @@
 import { userService } from '@/api/userService';
 import { clearSession } from '@/api/session';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { eventService, type Event, type TicketCategory } from '@/api/eventService';
@@ -8,6 +8,9 @@ import { bookingService } from '@/api/bookingService';
 import { getUserId } from '@/hooks/useRequireAuth';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { formatCurrency, formatEventDate, cleanDescription } from '@/lib/format';
+import * as Dialog from '@radix-ui/react-dialog';
+import { TicketPicker } from '@/components/TicketPicker';
+import type { User } from '@/api/userService';
 
 export default function EventDetail() {
   const { id } = useParams<{ id: string }>();
@@ -17,6 +20,11 @@ export default function EventDetail() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [selectionOpen, setSelectionOpen] = useState(false);
+  const [confirmationOpen, setConfirmationOpen] = useState(false);
+  const [account, setAccount] = useState<User | null>(null);
+  const [contactName, setContactName] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
   
   const userId = localStorage.getItem('userId');
 
@@ -71,24 +79,27 @@ export default function EventDetail() {
     [lineItems],
   );
 
+  const count = lineItems.reduce((sum, line) => sum + line.quantity, 0);
+  const limit = event?.maxTicketsPerOrder ?? 10;
+  const now = Date.now();
+  const saleMessage = !event?.salesStartAt || !event.salesEndAt || !Number.isFinite(Date.parse(event.salesStartAt)) || !Number.isFinite(Date.parse(event.salesEndAt)) ? 'Sự kiện chưa có lịch mở bán hợp lệ.'
+    : now < Date.parse(event.salesStartAt) ? 'Sự kiện chưa mở bán.'
+      : now >= Date.parse(event.salesEndAt) ? 'Sự kiện đã đóng bán.' : null;
+
   const incrementQuantity = (category: TicketCategory) => {
-    const current = quantities[category.id] ?? 0;
-    const max = category.availableQuantity ?? 0;
-    if (current < max) {
-      setQuantities((prev) => ({ ...prev, [category.id]: current + 1 }));
-    } else {
-      toast.warning(`Chỉ còn lại ${max} vé cho hạng vé này`);
-    }
+    setQuantities(prev => {
+      const current = prev[category.id] ?? 0;
+      const selected = Object.values(prev).reduce((sum, quantity) => sum + quantity, 0);
+      return current < (category.availableQuantity ?? 0) && selected < limit
+        ? { ...prev, [category.id]: current + 1 } : prev;
+    });
   };
 
   const decrementQuantity = (category: TicketCategory) => {
-    const current = quantities[category.id] ?? 0;
-    if (current > 0) {
-      setQuantities((prev) => ({ ...prev, [category.id]: current - 1 }));
-    }
+    setQuantities(prev => ({ ...prev, [category.id]: Math.max(0, (prev[category.id] ?? 0) - 1) }));
   };
 
-  const handleBook = async () => {
+  const handleContinue = async () => {
     const userId = getUserId();
     if (!userId || !event?.id) {
       toast.error('Vui lòng đăng nhập để đặt vé');
@@ -109,9 +120,34 @@ export default function EventDetail() {
         navigate('/profile');
         return;
       }
+      setAccount(account);
+      setSelectionOpen(false);
+      setConfirmationOpen(true);
+    } catch (e) {
+      toast.error(getApiErrorMessage(e, 'Không thể kiểm tra tài khoản. Vui lòng thử lại.'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleBook = async (formEvent: FormEvent<HTMLFormElement>) => {
+    formEvent.preventDefault();
+    if (!account || !event || submitting || count === 0) return;
+    const name = contactName.trim();
+    const phone = contactPhone.trim();
+    if (!name || !/^[0-9+() .-]{8,25}$/.test(phone) || phone.replace(/\D/g, '').length < 8 || phone.replace(/\D/g, '').length > 15) {
+      toast.error('Vui lòng nhập họ tên và số điện thoại hợp lệ.');
+      return;
+    }
+    setSubmitting(true);
+    try {
       const booking = await bookingService.createBooking({
         userId: account.id,
         eventId: event.id,
+        contactName: name,
+        contactPhone: phone,
+        contactEmail: account.email,
+        expectedTotal: total,
         items: lineItems.map((line) => ({
           ticketCategoryId: line.category.id,
           quantity: line.quantity,
@@ -133,7 +169,6 @@ export default function EventDetail() {
 
       toast.error(`Đặt vé chưa hoàn tất (trạng thái: ${status || 'không xác định'}).`);
     } catch (e) {
-      console.error('createBooking failed', e);
       toast.error(getApiErrorMessage(e, 'Không thể đặt vé. Vui lòng thử lại sau.'));
     } finally {
       setSubmitting(false);
@@ -245,7 +280,7 @@ export default function EventDetail() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow w-full max-w-container-max mx-auto pb-section-padding">
+      <main className="flex-grow w-full max-w-container-max mx-auto pb-28 lg:pb-section-padding">
         
         {/* Cover Banner Section */}
         <div className="relative w-full h-[320px] md:h-[420px] overflow-hidden bg-on-background flex items-center justify-center">
@@ -304,8 +339,6 @@ export default function EventDetail() {
             {/* Tabs */}
             <div className="border-b border-outline-variant flex gap-6">
               <button className="font-label-md text-label-md text-primary border-b-2 border-primary pb-3 px-1 font-bold">Giới thiệu</button>
-              <button className="font-label-md text-label-md text-on-surface-variant hover:text-primary pb-3 px-1 transition-colors cursor-pointer">Quy định</button>
-              <button className="font-label-md text-label-md text-on-surface-variant hover:text-primary pb-3 px-1 transition-colors cursor-pointer">Sơ đồ sự kiện</button>
             </div>
 
             {/* Description Tab Content */}
@@ -320,115 +353,57 @@ export default function EventDetail() {
                   <span className="material-symbols-outlined text-primary text-[28px]">schedule</span>
                   <div>
                     <h4 className="font-label-md text-label-md text-on-surface font-semibold mb-0.5">Thời gian tổ chức</h4>
-                    <p className="font-body-sm text-body-sm text-on-surface-variant">Sự kiện diễn ra vào lúc {new Date(event.eventDate).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}. Vui lòng có mặt sớm trước 30 phút để hoàn tất thủ tục check-in.</p>
-                  </div>
-                </div>
-                <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant flex gap-3">
-                  <span className="material-symbols-outlined text-primary text-[28px]">accessible</span>
-                  <div>
-                    <h4 className="font-label-md text-label-md text-on-surface font-semibold mb-0.5">Dành cho mọi đối tượng</h4>
-                    <p className="font-body-sm text-body-sm text-on-surface-variant">Hỗ trợ xe lăn và khu vực ngồi đặc biệt. Vui lòng liên hệ ban hỗ trợ sau khi hoàn tất đặt vé.</p>
+                    <p className="font-body-sm text-body-sm text-on-surface-variant">{formatEventDate(event.eventDate)}</p>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Column - Booking Ticket Panel */}
-          <div className="w-full lg:w-[35%] relative">
-            <div className="sticky top-24 bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm p-card-padding flex flex-col gap-6">
-              <h3 className="font-h3 text-h3 text-on-surface font-bold border-b border-outline-variant pb-4 text-lg">Chọn vé sự kiện</h3>
-              
-              {/* Ticket Categories List */}
-              <div className="flex flex-col gap-4">
-                {categories.length === 0 ? (
-                  <p className="text-on-surface-variant text-body-sm py-4 text-center">Sự kiện hiện chưa mở bán hạng vé nào.</p>
-                ) : (
-                  categories.map((category) => {
-                    const isPremium = category.name.toUpperCase().includes('VIP') || category.name.toUpperCase().includes('PREMIUM');
-                    const qty = quantities[category.id] ?? 0;
-                    
-                    return (
-                      <div 
-                        key={category.id} 
-                        className={`flex flex-col gap-3 p-4 rounded-xl border transition-all ${
-                          isPremium 
-                            ? 'border-primary/30 bg-primary/5 shadow-sm' 
-                            : 'border-outline-variant bg-surface-container-low/30 hover:border-primary/50'
-                        }`}
-                      >
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <div className="flex items-center gap-2 mb-1">
-                              <h4 className="font-label-md text-label-md text-on-surface font-bold">{category.name}</h4>
-                              {isPremium && (
-                                <span className="bg-tertiary-container text-on-tertiary-container text-[9px] uppercase font-bold px-2 py-0.5 rounded-full">Premium</span>
-                              )}
-                            </div>
-                            <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-                              Còn {category.availableQuantity ?? 0} vé
-                            </p>
-                          </div>
-                          <span className="font-h3 text-h3 text-primary font-bold">{formatCurrency(Number(category.price))}</span>
-                        </div>
-
-                        {/* Increment/Decrement Buttons */}
-                        <div className="flex items-center justify-end gap-3 mt-2">
-                          <button 
-                            onClick={() => decrementQuantity(category)}
-                            disabled={qty === 0}
-                            className="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors disabled:opacity-50"
-                          >
-                            <span className="material-symbols-outlined text-[18px]">remove</span>
-                          </button>
-                          <span className="font-label-md text-label-md w-6 text-center font-bold">{qty}</span>
-                          <button 
-                            onClick={() => incrementQuantity(category)}
-                            disabled={qty >= (category.availableQuantity ?? 0)}
-                            className="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors disabled:opacity-50"
-                          >
-                            <span className="material-symbols-outlined text-[18px]">add</span>
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-
-              {/* Total & Booking Button */}
-              {categories.length > 0 && (
-                <div className="border-t border-outline-variant pt-4 flex flex-col gap-4 mt-2">
-                  <div className="flex justify-between items-center">
-                    <span className="font-body-lg text-body-lg text-on-surface-variant">Tổng tiền tạm tính</span>
-                    <span className="font-h2 text-h2 text-primary font-bold text-2xl">{formatCurrency(total)}</span>
-                  </div>
-                  <button 
-                    onClick={handleBook}
-                    disabled={submitting || total === 0}
-                    className="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-3.5 rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 font-bold disabled:opacity-50 disabled:cursor-not-allowed scale-95 duration-100"
-                  >
-                    {submitting ? (
-                      <>
-                        <div className="w-5 h-5 border-2 border-on-primary border-t-transparent rounded-full animate-spin"></div>
-                        <span>Đang xử lý đặt vé...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Tiếp tục thanh toán</span>
-                        <span className="material-symbols-outlined">arrow_forward</span>
-                      </>
-                    )}
-                  </button>
-                  <p className="text-center font-body-sm text-body-sm text-on-surface-variant text-[11px]">Bao gồm các loại phí và giữ chỗ trong vòng 5 phút.</p>
-                </div>
-              )}
+          <aside className="hidden w-full lg:block lg:w-[35%]">
+            <div className="sticky top-24 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
+              <TicketPicker categories={categories} quantities={quantities} limit={limit} total={total} count={count} submitting={submitting} saleMessage={saleMessage} increment={incrementQuantity} decrement={decrementQuantity} onContinue={handleContinue} />
             </div>
-          </div>
-
+          </aside>
         </div>
 
       </main>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-outline-variant bg-white px-4 py-3 shadow-lg lg:hidden">
+        <div><div className="text-xs text-on-surface-variant">{count ? `${count} vé đã chọn` : 'Giá vé từ'}</div><strong className="text-primary">{formatCurrency(count ? total : (categories.length ? Math.min(...categories.map(c => Number(c.price))) : 0))}</strong></div>
+        <button type="button" disabled={!categories.length} onClick={() => setSelectionOpen(true)} className="rounded-xl bg-primary px-7 py-3 font-semibold text-on-primary disabled:opacity-50">Chọn vé</button>
+      </div>
+
+      <Dialog.Root open={selectionOpen} onOpenChange={setSelectionOpen}>
+        <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
+          <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl lg:hidden">
+            <div className="mb-3 flex items-center justify-between"><Dialog.Title className="font-bold">Chọn vé</Dialog.Title><Dialog.Close aria-label="Đóng bảng chọn vé" className="rounded-full p-2 text-xl">×</Dialog.Close></div>
+            <Dialog.Description className="sr-only">Chọn số lượng cho từng hạng vé.</Dialog.Description>
+            <TicketPicker categories={categories} quantities={quantities} limit={limit} total={total} count={count} submitting={submitting} saleMessage={saleMessage} increment={incrementQuantity} decrement={decrementQuantity} onContinue={handleContinue} />
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+
+      <Dialog.Root open={confirmationOpen} onOpenChange={open => { if (!submitting) setConfirmationOpen(open); }}>
+        <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+            <Dialog.Title className="text-xl font-bold">Xác nhận thông tin đặt vé</Dialog.Title>
+            <Dialog.Description className="mt-1 text-sm text-on-surface-variant">Kiểm tra thông tin trước khi giữ vé trong 5 phút.</Dialog.Description>
+            <form onSubmit={handleBook} className="mt-5 flex flex-col gap-4">
+              <label className="text-sm font-semibold">Họ và tên<input required maxLength={120} autoComplete="name" value={contactName} onChange={e => setContactName(e.target.value)} className="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 font-normal" /></label>
+              <label className="text-sm font-semibold">Email đã xác minh<input readOnly value={account?.email ?? ''} type="email" className="mt-1 block w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 font-normal" /></label>
+              <label className="text-sm font-semibold">Số điện thoại<input required type="tel" autoComplete="tel" minLength={8} maxLength={25} value={contactPhone} onChange={e => setContactPhone(e.target.value)} className="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 font-normal" /></label>
+              <div className="rounded-xl bg-surface-container-low p-4 text-sm">
+                <h3 className="font-semibold">{event.title}</h3>
+                {lineItems.map(line => <div key={line.category.id} className="mt-2 flex justify-between gap-3"><span>{line.category.name} × {line.quantity}</span><span>{formatCurrency(line.subtotal)}</span></div>)}
+                <div className="mt-3 flex justify-between border-t border-outline-variant pt-3 font-bold"><span>Tổng tạm tính</span><span>{formatCurrency(total)}</span></div>
+              </div>
+              <p className="text-xs text-on-surface-variant">Giá và tình trạng vé được kiểm tra lại khi xác nhận; không có phụ phí.</p>
+              <div className="flex gap-3"><button type="button" disabled={submitting} onClick={() => setConfirmationOpen(false)} className="flex-1 rounded-xl border border-outline-variant px-4 py-3">Quay lại</button><button type="submit" disabled={submitting} className="flex-1 rounded-xl bg-primary px-4 py-3 font-semibold text-on-primary disabled:opacity-50">{submitting ? 'Đang giữ vé…' : 'Xác nhận và giữ vé'}</button></div>
+            </form>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
 
       {/* Footer */}
       <footer className="w-full py-8 px-gutter flex flex-col md:flex-row justify-between items-center max-w-container-max mx-auto bg-surface-container-highest border-t border-outline-variant mt-auto">

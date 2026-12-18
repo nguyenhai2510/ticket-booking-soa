@@ -29,7 +29,7 @@ function New-Order {
         salesStartAt=[DateTimeOffset]::UtcNow.AddMinutes(-1).ToString('o');salesEndAt=[DateTimeOffset]::UtcNow.AddHours(1).ToString('o');
         ticketCategories=@(@{name='Test';price=10000;totalQuantity=2})
     }
-    $order=Api POST bookings 201 $buyer.token @{userId=$userId;eventId=$event.id;items=@(@{ticketCategoryId=$event.ticketCategories[0].id;quantity=1})}
+    $order=Api POST bookings 201 $buyer.token @{userId=$userId;eventId=$event.id;contactName='Khach Thu';contactPhone='0901234567';items=@(@{ticketCategoryId=$event.ticketCategories[0].id;quantity=1})}
     return @{order=$order;event=$event}
 }
 function Payload($orderId,$id) {

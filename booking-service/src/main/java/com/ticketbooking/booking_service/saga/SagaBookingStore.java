@@ -40,11 +40,20 @@ public class SagaBookingStore {
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public Booking createPending(UUID userId, UUID eventId, BigDecimal totalAmount, List<ValidatedLine> lines) {
+		return createPending(userId, eventId, totalAmount, lines, null, null, null);
+	}
+
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public Booking createPending(UUID userId, UUID eventId, BigDecimal totalAmount, List<ValidatedLine> lines,
+			String contactName, String contactEmail, String contactPhone) {
 		Booking booking = new Booking();
 		booking.setUserId(userId);
 		booking.setEventId(eventId);
 		booking.setStatus(BookingStatus.PENDING);
 		booking.setTotalAmount(totalAmount);
+		booking.setContactName(contactName == null ? null : contactName.trim());
+		booking.setContactEmail(contactEmail);
+		booking.setContactPhone(contactPhone == null ? null : contactPhone.trim());
 
 		for (ValidatedLine line : lines) {
 			BookingItem item = new BookingItem();

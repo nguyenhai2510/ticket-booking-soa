@@ -67,11 +67,14 @@ public class BookingSagaOrchestrator {
 		EventDetailDto event = eventServiceClient.getEvent(request.getEventId());
 		BookingValidationService.ValidatedBooking validated = bookingValidationService.validateAgainstEvent(request,
 				event);
+		if (request.getExpectedTotal() != null && request.getExpectedTotal().compareTo(validated.totalAmount()) != 0) {
+			throw new InventoryConflictException("Giá vé đã thay đổi. Vui lòng tải lại sự kiện và kiểm tra tổng tiền.");
+		}
 
 		Booking saved;
 		try {
 			saved = sagaBookingStore.createPending(request.getUserId(), request.getEventId(),
-					validated.totalAmount(), validated.lines());
+					validated.totalAmount(), validated.lines(), request.getContactName(), request.getContactEmail(), request.getContactPhone());
 		}
 		catch (DataIntegrityViolationException ex) {
 			if (ex.getMostSpecificCause().getMessage() != null
