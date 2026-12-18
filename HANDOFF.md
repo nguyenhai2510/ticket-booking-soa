@@ -2,7 +2,7 @@
 
 ## 1. Thông tin bàn giao
 
-- Cập nhật 19/12/2026, UTC+07 (Asia/Bangkok). 10.4 đã triển khai theo giai đoạn trên `codex/sprint-7-auth`; kiểm tra nhánh, commit và đồng bộ khi bắt đầu phiên mới.
+- Cập nhật 19/12/2026, khoảng 01:03 UTC+07 (Asia/Bangkok). `main` trên GitHub đã fast-forward đến `8f41b8e`, bao gồm 10.2–10.4; bản bàn giao này là commit tiếp theo. Kiểm tra nhánh, commit và đồng bộ khi bắt đầu phiên mới.
 
 ## 2. Cách bắt đầu phiên mới
 
@@ -32,7 +32,7 @@
 - 9.1: chọn nhiều hạng vé, giới hạn theo sự kiện; mobile có nút cố định và bảng chọn; xác nhận tên, điện thoại, email đã xác minh và tổng trước khi giữ. Booking lưu liên hệ, lấy email từ User và kiểm tra giá/tồn phía server. Migration contact và thay đổi hợp đồng API được ghi trong DEPLOYMENT.md.
 - 8.4: webhook được ghi `PENDING` bền vững trước khi xử lý; tác vụ định kỳ phục hồi cả yêu cầu ADMIN. Tiền đúng hạn báo chậm sau hết hạn được thử giữ lại bằng ID kho riêng, an toàn với lệnh trả kho cũ. Không tự mở đơn khách hủy; dữ liệu cũ thiếu nguyên nhân không suy đoán.
 - API ADMIN xem, liên kết và duyệt khoản hợp lệ khi đủ tiền và kho hoặc ghi xử lý ngoài hệ thống; lưu người, lý do, thời điểm, kết quả. Hai migration Booking phải chạy theo [DEPLOYMENT.md](DEPLOYMENT.md). Không tự cộng gộp khoản thiếu.
-- Commit 9.3 `b9c01ad`, 9.4 `06123bb` và 10.1 `09c13e8` đã đẩy; đối chiếu issue #3, #7, #8 cùng Git để biết trạng thái đồng bộ mới nhất.
+- Commit 10.2 `78a5d1f`, 10.3 `6384700` và 10.4 `8f41b8e` đã gộp vào `main` bằng fast-forward; đối chiếu issue #3, #8 cùng Git để biết trạng thái đồng bộ mới nhất.
 
 ## 5. Kiểm thử và nghiệm thu
 
@@ -65,7 +65,7 @@
 
 ## 8. Trạng thái workspace và môi trường
 
-- Thay đổi có sẵn `frontend/package-lock.json` và file chưa theo dõi `docs/SPEC-DRIVEN-DEVELOPMENT.md` cần được giữ nguyên. README đã được cập nhật theo tiến độ; kiểm tra trạng thái mới nhất bằng Git.
+- Sau khi gộp đang ở nhánh `main`; thay đổi có sẵn `frontend/package-lock.json` và file chưa theo dõi `docs/SPEC-DRIVEN-DEVELOPMENT.md` vẫn chỉ ở workspace và cần được giữ nguyên. README đã được cập nhật theo tiến độ; kiểm tra trạng thái mới nhất bằng Git.
 - `eventpass-test-postgres` trên 127.0.0.1:55432 và `ticket-booking-postgres-dev` trên 5432 là môi trường phát triển. Maven cache từng dùng tại `booking-service/target/maven-cache`, có thể mất sau clean. Hai migration phân loại mới chỉ chạy trên DB thử; seed chỉ chạy trong schema thử cô lập, chưa nạp vào DB vận hành.
 
 ## 9. Quyết định và tài liệu quan trọng
