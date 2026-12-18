@@ -64,6 +64,7 @@ public class BookingExpiryService {
 		}
 		log.info("Expiring reservation for booking {}", locked.getId());
 		eventInventoryClient.release(InventoryRequestMapper.fromBooking(locked));
+		locked.setCancellationReason("EXPIRED");
 		locked.setStatus(BookingStatus.CANCELLED);
 		return bookingRepository.save(locked);
 	}

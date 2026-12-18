@@ -2,11 +2,32 @@
 
 ### Migration đặt vé 8.1
 
-**8.2 đang phát triển, chưa triển khai:** migration sổ kho không thể tự xác minh các đơn đã giữ trước khi có sổ. Trước khi chạy phiên bản 8.2 trên bất kỳ dữ liệu hiện hữu nào phải dừng bán và đối soát từng đơn `PENDING`, `RESERVED`, `COMPENSATING` với tồn thực tế; không tự tạo chứng cứ giữ kho hoặc coi đơn cũ là đã trả. Chỉ áp dụng khi quy trình chuyển đổi và kiểm thử khôi phục được hoàn tất.
+Migration sổ kho không thể tự xác minh các đơn đã giữ trước khi có sổ. Trước khi chạy phiên bản 8.2 trở đi trên bất kỳ dữ liệu hiện hữu nào phải dừng bán và đối soát từng đơn `PENDING`, `RESERVED`, `COMPENSATING` với tồn thực tế; không tự tạo chứng cứ giữ kho hoặc coi đơn cũ là đã trả. Chỉ áp dụng sau khi hoàn tất quy trình chuyển đổi.
 
 Xem [quy trình chuyển đổi sổ kho](docs/INVENTORY-UPGRADE.md) và preflight kiểm tra không còn đơn đang xử lý trước khi chạy migration Event. Không dùng phiên bản cũ và mới đồng thời.
 
 ### SePay · đang kiểm thử giả lập
+
+SubSprint 8.4: trước khi chạy mã có cột nguyên nhân hủy, chạy
+`booking-service/migrations/2026-12-18-cancellation-reason.sql` trên `db_booking`.
+Các đơn hủy trước migration giữ nguyên nguyên nhân `NULL`; không suy đoán đây là
+đơn hết hạn hay khách chủ động hủy. API xử lý đối soát ngoài hệ thống cần chạy thêm
+`booking-service/migrations/2026-12-18-reconciliation.sql` trên `db_booking`.
+Webhook được lưu bền vững trước khi gọi kho; tác vụ định kỳ xử lý lại giao dịch
+`PENDING` và yêu cầu ADMIN `PENDING_ADMIN` sau lỗi hoặc khởi động lại. Khoản còn
+`REVIEW` cần người vận hành xử lý; không xóa chúng hoặc sổ kho thủ công. Chưa mở
+thu tiền thật khi chưa hoàn tất phát vé và nghiệm thu Sprint 12.
+
+ADMIN dùng `GET /api/bookings/reconciliation` để xem giao dịch chờ; dùng
+`POST /api/bookings/reconciliation/{providerId}/approve` với JSON `reason` và
+`bookingId` tùy chọn để liên kết khoản sai mã với đơn đã kiểm chứng. Hệ thống chỉ
+duyệt khoản tiền vào đúng tài khoản/ngân hàng, đủ tiền và đủ kho; không tự mở lại
+đơn khách chủ động hủy. Kết quả trả về `MATCHED`, `REVIEW` hoặc đang chờ xử lý;
+HTTP lỗi khi gọi kho có thể để lại yêu cầu đang chờ và hệ thống sẽ thử lại.
+`POST /api/bookings/reconciliation/{providerId}/resolve-externally` ghi kết quả
+ngoài hệ thống bằng `reason`; `GET .../{providerId}/actions` xem lịch sử ADMIN.
+Các API yêu cầu phiên ADMIN. Không tự cộng nhiều khoản thiếu vào một đơn; xử lý
+ngoài hệ thống và ghi lý do trong trường hợp này.
 
 Chạy `booking-service/migrations/2026-12-18-sepay-transactions.sql` trên `db_booking`. Cấu hình riêng `EVENTPASS_SEPAY_API_KEY`, `EVENTPASS_SEPAY_ACCOUNT`, `EVENTPASS_SEPAY_BANK`; để trống sẽ từ chối webhook. Tạo webhook SePay định dạng JSON, dùng API Key, HTTPS và đường dẫn `/api/webhooks/sepay`, bật retry khi HTTP ngoài 2xx. Hệ thống trả 201 khi đã ghi nhận; khoản sai hoặc đến khi kho không còn giữ được lưu REVIEW để đối soát. Chưa mở nhận tiền thật cho tới khi hoàn thành phát vé, đối soát, cấu hình và nghiệm thu Sprint 12. Thời gian giao dịch SePay không có múi giờ được diễn giải theo Asia/Ho_Chi_Minh và so sánh ở độ chính xác giây; giây trùng hạn giữ được chuyển đối soát.
 

@@ -104,6 +104,7 @@ public class BookingSagaOrchestrator {
 
 		if (request != null && request.isSimulateFailure()) {
 			compensateInventory(booking);
+			booking.setCancellationReason("PAYMENT_FAILURE");
 			booking.setStatus(BookingStatus.CANCELLED);
 		}
 		else {
@@ -118,6 +119,7 @@ public class BookingSagaOrchestrator {
 		Booking booking = requireReservedBooking(loadBookingWithItems(bookingId), bookingId, "cancel");
 
 		compensateInventory(booking);
+		booking.setCancellationReason("CUSTOMER_CANCELLED");
 		booking.setStatus(BookingStatus.CANCELLED);
 		return BookingMapper.toResponse(bookingRepository.save(booking));
 	}

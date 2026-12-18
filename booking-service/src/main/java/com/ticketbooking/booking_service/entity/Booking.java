@@ -37,6 +37,10 @@ public class Booking {
 	@Column(name = "reserved_until")
 	private Instant reservedUntil;
 
+	// Null on historical records: never infer why an old booking was cancelled.
+	@Column(name = "cancellation_reason", length = 32)
+	private String cancellationReason;
+
 	@OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<BookingItem> items = new ArrayList<>();
 
@@ -97,6 +101,14 @@ public class Booking {
 
 	public void setReservedUntil(Instant reservedUntil) {
 		this.reservedUntil = reservedUntil;
+	}
+
+	public String getCancellationReason() {
+		return cancellationReason;
+	}
+
+	public void setCancellationReason(String cancellationReason) {
+		this.cancellationReason = cancellationReason;
 	}
 
 	public List<BookingItem> getItems() {

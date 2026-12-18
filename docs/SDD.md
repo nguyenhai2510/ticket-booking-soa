@@ -36,7 +36,7 @@ Java 17, Spring Boot, React, TypeScript, Vite và PostgreSQL. Gateway dùng Java
 | Gateway và Eureka | Ba nhóm route qua 8080, kiểm phiên và quyền qua User, khám phá dịch vụ | Xác minh HTTPS khi triển khai |
 | User | Đăng ký, đăng nhập, admin ban đầu, BCrypt, JWT, xác minh và mật khẩu qua SMTP, Google, quản lý khóa và quyền có nhật ký | UI quản trị ở 10.3 |
 | Event | CRUD sự kiện, hạng vé, giữ/trả kho, kiểm soát phiên bản | Lịch bán, xuất bản, ghi nhận giữ/trả lặp, quản lý ảnh và thay đổi quan trọng |
-| Booking | Saga, đơn và dòng vé, kiểm tra phiên, hạn giữ 5 phút, hủy, chặn xác nhận mô phỏng | Đảm bảo không trùng khi tranh chấp, nhận tiền thật, đối soát, phát vé, email và số liệu |
+| Booking | Saga, đơn và dòng vé, hạn 5 phút, sổ thanh toán giả lập, đối soát và phục hồi giữ lại | Kiểm tra kết nối thu tiền thật, phát vé, email và số liệu |
 | Vận hành | Compose, khởi tạo DB, hướng dẫn triển khai ban đầu | Dựng sạch, xác minh HTTPS, thử phục hồi, đo tải và bàn giao |
 
 ## 2. Biên API và phân quyền · R01–R03
@@ -51,7 +51,7 @@ Java 17, Spring Boot, React, TypeScript, Vite và PostgreSQL. Gateway dùng Java
 | POST /api/inventory/reserve và /api/inventory/release | Nội bộ giữa Booking và Event. Không có route công khai cho inventory. Event kiểm tra X-Inventory-Key riêng cho Booking, thiếu khóa thì từ chối. |
 | POST /api/bookings/{id}/confirm-payment | Đường mô phỏng MVP. Gateway và Booking trả 403 từ 7.5. Không sử dụng làm bằng chứng trả tiền. |
 
-Webhook và thông tin QR của 8.3 được mô tả tại mục 4. Các API đối soát, danh sách vé, tải vé, gửi lại, báo cáo và CSV vẫn là **hợp đồng dự kiến**. Không để client quyết định vai trò, tiền, giá, số vé đã phát hoặc kết quả thanh toán.
+Webhook, thông tin QR và API đối soát được mô tả tại mục 4 và DEPLOYMENT.md. Các API danh sách vé, tải vé, gửi lại, báo cáo và CSV vẫn là **hợp đồng dự kiến**. Không để client quyết định vai trò, tiền, giá, số vé đã phát hoặc kết quả thanh toán.
 
 ### Phiên và liên kết tài khoản
 
@@ -83,7 +83,7 @@ stateDiagram-v2
 
 ## 4. Nhận tiền, đối soát và phát vé · R06–R08
 
-18/12 · 8.3: `GET /api/bookings/{id}/payment-info` yêu cầu quyền chủ đơn hoặc ADMIN, cung cấp ngân hàng, tài khoản, số tiền, nội dung và URL ảnh QR khi đơn còn giữ. `POST /api/webhooks/sepay` qua Gateway kiểm API Key tại Booking và trả 201 sau khi ghi; khóa và tài khoản chưa cấu hình thì từ chối. Transaction `id` duy nhất trong PostgreSQL. Chỉ xác nhận khi tài khoản, ngân hàng, chiều, nội dung, số tiền, thời điểm và bằng chứng kho khớp; các trường hợp khác lưu REVIEW. Lỗi gọi kho trả 503 và rollback để retry. Không dùng endpoint xác nhận mô phỏng. Nguồn tiền đúng hạn báo chậm hoặc đơn đã hủy chưa được tự giữ lại; xử lý thuộc 8.4. Chưa kết nối tiền thật hay phát vé.
+18/12 · 8.3–8.4: `GET /api/bookings/{id}/payment-info` yêu cầu quyền chủ đơn hoặc ADMIN. Webhook xác thực API Key, lưu giao dịch duy nhất ở trạng thái PENDING trước khi xử lý và phục hồi định kỳ. Khoản đúng hạn báo chậm sau hết hạn được giữ lại toàn đơn bằng mã giữ riêng xác định theo booking; lệnh trả kho của lượt cũ không ảnh hưởng lượt mới. Sai tài khoản, chiều, mã, tiền, thời gian hoặc thiếu kho chuyển REVIEW. ADMIN có thể liên kết và duyệt khoản đã kiểm chứng khi đủ tiền và kho, hoặc ghi kết quả xử lý ngoài hệ thống; có nhật ký. Không tự mở lại đơn khách đã hủy. Khi xử lý lỗi kết nối, webhook có thể trả 503 dù PENDING đã lưu; hệ thống tự thử lại. Chưa kết nối tiền thật hay phát vé.
 
 ```mermaid
 sequenceDiagram

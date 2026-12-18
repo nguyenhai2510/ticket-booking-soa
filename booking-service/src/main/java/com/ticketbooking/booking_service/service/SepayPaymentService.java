@@ -5,10 +5,14 @@ import com.ticketbooking.booking_service.dto.BookingResponse;
 import com.ticketbooking.booking_service.client.EventInventoryClient;
 import com.ticketbooking.booking_service.entity.BookingStatus;
 import com.ticketbooking.booking_service.repository.BookingRepository;
+import com.ticketbooking.booking_service.saga.InventoryRequestMapper;
+import com.ticketbooking.booking_service.exception.InvalidBookingRequestException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
@@ -34,12 +38,14 @@ public class SepayPaymentService {
 	private final String apiKey;
 	private final String account;
 	private final String bank;
+	private final TransactionTemplate transactions;
 
 	public SepayPaymentService(JdbcTemplate db, BookingRepository bookings, EventInventoryClient inventory,
 			@Value("${eventpass.sepay.api-key:}") String apiKey,
 			@Value("${eventpass.sepay.account:}") String account,
-			@Value("${eventpass.sepay.bank:}") String bank) {
+			@Value("${eventpass.sepay.bank:}") String bank, PlatformTransactionManager transactionManager) {
 		this.db = db; this.bookings = bookings; this.inventory = inventory; this.apiKey = apiKey; this.account = account; this.bank = bank;
+		this.transactions = new TransactionTemplate(transactionManager);
 	}
 
 	public void authenticate(String header) {
@@ -68,7 +74,6 @@ public class SepayPaymentService {
 		return new PaymentInstructions(bank, account, booking.getTotalAmount(), content, url, booking.getReservedUntil());
 	}
 
-	@Transactional
 	public void receive(SepayWebhookRequest request) {
 		if (request == null || request.id() == null || request.id() <= 0 || request.transferAmount() == null
 				|| request.transferAmount().signum() <= 0 || request.transferAmount().scale() > 2
@@ -80,12 +85,63 @@ public class SepayPaymentService {
 		try { paymentTime = LocalDateTime.parse(request.transactionDate(), DATE).atZone(BANK_ZONE).toInstant(); }
 		catch (Exception ex) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST); }
 		UUID bookingId = extractReference(request.content(), request.code());
-		int inserted = db.update("""
+		// Commit the canonical webhook before calling Event. A process crash or a
+		// lost remote response therefore leaves durable work for the scheduler.
+		transactions.executeWithoutResult(tx -> db.update("""
 				INSERT INTO sepay_transactions(provider_id, booking_id, transfer_amount, transfer_type, transaction_time, outcome, gateway, account_number, content, reference_code, extracted_code)
-				VALUES (?, ?, ?, ?, ?, 'REVIEW', ?, ?, ?, ?, ?) ON CONFLICT (provider_id) DO NOTHING
+				VALUES (?, ?, ?, ?, ?, 'PENDING', ?, ?, ?, ?, ?) ON CONFLICT (provider_id) DO NOTHING
 				""", request.id(), bookingId, request.transferAmount(), request.transferType(), java.sql.Timestamp.from(paymentTime),
-				request.gateway(), request.accountNumber(), request.content(), request.referenceCode(), request.code());
-		if (inserted == 0) return;
+				request.gateway(), request.accountNumber(), request.content(), request.referenceCode(), request.code()));
+		processPending(request.id());
+	}
+
+	@Scheduled(fixedDelayString = "${eventpass.sepay.recovery-interval-ms:30000}")
+	public void recoverPending() {
+		if (apiKey.isBlank() || account.isBlank() || bank.isBlank()) return;
+		for (Long id : db.queryForList("SELECT provider_id FROM sepay_transactions WHERE outcome IN ('PENDING', 'PENDING_ADMIN') ORDER BY recovery_attempted_at NULLS FIRST, received_at LIMIT 100", Long.class)) {
+			try {
+				db.update("UPDATE sepay_transactions SET recovery_attempted_at=CURRENT_TIMESTAMP WHERE provider_id=? AND outcome IN ('PENDING', 'PENDING_ADMIN')", id);
+				processPending(id);
+			}
+			catch (RuntimeException ex) {
+				org.slf4j.LoggerFactory.getLogger(SepayPaymentService.class).warn("Payment {} remains pending: {}", id, ex.getMessage());
+			}
+		}
+	}
+
+	public void processPending(long id) {
+		transactions.executeWithoutResult(tx -> {
+			var rows = db.queryForList("SELECT * FROM sepay_transactions WHERE provider_id=? FOR UPDATE", id);
+			if (rows.isEmpty() || !("PENDING".equals(rows.get(0).get("outcome")) || "PENDING_ADMIN".equals(rows.get(0).get("outcome")))) return;
+			var row = rows.get(0);
+			boolean adminApproval = "PENDING_ADMIN".equals(row.get("outcome"));
+			Instant paymentTime = ((java.sql.Timestamp) row.get("transaction_time")).toInstant();
+			UUID bookingId = (UUID) row.get("booking_id");
+			var request = new SepayWebhookRequest(id, (String) row.get("gateway"), null,
+					(String) row.get("account_number"), (String) row.get("extracted_code"),
+					(String) row.get("content"), (String) row.get("transfer_type"),
+					(BigDecimal) row.get("transfer_amount"), (String) row.get("reference_code"));
+			processLocked(request, bookingId, paymentTime, adminApproval, (UUID) row.get("approval_admin_id"), (String) row.get("approval_reason"));
+		});
+	}
+
+	public void requestAdminApproval(long id, UUID adminId, String reason, UUID bookingId) {
+		transactions.executeWithoutResult(tx -> {
+			int changed = db.update("UPDATE sepay_transactions SET outcome='PENDING_ADMIN', approval_admin_id=?, approval_reason=?, booking_id=COALESCE(?, booking_id) WHERE provider_id=? AND outcome='REVIEW'", adminId, reason, bookingId, id);
+			if (changed != 1) throw new ResponseStatusException(HttpStatus.CONFLICT);
+			db.update("INSERT INTO reconciliation_actions(provider_id, admin_id, action, reason) VALUES (?, ?, 'APPROVAL_REQUESTED', ?)", id, adminId, reason + (bookingId == null ? "" : " [booking=" + bookingId + "]"));
+		});
+		processPending(id);
+	}
+
+	private void finish(long id, String outcome, String reason, UUID adminId, String adminReason) {
+		db.update("UPDATE sepay_transactions SET outcome=?, reason=? WHERE provider_id=?", outcome, reason, id);
+		if (adminId != null) db.update("INSERT INTO reconciliation_actions(provider_id, admin_id, action, reason) VALUES (?, ?, ?, ?)",
+				id, adminId, "MATCHED".equals(outcome) ? "APPROVED" : "APPROVAL_REJECTED",
+				adminReason + (reason == null ? "" : " [" + reason + "]"));
+	}
+
+	private void processLocked(SepayWebhookRequest request, UUID bookingId, Instant paymentTime, boolean adminApproval, UUID adminId, String adminReason) {
 		String reason = null;
 		if (!"in".equals(request.transferType())) reason = "NOT_INCOMING";
 		else if (!account.equals(request.accountNumber()) || !bank.equalsIgnoreCase(request.gateway())) reason = "WRONG_ACCOUNT";
@@ -94,29 +150,43 @@ public class SepayPaymentService {
 		if (reason == null) {
 			var booking = bookings.findLockedById(bookingId).orElse(null);
 			if (booking == null) reason = "BOOKING_NOT_FOUND";
-			else if (booking.getTotalAmount().compareTo(request.transferAmount()) != 0) reason = "AMOUNT_MISMATCH";
-			else if (booking.getStatus() != BookingStatus.RESERVED || booking.getReservedUntil() == null) reason = "BOOKING_NOT_RESERVED";
-			else if (paymentTime.isBefore(booking.getBookingTime().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)) || !paymentTime.isBefore(booking.getReservedUntil().truncatedTo(java.time.temporal.ChronoUnit.SECONDS))
-					|| !Instant.now().isBefore(booking.getReservedUntil())) reason = "OUTSIDE_RESERVATION";
+			else if (adminApproval ? booking.getTotalAmount().compareTo(request.transferAmount()) > 0 : booking.getTotalAmount().compareTo(request.transferAmount()) != 0) reason = "AMOUNT_MISMATCH";
+			else if (!adminApproval && (booking.getReservedUntil() == null || paymentTime.isBefore(booking.getBookingTime().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)) || !paymentTime.isBefore(booking.getReservedUntil().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)))) reason = "OUTSIDE_RESERVATION";
+			else if (booking.getStatus() == BookingStatus.CANCELLED && (booking.getReservedUntil() == null
+					|| paymentTime.isBefore(booking.getBookingTime().truncatedTo(java.time.temporal.ChronoUnit.SECONDS))
+					|| !paymentTime.isBefore(booking.getReservedUntil().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)))) reason = "OUTSIDE_RESERVATION";
+			else if (booking.getStatus() == BookingStatus.CANCELLED && "EXPIRED".equals(booking.getCancellationReason())) {
+				// The original hold remains released forever. A separate deterministic hold
+				// makes retries safe and prevents an old release from releasing this hold.
+				var retryHold = InventoryRequestMapper.fromBooking(booking);
+				retryHold.setBookingId(UUID.nameUUIDFromBytes(("eventpass-late-payment:" + bookingId).getBytes(StandardCharsets.UTF_8)));
+				try { inventory.reserve(retryHold); }
+				catch (InvalidBookingRequestException ex) {
+					finish(request.id(), "REVIEW", "INVENTORY_UNAVAILABLE", adminId, adminReason);
+					return;
+				}
+				catch (RuntimeException ex) { throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE); }
+				booking.setStatus(BookingStatus.CONFIRMED);
+				bookings.save(booking);
+				finish(request.id(), "MATCHED", null, adminId, adminReason);
+				return;
+			}
+			else if (booking.getStatus() != BookingStatus.RESERVED) reason = "BOOKING_NOT_RESERVED";
 			else {
 				EventInventoryClient.ReservationStatus hold;
 				try { hold = inventory.status(bookingId); }
 				catch (RuntimeException ex) { throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE); }
 				if (hold == null || !"RESERVED".equals(hold.state())) {
-					db.update("UPDATE sepay_transactions SET reason='INVENTORY_NOT_HELD' WHERE provider_id=?", request.id());
-					return;
-				}
-				if (!Instant.now().isBefore(booking.getReservedUntil())) {
-					db.update("UPDATE sepay_transactions SET reason='OUTSIDE_RESERVATION' WHERE provider_id=?", request.id());
+					finish(request.id(), "REVIEW", "INVENTORY_NOT_HELD", adminId, adminReason);
 					return;
 				}
 				booking.setStatus(BookingStatus.CONFIRMED);
 				bookings.save(booking);
-				db.update("UPDATE sepay_transactions SET outcome='MATCHED' WHERE provider_id=?", request.id());
+				finish(request.id(), "MATCHED", null, adminId, adminReason);
 				return;
 			}
 		}
-		db.update("UPDATE sepay_transactions SET reason=? WHERE provider_id=?", reason, request.id());
+		finish(request.id(), "REVIEW", reason, adminId, adminReason);
 	}
 
 	private static UUID extractReference(String content, String code) {

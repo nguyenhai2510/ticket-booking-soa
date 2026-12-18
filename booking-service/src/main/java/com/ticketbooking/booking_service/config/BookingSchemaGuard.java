@@ -24,6 +24,10 @@ public class BookingSchemaGuard {
 					&& jdbc.queryForObject("SELECT to_regclass('sepay_transactions')::text", String.class) == null) {
 				throw new IllegalStateException("Missing booking migration 2026-12-18-sepay-transactions.sql");
 			}
+			if (!webhookKey.isBlank() && (jdbc.queryForObject("SELECT to_regclass('reconciliation_actions')::text", String.class) == null
+					|| jdbc.queryForObject("SELECT count(*) FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='sepay_transactions' AND column_name IN ('approval_admin_id','approval_reason','recovery_attempted_at')", Integer.class) != 3)) {
+				throw new IllegalStateException("Missing booking migration 2026-12-18-reconciliation.sql");
+			}
 		};
 	}
 }

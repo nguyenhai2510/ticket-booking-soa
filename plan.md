@@ -4,13 +4,15 @@
 
 ## Điểm tiếp tục ngày 18/12
 
-**11/29 SubSprint đạt** trên bảng tổng. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 3/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Nhánh codex/sprint-7-auth chưa merge main.
+- 18/12 · **8.4 đạt mức API/tích hợp giả lập**: 62 test Booking và 7 Event đạt trên PostgreSQL thử. Webhook lưu PENDING bền vững, tự phục hồi; giữ lại kho dùng ID riêng; ADMIN đối soát có nhật ký. Test Booking gọi HTTP Event thật qua adapter thử: mất phản hồi sau Event commit, instance xử lý mới khôi phục, tranh vé cuối và hai giao dịch cùng đơn. Chưa thử lại API mới xuyên Gateway, chưa thử SePay/tiền thật hay trình duyệt. Xem `docs/TEST-PLAN.md` và `DEPLOYMENT.md`.
+
+**12/29 SubSprint đạt** theo kiểm thử giai đoạn. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 4/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Nhánh codex/sprint-7-auth chưa merge main.
 
 - 18/12 · **8.2 và 8.3 đạt ở mức API/tích hợp giả lập**: 37 test Booking, 6 Event, 1 Gateway; `scripts/check-sepay-83.ps1` thử webhook cạnh tranh hủy/hết hạn qua Gateway, với Event và PostgreSQL thử. Hai ca cạnh tranh lặp 10 lần mỗi ca với Event giả lập trong test Booking. Webhook lặp, khóa sai, sai tiền/tài khoản/chiều, kho trả và lỗi kho đã thử. SePay thật, quét QR và tiền thật chưa thử. [Quy trình chuyển đổi](docs/INVENTORY-UPGRADE.md) yêu cầu dừng ghi và đối soát đơn cũ trước nâng cấp.
 
 - 17/12 · **8.1 đạt ở mức API/tích hợp**, PostgreSQL thử 55432: 9 test Booking, 1 test Event và scripts/check-booking-81.ps1 qua Gateway đạt; hai yêu cầu đồng thời cùng khách/sự kiện kiểm bằng PostgreSQL với Event giả lập. 8.2 còn phải phục hồi PENDING khi kết quả giữ kho không rõ, chống lặp thao tác kho và kiểm thử cạnh tranh kho. Chưa mở thu tiền.
 
-- Tiếp theo 8.4 trên dữ liệu thử. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Đã chặn xác nhận thanh toán mô phỏng. Chưa mở thu tiền.
+- Tiếp theo Sprint 9. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Đã chặn xác nhận thanh toán mô phỏng. Chưa mở thu tiền.
 - Ngày dưới đây là mục tiêu của một người phát triển, chưa phải cam kết hoàn thành. Nếu thiếu kết nối miễn phí, tiếp tục kiểm thử tích hợp giả lập và ghi rõ phần chưa chứng minh. Không tự chuyển sang gói trả phí.
 - **Sprint 6–11 chỉ kiểm thử API và tích hợp** với dữ liệu thử. Vẫn xây dựng UI, lint và build. 6.4 kiểm tra điều kiện dịch vụ, cấu hình và kết nối kỹ thuật. Không chạy hành trình trình duyệt hay chuyển tiền thật trước Sprint 12.
 - **Sprint 12** tập trung toàn bộ kiểm thử trình duyệt, Google tương tác, kiểm tra mobile, giao dịch thật giá nhỏ và duyệt bàn giao. Chuẩn bị dữ liệu, tài khoản và thời gian sửa lỗi trước ngày này.
@@ -45,7 +47,7 @@
 
 - [x] **8.3 · SePay Free** — API cấp URL QR và thông tin chuyển khoản riêng cho đơn. Xác thực webhook, đối chiếu tiền vào, mã, tài khoản, ngân hàng, số tiền, thời điểm và kho; lưu giao dịch duy nhất. Kiểm thử tích hợp bằng thông báo giả lập. UI sao chép thuộc 9.2, giao dịch thật giá nhỏ thuộc 12.1.
 
-- [ ] **8.4 · Đối soát** — Tiền đúng hạn báo chậm thì thử giữ lại đủ vé nếu đã giải phóng. Thiếu vé, sai mã, sai số tiền, chuyển thừa lần hoặc tiền vào sau hạn chuyển đối soát. Admin xử lý có lý do, người thực hiện và thời điểm.
+- [x] **8.4 · Đối soát** — Tiền đúng hạn báo chậm thì thử giữ lại đủ vé nếu đã giải phóng. Thiếu vé, sai mã, sai số tiền, chuyển thừa lần hoặc tiền vào sau hạn chuyển đối soát. Admin xử lý có lý do, người thực hiện và thời điểm. Đạt API/tích hợp giả lập; dữ liệu cũ không rõ nguyên nhân không tự mở lại.
 
 ## 19/12 · Sprint 9 · [Mua vé, phát QR và gửi email](https://github.com/nguyenhai2510/ticket-booking-soa/issues/7)
 

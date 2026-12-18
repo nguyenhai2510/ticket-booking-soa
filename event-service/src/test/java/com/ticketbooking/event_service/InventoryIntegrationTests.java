@@ -39,6 +39,27 @@ class InventoryIntegrationTests {
 	JdbcTemplate db;
 
 	@Test
+	void newHoldIsUnaffectedByLateReleaseOfOriginalHold() {
+		var event = fixture(2);
+		UUID category = event.getTicketCategories().get(0).getId();
+		UUID original = UUID.randomUUID();
+		UUID retry = UUID.randomUUID();
+		try {
+			inventory.reserve(request(original, category, 2));
+			inventory.release(request(original, category, 2));
+			inventory.reserve(request(retry, category, 2));
+			inventory.release(request(original, category, 2));
+			inventory.reserve(request(retry, category, 2));
+			assertEquals(0, categories.findById(category).orElseThrow().getAvailableQuantity());
+			assertEquals("RESERVED", inventory.status(retry).state());
+		}
+		finally {
+			db.update("DELETE FROM inventory_reservations WHERE booking_id IN (?, ?)", original, retry);
+			events.deleteById(event.getId());
+		}
+	}
+
+	@Test
 	void twentyBuyersCompeteForTenTickets() throws Exception {
 		var event = fixture(10);
 		UUID categoryId = event.getTicketCategories().get(0).getId();
