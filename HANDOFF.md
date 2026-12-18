@@ -2,7 +2,7 @@
 
 ## 1. Thông tin bàn giao
 
-- Cập nhật 18/12/2026, UTC+07 (Asia/Bangkok). 9.3 đã vào `main`; 9.4 và 10.1 triển khai trên `codex/sprint-7-auth`. Kiểm tra nhánh, commit và đồng bộ khi bắt đầu phiên mới.
+- Cập nhật 18/12/2026, UTC+07 (Asia/Bangkok). 9.3, 9.4 và 10.1 đã triển khai; kiểm tra nhánh, commit và đồng bộ khi bắt đầu phiên mới.
 
 ## 2. Cách bắt đầu phiên mới
 
@@ -26,7 +26,7 @@
 - 9.1: chọn nhiều hạng vé, giới hạn theo sự kiện; mobile có nút cố định và bảng chọn; xác nhận tên, điện thoại, email đã xác minh và tổng trước khi giữ. Booking lưu liên hệ, lấy email từ User và kiểm tra giá/tồn phía server. Migration contact và thay đổi hợp đồng API được ghi trong DEPLOYMENT.md.
 - 8.4: webhook được ghi `PENDING` bền vững trước khi xử lý; tác vụ định kỳ phục hồi cả yêu cầu ADMIN. Tiền đúng hạn báo chậm sau hết hạn được thử giữ lại bằng ID kho riêng, an toàn với lệnh trả kho cũ. Không tự mở đơn khách hủy; dữ liệu cũ thiếu nguyên nhân không suy đoán.
 - API ADMIN xem, liên kết và duyệt khoản hợp lệ khi đủ tiền và kho hoặc ghi xử lý ngoài hệ thống; lưu người, lý do, thời điểm, kết quả. Hai migration Booking phải chạy theo [DEPLOYMENT.md](DEPLOYMENT.md). Không tự cộng gộp khoản thiếu.
-- Commit 9.3 `b9c01ad` đã đẩy; đối chiếu lại issue #3 và #7 cùng Git để biết trạng thái đồng bộ 9.4 mới nhất.
+- Commit 9.3 `b9c01ad`, 9.4 `06123bb` và 10.1 `09c13e8` đã đẩy; đối chiếu issue #3, #7, #8 cùng Git để biết trạng thái đồng bộ mới nhất.
 
 ## 5. Kiểm thử và nghiệm thu
 
@@ -53,7 +53,7 @@
 
 ## 8. Trạng thái workspace và môi trường
 
-- Các thay đổi có sẵn `README.md`, `frontend/package-lock.json` và file chưa theo dõi `docs/SPEC-DRIVEN-DEVELOPMENT.md` vẫn còn; giữ nguyên. Kiểm tra trạng thái mới nhất bằng Git.
+- Thay đổi có sẵn `frontend/package-lock.json` và file chưa theo dõi `docs/SPEC-DRIVEN-DEVELOPMENT.md` cần được giữ nguyên. README đã được cập nhật theo tiến độ; kiểm tra trạng thái mới nhất bằng Git.
 - `eventpass-test-postgres` trên 127.0.0.1:55432 và `ticket-booking-postgres-dev` trên 5432 là môi trường phát triển. Maven cache từng dùng tại `booking-service/target/maven-cache`, có thể mất sau clean. Các migration mới chỉ chạy trên DB thử.
 
 ## 9. Quyết định và tài liệu quan trọng
