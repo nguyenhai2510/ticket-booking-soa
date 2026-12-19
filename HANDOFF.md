@@ -22,6 +22,7 @@
 - Bổ sung bộ lọc đủ sáu danh mục đồng bộ biểu mẫu tạo sự kiện, hỗ trợ nhãn/dấu danh mục cũ và từ khóa; `npm run test:categories` có 2 test logic đạt, frontend lint/typecheck/build đạt. Chưa kiểm tương tác trên trình duyệt.
 - Sửa màu thương hiệu sáng làm chữ khó đọc: giữ màu đã chọn cho nền nút, chọn chữ đen/trắng và dùng sắc chữ tối hơn cho nền sáng; trang ADMIN xem trước cả hai. `npm run test:brand` kiểm tương phản trên các màu mẫu; chưa thay cho kiểm tra giao diện thật.
 - Metadata client dùng chung, tránh tiêu đề sự kiện bị thương hiệu ghi đè và xóa ảnh/URL cũ khi rời trang; chuyển ID sự kiện xóa dữ liệu cũ trước khi tải. `npm run test:metadata` có 2 test logic, lint/typecheck/build, 5 test share-server và test Gateway preview đạt; chưa kiểm chuyển trang trên trình duyệt.
+- Quản trị banner dùng URL ảnh qua Gateway và ảnh thay thế, phân biệt lỗi tải với danh sách rỗng, có thử lại và chặn xóa lặp khi đang xử lý. Frontend lint/typecheck/build đạt; chưa kiểm trên trình duyệt.
 
 - 10.4: bộ nạp chỉ thêm bảy sự kiện demo nhiều trạng thái, poster và bản nháp nghiệm thu riêng; không ghi đơn/giao dịch giả. Nạp lại không sửa các mẫu đã có hay tồn, collision rollback. `dataset` trên Event và đơn để Sprint 11 tách báo cáo; vé/giao dịch đã liên kết suy theo đơn, chưa liên kết chưa phân loại. Hai migration mới bắt buộc, mới áp dụng DB thử; [hướng dẫn](docs/DEMO-DATA.md). Nhãn demo không ngăn chuyển khoản thật: cần môi trường demo tách biệt.
 

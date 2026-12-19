@@ -31,6 +31,7 @@
 - 19/12 · 11.2: thống nhất sáu danh mục giữa biểu mẫu tạo sự kiện và bộ lọc, nhận diện nhãn cũ, kết hợp tìm kiếm; 2 test logic, frontend lint/typecheck/build đạt. Chưa nghiệm thu thao tác trình duyệt.
 - 19/12 · 11.2: màu nút giữ theo cấu hình, chữ trên màu nút tự chọn đen/trắng; văn bản liên kết trên nền sáng dùng sắc tối hơn khi cần. Test tương phản trên các màu mẫu và lint/typecheck/build đạt; kiểm tra giao diện thật ở Sprint 12.
 - 19/12 · 11.2: metadata client cập nhật theo sự kiện và thương hiệu, xóa ảnh/URL sự kiện cũ khi rời trang, không ghi đè tiêu đề sự kiện khi thương hiệu tải sau. Hai test logic metadata, lint/typecheck/build, 5 test share-server và test Gateway preview đạt; chưa kiểm chuyển trang trên trình duyệt.
+- 19/12 · 11.2: ảnh banner nội bộ ở quản trị đi qua Gateway và có ảnh thay thế; lỗi tải danh sách có thông báo/thử lại, khóa thao tác xóa trong khi gửi. Frontend lint/typecheck/build đạt; chưa kiểm giao diện trên trình duyệt.
 - Tiếp tục 11.2. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Chưa mở thu tiền.
 - Ngày dưới đây là mục tiêu của một người phát triển, chưa phải cam kết hoàn thành. Nếu thiếu kết nối miễn phí, tiếp tục kiểm thử tích hợp giả lập và ghi rõ phần chưa chứng minh. Không tự chuyển sang gói trả phí.
 - **Sprint 6–11 chỉ kiểm thử API và tích hợp** với dữ liệu thử. Vẫn xây dựng UI, lint và build. 6.4 kiểm tra điều kiện dịch vụ, cấu hình và kết nối kỹ thuật. Không chạy hành trình trình duyệt hay chuyển tiền thật trước Sprint 12.

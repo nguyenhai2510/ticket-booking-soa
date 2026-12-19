@@ -21,11 +21,14 @@ import {
 } from '@/components/ui/dialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { sliderService, Slide } from '@/api/sliderService';
+import { eventImageSrc } from '@/api/eventService';
 import SliderForm from '@/components/admin/SliderForm';
 
 const Sliders: React.FC = () => {
   const [slides, setSlides] = useState<Slide[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [deleting, setDeleting] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Dialog States
@@ -39,11 +42,11 @@ const Sliders: React.FC = () => {
   const fetchSlides = async () => {
     try {
       setLoading(true);
+      setLoadError('');
       const data = await sliderService.getSlides();
       setSlides(data);
-    } catch (err) {
-      console.error('Error fetching slides:', err);
-      toast.error('Không thể lấy danh sách tin nổi bật.');
+    } catch {
+      setLoadError('Không thể tải danh sách tin nổi bật. Kiểm tra kết nối và thử lại.');
     } finally {
       setLoading(false);
     }
@@ -68,24 +71,25 @@ const Sliders: React.FC = () => {
       setIsFormOpen(false);
       setSelectedSlide(null);
       fetchSlides();
-    } catch (err: any) {
-      console.error('Submit slide error:', err);
-      toast.error(err.message || 'Có lỗi xảy ra khi lưu slide.');
+    } catch {
+      toast.error('Không thể lưu tin nổi bật. Vui lòng kiểm tra thông tin và thử lại.');
     }
   };
 
   // Delete Slide Handler
   const handleDeleteConfirm = async () => {
-    if (!slideToDelete) return;
+    if (!slideToDelete || deleting) return;
+    setDeleting(true);
     try {
       await sliderService.deleteSlide(slideToDelete.id);
       toast.success(`Đã xóa slide "${slideToDelete.title}" thành công!`);
       setIsDeleteConfirmOpen(false);
       setSlideToDelete(null);
       fetchSlides();
-    } catch (err: any) {
-      console.error('Delete slide error:', err);
-      toast.error('Không thể xóa slide. Vui lòng thử lại.');
+    } catch {
+      toast.error('Không thể xóa tin nổi bật. Vui lòng thử lại.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -130,6 +134,7 @@ const Sliders: React.FC = () => {
                 <Input
                   className="w-full pl-9 pr-4 py-2.5 bg-background border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-xs"
                   placeholder="Tìm kiếm tiêu đề slide..."
+                  aria-label="Tìm kiếm tin nổi bật"
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -147,6 +152,11 @@ const Sliders: React.FC = () => {
             <div className="flex flex-col items-center justify-center py-16 space-y-3">
               <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
               <p className="text-xs text-on-surface-variant">Đang tải danh sách slide...</p>
+            </div>
+          ) : loadError ? (
+            <div role="alert" className="py-16 text-center text-on-surface-variant space-y-3">
+              <p>{loadError}</p>
+              <Button variant="outline" type="button" onClick={() => void fetchSlides()}>Thử lại</Button>
             </div>
           ) : filteredSlides.length === 0 ? (
             <div className="text-center py-16 text-on-surface-variant">
@@ -186,7 +196,8 @@ const Sliders: React.FC = () => {
                           <img
                             className="w-full h-full object-cover"
                             alt={slide.title}
-                            src={slide.imageUrl}
+                            src={eventImageSrc(slide.imageUrl)}
+                            onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = '/event-placeholder.svg'; }}
                           />
                         </div>
                       </TableCell>
@@ -262,7 +273,7 @@ const Sliders: React.FC = () => {
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={isDeleteConfirmOpen} onOpenChange={setIsDeleteConfirmOpen}>
+      <Dialog open={isDeleteConfirmOpen} onOpenChange={open => { if (!deleting) setIsDeleteConfirmOpen(open); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="text-error flex items-center gap-2">
@@ -277,15 +288,17 @@ const Sliders: React.FC = () => {
           <DialogFooter className="pt-4 border-t border-outline-variant/30">
             <Button
               variant="outline"
+              disabled={deleting}
               onClick={() => setIsDeleteConfirmOpen(false)}
             >
               Hủy bỏ
             </Button>
             <Button
               className="bg-error text-white hover:bg-error/90"
+              disabled={deleting}
               onClick={handleDeleteConfirm}
             >
-              Xác nhận xóa
+              {deleting ? 'Đang xóa…' : 'Xác nhận xóa'}
             </Button>
           </DialogFooter>
         </DialogContent>
