@@ -1,5 +1,9 @@
 # 🚀 HƯỚNG DẪN DEPLOY DỰ ÁN EVENTPASS LÊN PRODUCTION
 
+### Thương hiệu và banner · 11.2
+
+Trước khi sử dụng chức năng thương hiệu, chạy `event-service/migrations/2026-12-21-branding.sql` trên `db_event`; migration tạo cấu hình mặc định và bảng banner, có thể chạy lại. Sao lưu `db_event` bao gồm cấu hình, banner và ảnh logo/favicon lưu trong database. Ảnh tải lên tối đa 5 MB mỗi ảnh, hai ảnh cùng yêu cầu tối đa 11 MB; hệ thống xác thực nội dung ảnh và lưu PNG. ADMIN có thể sửa tại `/admin/branding`; người xem tải lại để nhận cấu hình mới. Thay đổi banner lưu phía máy chủ, không chuyển tự động banner cũ trong localStorage của từng trình duyệt. Trang chia sẻ hiện có metadata phía client; các trình thu thập không chạy JavaScript có thể chỉ thấy metadata mặc định, cần giải pháp dựng HTML phía server khi triển khai 11.3/12 nếu cần xem trước theo từng sự kiện.
+
 ### Thông tin liên hệ khi đặt vé · 9.1
 
 Trước khi chạy Booking Service phiên bản 9.1, chạy

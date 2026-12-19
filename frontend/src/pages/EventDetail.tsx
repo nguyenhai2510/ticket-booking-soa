@@ -1,3 +1,5 @@
+import { BrandIcon } from '@/components/BrandIcon';
+import { useBrand } from '@/components/BrandProvider';
 import { userService } from '@/api/userService';
 import { clearSession } from '@/api/session';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
@@ -8,11 +10,12 @@ import { bookingService } from '@/api/bookingService';
 import { getUserId } from '@/hooks/useRequireAuth';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { formatCurrency, formatEventDate, cleanDescription } from '@/lib/format';
-import * as Dialog from '@radix-ui/react-dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { TicketPicker } from '@/components/TicketPicker';
 import type { User } from '@/api/userService';
 
 export default function EventDetail() {
+  const brand = useBrand();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -62,6 +65,16 @@ export default function EventDetail() {
       mounted = false;
     };
   }, [id]);
+
+  useEffect(() => {
+    if (!event) return;
+    document.title = `${event.title} · ${brand.siteName}`;
+    const title = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (title) title.content = event.title;
+    if (description) description.content = cleanDescription(event.description || '').slice(0, 160);
+    return () => { document.title = brand.siteName; if (title) title.content = brand.siteName; if (description) description.content = 'Khám phá sự kiện và đặt vé trực tuyến.'; };
+  }, [event, brand.siteName]);
 
   const lineItems = useMemo(() => {
     if (!event?.ticketCategories) return [];
@@ -212,17 +225,17 @@ export default function EventDetail() {
           <div className="flex items-center gap-inline-gap lg:gap-8">
             <a 
               className="font-h2 text-h2 font-bold text-primary flex items-center gap-2 mr-4 cursor-pointer" 
-              onClick={() => navigate('/')}
+              href="/"
             >
-              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>
-              EventPass
+              <BrandIcon />
+              {brand.siteName}
             </a>
           </div>
 
           {/* Navigation Links */}
           <nav className="hidden md:flex items-center gap-inline-gap lg:gap-6">
-            <a onClick={() => navigate('/')} className="font-label-md text-label-md text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1 rounded-md transition-colors cursor-pointer">Khám phá</a>
-            <a className="font-label-md text-label-md text-primary border-b-2 border-primary pb-1 px-3 py-1 rounded-md transition-colors cursor-pointer">Sự kiện</a>
+            <a href="/" className="font-label-md text-label-md text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1 rounded-md transition-colors cursor-pointer">Khám phá</a>
+            <a href="/" className="font-label-md text-label-md text-primary border-b-2 border-primary pb-1 px-3 py-1 rounded-md transition-colors cursor-pointer">Sự kiện</a>
           </nav>
 
           {/* Actions */}
@@ -236,7 +249,7 @@ export default function EventDetail() {
                   Lịch sử mua vé
                 </button>
                 <div className="flex items-center gap-2">
-                  <button 
+                  <button aria-label="Đơn của tôi"
                     onClick={() => navigate('/profile')}
                     className="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-full transition-colors"
                   >
@@ -249,15 +262,11 @@ export default function EventDetail() {
                   >
                     <span className="material-symbols-outlined">logout</span>
                   </button>
-                  <button 
+                  <button aria-label="Hồ sơ của tôi"
                     onClick={() => navigate('/profile')}
                     className="ml-2 w-8 h-8 rounded-full overflow-hidden border border-outline-variant hover:border-primary transition-colors"
                   >
-                    <img 
-                      alt="User Profile" 
-                      className="w-full h-full object-cover" 
-                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuDm9LMJyBDvVbRMJKVs5rguIozEMictK6rjrxzC2Oh3v_N9-sO2fYBKXQbai1172yJOSj-EjWkDSgXmcbKelFzs1_cMHEem-Makr76zcH9YwXGOXYKaITxZhVOCRd4nPW7Kbu7acAC8ks8eXAjFHN9L9_4dx5htROpyZ2R4ge49lo9vYk7yoo7Getv15c4AzzTXeGtJb_3fzZEpEoUuENf3tZMyy_tvrQ4lZEiAd9OLgI-BBrJhcU59Dj-R8lvNpSrmqROfWPIF_g"
-                    />
+                    <span className="material-symbols-outlined" aria-hidden="true">account_circle</span>
                   </button>
                 </div>
               </>
@@ -300,11 +309,11 @@ export default function EventDetail() {
             {/* Poster Card */}
             <div className="w-40 h-52 md:w-52 md:h-68 rounded-xl overflow-hidden shadow-2xl border border-surface-variant flex-shrink-0">
               {event.imageUrl ? (
-                <img alt={event.title} className="w-full h-full object-cover" src={eventImageSrc(event.imageUrl)} />
+                <img alt={event.title} className="w-full h-full object-cover" src={eventImageSrc(event.imageUrl)} onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = '/event-placeholder.svg'; }} />
               ) : (
                 <div className="w-full h-full bg-surface-container flex flex-col items-center justify-center text-on-surface-variant gap-2">
                   <span className="material-symbols-outlined text-4xl text-primary">event</span>
-                  <span className="text-[12px] uppercase font-semibold">EventPass</span>
+                  <span className="text-[12px] uppercase font-semibold">{brand.siteName}</span>
                 </div>
               )}
             </div>
@@ -379,21 +388,18 @@ export default function EventDetail() {
         <button type="button" disabled={!categories.length || !!saleMessage} onClick={() => setSelectionOpen(true)} className="rounded-xl bg-primary px-7 py-3 font-semibold text-on-primary disabled:opacity-50">Chọn vé</button>
       </div>
 
-      <Dialog.Root open={selectionOpen} onOpenChange={setSelectionOpen}>
-        <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
-          <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl lg:hidden">
-            <div className="mb-3 flex items-center justify-between"><Dialog.Title className="font-bold">Chọn vé</Dialog.Title><Dialog.Close aria-label="Đóng bảng chọn vé" className="rounded-full p-2 text-xl">×</Dialog.Close></div>
-            <Dialog.Description className="sr-only">Chọn số lượng cho từng hạng vé.</Dialog.Description>
+      <Dialog open={selectionOpen} onOpenChange={setSelectionOpen}>
+          <DialogContent className="left-0 top-auto bottom-0 w-full max-w-none translate-x-0 translate-y-0 max-h-[90dvh] overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl lg:hidden">
+            <div className="mb-3"><DialogTitle className="font-bold">Chọn vé</DialogTitle></div>
+            <DialogDescription className="sr-only">Chọn số lượng cho từng hạng vé.</DialogDescription>
             <TicketPicker categories={categories} quantities={quantities} limit={limit} total={total} count={count} submitting={submitting} saleMessage={saleMessage} increment={incrementQuantity} decrement={decrementQuantity} onContinue={handleContinue} />
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+          </DialogContent>
+      </Dialog>
 
-      <Dialog.Root open={confirmationOpen} onOpenChange={open => { if (!submitting) setConfirmationOpen(open); }}>
-        <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-            <Dialog.Title className="text-xl font-bold">Xác nhận thông tin đặt vé</Dialog.Title>
-            <Dialog.Description className="mt-1 text-sm text-on-surface-variant">Kiểm tra thông tin trước khi giữ vé trong 5 phút.</Dialog.Description>
+      <Dialog open={confirmationOpen} onOpenChange={open => { if (!submitting) setConfirmationOpen(open); }}>
+          <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+            <DialogTitle className="text-xl font-bold">Xác nhận thông tin đặt vé</DialogTitle>
+            <DialogDescription className="mt-1 text-sm text-on-surface-variant">Kiểm tra thông tin trước khi giữ vé trong 5 phút.</DialogDescription>
             <form onSubmit={handleBook} className="mt-5 flex flex-col gap-4">
               <label className="text-sm font-semibold">Họ và tên<input required maxLength={120} autoComplete="name" value={contactName} onChange={e => setContactName(e.target.value)} className="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 font-normal" /></label>
               <label className="text-sm font-semibold">Email đã xác minh<input readOnly value={account?.email ?? ''} type="email" className="mt-1 block w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 font-normal" /></label>
@@ -406,23 +412,22 @@ export default function EventDetail() {
               <p className="text-xs text-on-surface-variant">Giá và tình trạng vé được kiểm tra lại khi xác nhận; không có phụ phí.</p>
               <div className="flex gap-3"><button type="button" disabled={submitting} onClick={() => setConfirmationOpen(false)} className="flex-1 rounded-xl border border-outline-variant px-4 py-3">Quay lại</button><button type="submit" disabled={submitting} className="flex-1 rounded-xl bg-primary px-4 py-3 font-semibold text-on-primary disabled:opacity-50">{submitting ? 'Đang giữ vé…' : 'Xác nhận và giữ vé'}</button></div>
             </form>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+          </DialogContent>
+      </Dialog>
 
       {/* Footer */}
       <footer className="w-full py-8 px-gutter flex flex-col md:flex-row justify-between items-center max-w-container-max mx-auto bg-surface-container-highest border-t border-outline-variant mt-auto">
         <div className="font-h3 text-h3 text-on-surface mb-4 md:mb-0 font-bold flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>
-          EventPass
+          <BrandIcon />
+          {brand.siteName}
         </div>
         <div className="flex gap-4 mb-4 md:mb-0">
-          <a className="font-body-sm text-body-sm text-on-surface-variant hover:underline decoration-primary opacity-80 cursor-pointer">Bảo mật</a>
-          <a className="font-body-sm text-body-sm text-on-surface-variant hover:underline decoration-primary opacity-80 cursor-pointer">Điều khoản</a>
-          <a className="font-body-sm text-body-sm text-on-surface-variant hover:underline decoration-primary opacity-80 cursor-pointer">Liên hệ</a>
+          <a href="/privacy" className="hover:underline">Bảo mật</a>
+          <a href="/terms" className="hover:underline">Điều khoản</a>
+          {brand.contactEmail && <a href={`mailto:${brand.contactEmail}`} className="hover:underline">Liên hệ</a>}
         </div>
         <div className="font-body-sm text-body-sm text-on-surface-variant">
-          © 2026 EventPass Ticketing Inc. Bảo lưu mọi quyền.
+          © 2026 {brand.siteName}. Bảo lưu mọi quyền.
         </div>
       </footer>
     </div>

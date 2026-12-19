@@ -1,3 +1,5 @@
+import { BrandIcon } from '@/components/BrandIcon';
+import { useBrand } from '@/components/BrandProvider';
 import { userService, type User } from '@/api/userService';
 import { toast } from 'sonner';
 import { clearSession } from '@/api/session';
@@ -22,6 +24,7 @@ interface LocalBooking {
 }
 
 export default function Profile() {
+  const brand = useBrand();
   useRequireAuth();
   const navigate = useNavigate();
   
@@ -118,17 +121,17 @@ export default function Profile() {
           <div className="flex items-center gap-inline-gap lg:gap-8">
             <a 
               className="font-h2 text-h2 font-bold text-primary flex items-center gap-2 mr-4 cursor-pointer" 
-              onClick={() => navigate('/')}
+              href="/"
             >
-              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>
-              EventPass
+              <BrandIcon />
+              {brand.siteName}
             </a>
           </div>
 
           {/* Navigation Links */}
           <nav className="hidden md:flex items-center gap-inline-gap lg:gap-6">
-            <a onClick={() => navigate('/')} className="font-label-md text-label-md text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1 rounded-md transition-colors cursor-pointer">Khám phá</a>
-            <a onClick={() => navigate('/')} className="font-label-md text-label-md text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1 rounded-md transition-colors cursor-pointer">Sự kiện</a>
+            <a href="/" className="font-label-md text-label-md text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1 rounded-md transition-colors cursor-pointer">Khám phá</a>
+            <a href="/" className="font-label-md text-label-md text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1 rounded-md transition-colors cursor-pointer">Sự kiện</a>
           </nav>
 
           {/* Actions */}
@@ -190,23 +193,11 @@ export default function Profile() {
               <span className="material-symbols-outlined text-lg">confirmation_number</span>
               <span className="font-label-md text-label-md">Đơn của tôi</span>
             </a>
-            <a className="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg cursor-pointer">
-              <span className="material-symbols-outlined text-lg">favorite</span>
-              <span className="font-label-md text-label-md">Sự kiện đã lưu</span>
-            </a>
-            <a className="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg cursor-pointer">
-              <span className="material-symbols-outlined text-lg">payments</span>
-              <span className="font-label-md text-label-md">Phương thức thanh toán</span>
-            </a>
-            <a className="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest transition-all rounded-lg cursor-pointer">
-              <span className="material-symbols-outlined text-lg">settings</span>
-              <span className="font-label-md text-label-md">Cài đặt tài khoản</span>
-            </a>
             {isAdmin && (
               <>
                 <div className="my-2 border-t border-outline-variant/40" />
                 <a
-                  onClick={() => navigate('/admin')}
+                  href="/admin"
                   className="flex items-center gap-3 px-4 py-3 bg-primary-container/30 text-primary rounded-lg font-bold hover:bg-primary-container/60 transition-all duration-200 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>

@@ -18,8 +18,13 @@ import Sliders from './pages/admin/Sliders'
 import Users from './pages/admin/Users'
 import Operations from './pages/admin/Operations'
 import { Navigate } from 'react-router-dom'
+import { BrandProvider } from './components/BrandProvider'
+import BrandingSettings from './pages/admin/BrandingSettings'
+import Policy from './pages/Policy'
 
 const router = createBrowserRouter([
+  { path: '/privacy', element: <Policy kind="privacy" /> },
+  { path: '/terms', element: <Policy kind="terms" /> },
   ...(['verify-email', 'forgot-password', 'reset-password', 'change-password'] as const).map(path => ({
     path: '/' + path,
     element: <AccountAction action={path} key={path} />,
@@ -80,13 +85,14 @@ const router = createBrowserRouter([
         path: 'operations',
         element: <Operations />,
       },
+      { path: 'branding', element: <BrandingSettings /> },
     ],
   },
 ])
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
-    <Toaster position="top-right" richColors />
+    <BrandProvider><RouterProvider router={router} />
+    <Toaster position="top-right" richColors /></BrandProvider>
   </StrictMode>,
 )

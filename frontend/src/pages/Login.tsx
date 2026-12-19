@@ -1,3 +1,5 @@
+import { BrandIcon } from '@/components/BrandIcon';
+import { useBrand } from '@/components/BrandProvider';
 import GoogleButton from "@/components/GoogleButton";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -16,6 +18,7 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function Login() {
+  const brand = useBrand();
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
@@ -64,8 +67,8 @@ export default function Login() {
               onClick={() => navigate('/')}
               className="font-h1 text-h1 text-primary cursor-pointer flex items-center justify-center gap-2 font-bold"
             >
-              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>
-              EventPass
+              <BrandIcon />
+              {brand.siteName}
             </h1>
             <p className="font-body-base text-body-base text-on-surface-variant mt-2">Chào mừng quay trở lại. Hãy đăng nhập tài khoản của bạn.</p>
           </div>
@@ -167,7 +170,7 @@ export default function Login() {
       {/* Simple Footer */}
       <footer className="w-full py-6 px-gutter flex justify-center items-center mt-auto border-t border-outline-variant bg-surface-container-highest">
         <p className="font-body-sm text-body-sm text-on-surface-variant">
-          © 2026 EventPass Ticketing Inc. Bảo lưu mọi quyền.
+          © 2026 {brand.siteName}. Bảo lưu mọi quyền.
         </p>
       </footer>
     </div>

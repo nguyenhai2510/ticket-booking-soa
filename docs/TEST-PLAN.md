@@ -52,6 +52,8 @@ Số test ở mỗi mốc là kết quả bộ test tại mốc đó, không c�
 | T13a | R11–R12 · 11.2, 11.4 | ADMIN xem trước và lưu thương hiệu/chính sách, tải logo/favicon; thử người dùng thường ghi, dữ liệu trống, khởi động lại và phục hồi | Chỉ ADMIN được ghi; thông tin trống hiển thị đúng, ghi người và thời điểm sửa; cấu hình và ảnh còn nguyên sau khôi phục. Duyệt giao diện bởi chủ dự án, kiểm thử trình duyệt đầy đủ ở 12.2. |
 
 11.1 · 19/12: PostgreSQL thử 55432, Booking 83 test không lỗi (6 ca liên dịch vụ opt-in bỏ qua), sau thay đổi cuối chạy riêng kiểm thử báo cáo MockMvc và Feign/HTTP Event giả lập đạt; đối chiếu đơn 350.000, ba vé, giao dịch trùng, quyền, bộ lọc, phân loại, tồn và CSV, tên sự kiện dạng công thức. Frontend lint/build đạt. Chưa kiểm Event thật qua Eureka, toàn luồng Gateway, trình duyệt hoặc tiền thật; giữ các bước này cho Sprint 12.
+
+11.2 · 19/12: PostgreSQL thử 55432, migration Event chạy lặp; 20 test Event không lỗi, 1 test bỏ qua. MockMvc kiểm ADMIN/USER/ẩn danh, xác nhận, sửa với phiên bản cũ, ảnh lỗi/hợp lệ, đọc công khai và bật/tắt banner. Frontend lint/build đạt; chưa kiểm UI qua trình duyệt, Gateway hoặc phục hồi bản sao. Kiểm thử mobile, bàn phím và duyệt giao diện ở 12.2; khôi phục thương hiệu ở 11.4. Typecheck độc lập còn lỗi cấu hình và một số module sẵn có, không được coi là đạt.
 | T14 | R12 · 11.3–11.4 | Dựng sạch, phục hồi bản sao DB và ảnh trên môi trường tách biệt, gọi API đối chiếu | Có ít nhất 7 bản theo lịch khi đủ chu kỳ, ghi số bản thực có, kiểm tra mốc mất dữ liệu, ảnh, kho, đơn, vé và giao dịch |
 
 ## Sprint 12 · nghiệm thu cuối

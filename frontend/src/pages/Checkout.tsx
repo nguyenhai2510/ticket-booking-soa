@@ -1,3 +1,4 @@
+import { useBrand } from '@/components/BrandProvider';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -9,6 +10,7 @@ import { getApiErrorMessage } from '@/lib/apiError';
 import { formatCurrency, formatEventDate } from '@/lib/format';
 
 export default function Checkout() {
+  const brand = useBrand();
   useRequireAuth();
   const { bookingId } = useParams<{ bookingId: string }>();
   const navigate = useNavigate();
@@ -123,7 +125,7 @@ export default function Checkout() {
 
   return (
     <div className="min-h-screen bg-surface text-on-surface">
-      <header className="border-b border-outline-variant bg-white px-6 py-4"><div className="mx-auto flex max-w-6xl items-center justify-between"><Link to="/" className="text-xl font-bold text-primary">EventPass</Link><Link to="/" className="text-sm text-on-surface-variant">Về trang chủ</Link></div></header>
+      <header className="border-b border-outline-variant bg-white px-6 py-4"><div className="mx-auto flex max-w-6xl items-center justify-between"><Link to="/" className="text-xl font-bold text-primary">{brand.siteName}</Link><Link to="/" className="text-sm text-on-surface-variant">Về trang chủ</Link></div></header>
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="text-3xl font-bold">Thanh toán đơn hàng</h1>
         <p className="mt-2 text-sm text-on-surface-variant">Trạng thái được cập nhật tự động. Nếu đã chuyển khoản, vui lòng chờ và không chuyển thêm.</p>

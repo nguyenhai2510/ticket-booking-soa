@@ -1,3 +1,4 @@
+import { useBrand } from '@/components/BrandProvider';
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import axiosClient from '@/api/axiosClient';
@@ -12,6 +13,7 @@ const actions = {
 };
 
 export default function AccountAction({ action }: { action: keyof typeof actions }) {
+  const brand = useBrand();
   const { pathname, hash } = useLocation();
   const [title, success] = actions[action];
   const token = new URLSearchParams(hash.slice(1)).get('token');
@@ -48,13 +50,13 @@ export default function AccountAction({ action }: { action: keyof typeof actions
   return (
     <main className="min-h-screen bg-slate-50 px-5 py-16 text-slate-900">
       <div className="mx-auto max-w-md rounded-2xl bg-white p-7 shadow-sm">
-        <Link to="/" className="font-bold text-violet-700">EventPass</Link>
+        <Link to="/" className="font-bold text-violet-700">{brand.siteName}</Link>
         <h1 className="my-6 text-2xl font-bold">{title}</h1>
         {done ? <p role="status">{success}</p> :
           (resetting || verifying) && !token ? <p role="alert">Thiếu mã xác nhận. Hãy mở lại liên kết trong email.</p> :
           changing && !currentToken() ? <p>Hãy đăng nhập để đổi mật khẩu.</p> :
           <form className="grid gap-5 font-medium" onSubmit={submit}>
-            {verifying && <p>Xác nhận địa chỉ nhận vé của bạn trên EventPass.</p>}
+            {verifying && <p>Xác nhận địa chỉ nhận vé của bạn trên {brand.siteName}.</p>}
             {action === 'forgot-password' && <label>Email đã đăng ký
               <input className={input} type="email" name="email" autoComplete="email" required />
             </label>}

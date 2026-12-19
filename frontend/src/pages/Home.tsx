@@ -1,3 +1,6 @@
+import { useBrand } from '@/components/BrandProvider';
+import { brandImage } from '@/api/brandService';
+import { sliderService, type Slide } from '@/api/sliderService';
 import { clearSession } from '@/api/session';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -5,8 +8,10 @@ import { eventService, eventImageSrc, type Event } from '@/api/eventService';
 import { formatEventDate, cleanDescription } from '@/lib/format';
 
 export default function Home() {
+  const brand = useBrand();
   const navigate = useNavigate();
   const [events, setEvents] = useState<Event[]>([]);
+  const [banners, setBanners] = useState<Slide[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
@@ -20,6 +25,12 @@ export default function Home() {
     clearSession();
     navigate('/login');
   };
+
+  useEffect(() => {
+    let active = true;
+    sliderService.getPublicSlides().then(data => { if (active) setBanners(data); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -57,7 +68,7 @@ export default function Home() {
       if (selectedCategory === 'All') return matchesSearch;
 
       if (ev.category) {
-        const mapping: Record<string, string> = { Music: 'Âm nhạc', Sports: 'Thể thao', Comedy: 'Hài kịch' };
+        const mapping: Record<string, string> = { Music: 'Âm nhạc', Sports: 'Thể thao', Comedy: 'Hài kịch', Other: 'Khác' };
         return matchesSearch && ev.category === mapping[selectedCategory];
       }
       
@@ -167,11 +178,12 @@ export default function Home() {
                     alt={ev.title} 
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
                     src={eventImageSrc(ev.imageUrl)}
+                    onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = '/event-placeholder.svg'; }}
                   />
                 ) : (
                   <div className="w-full h-full bg-surface-container flex flex-col items-center justify-center text-on-surface-variant gap-2">
                     <span className="material-symbols-outlined text-4xl">event</span>
-                    <span className="text-[12px] uppercase font-semibold tracking-wider">EventPass</span>
+                    <span className="text-[12px] uppercase font-semibold tracking-wider">{brand.siteName}</span>
                   </div>
                 )}
                 {/* Date Badge */}
@@ -185,7 +197,7 @@ export default function Home() {
               <div className="p-card-padding flex flex-col flex-grow gap-3">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-h3 text-h3 text-on-surface font-bold line-clamp-2 group-hover:text-primary transition-colors">
-                    {ev.title}
+                    <a href={`/events/${ev.id}`} onClick={e => e.stopPropagation()} className="focus-visible:outline-2 focus-visible:outline-primary">{ev.title}</a>
                   </h3>
                 </div>
                 
@@ -241,8 +253,8 @@ export default function Home() {
               href="#"
               onClick={(e) => { e.preventDefault(); navigate('/'); }}
             >
-              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>
-              EventPass
+              {brand.hasLogo ? <img src={brandImage('logo', brand.version)} className="h-9 w-9 object-contain" alt="" /> : <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>}
+              {brand.siteName}
             </a>
             
             {/* Search Input */}
@@ -250,7 +262,7 @@ export default function Home() {
               <span className="material-symbols-outlined text-on-surface-variant mr-2">search</span>
               <input 
                 className="bg-transparent border-none outline-none text-body-sm w-full placeholder-on-surface-variant text-on-surface focus:ring-0 p-0" 
-                placeholder="Tìm kiếm sự kiện, địa điểm..." 
+                aria-label="Tìm kiếm sự kiện hoặc địa điểm" placeholder="Tìm kiếm sự kiện, địa điểm..."
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -260,7 +272,7 @@ export default function Home() {
 
           {/* Navigation Links */}
           <nav className="hidden md:flex items-center gap-inline-gap lg:gap-6">
-            <a 
+            <button type="button"
               onClick={(e) => { e.preventDefault(); setSelectedCategory('All'); }} 
               className={`font-label-md text-label-md px-2 py-1 rounded-md transition-colors cursor-pointer ${
                 selectedCategory === 'All' 
@@ -269,8 +281,8 @@ export default function Home() {
               }`}
             >
               Khám phá
-            </a>
-            <a 
+            </button>
+            <button type="button"
               onClick={(e) => { e.preventDefault(); setSelectedCategory('Music'); }}
               className={`font-label-md text-label-md px-2 py-1 rounded-md transition-colors cursor-pointer ${
                 selectedCategory === 'Music' 
@@ -279,8 +291,8 @@ export default function Home() {
               }`}
             >
               Âm nhạc
-            </a>
-            <a 
+            </button>
+            <button type="button"
               onClick={(e) => { e.preventDefault(); setSelectedCategory('Sports'); }}
               className={`font-label-md text-label-md px-2 py-1 rounded-md transition-colors cursor-pointer ${
                 selectedCategory === 'Sports' 
@@ -289,7 +301,7 @@ export default function Home() {
               }`}
             >
               Thể thao
-            </a>
+            </button>
           </nav>
 
           {/* Actions */}
@@ -303,7 +315,7 @@ export default function Home() {
                   Lịch sử mua vé
                 </button>
                 <div className="flex items-center gap-2">
-                  <button 
+                  <button aria-label="Đơn của tôi"
                     onClick={() => navigate('/profile')}
                     className="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-full transition-colors active:scale-95 duration-100"
                   >
@@ -316,15 +328,11 @@ export default function Home() {
                   >
                     <span className="material-symbols-outlined">logout</span>
                   </button>
-                  <button 
+                  <button aria-label="Hồ sơ của tôi"
                     onClick={() => navigate('/profile')}
                     className="ml-2 w-8 h-8 rounded-full overflow-hidden border border-outline-variant hover:border-primary transition-colors active:scale-95 duration-100"
                   >
-                    <img 
-                      alt="User Profile" 
-                      className="w-full h-full object-cover" 
-                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuDm9LMJyBDvVbRMJKVs5rguIozEMictK6rjrxzC2Oh3v_N9-sO2fYBKXQbai1172yJOSj-EjWkDSgXmcbKelFzs1_cMHEem-Makr76zcH9YwXGOXYKaITxZhVOCRd4nPW7Kbu7acAC8ks8eXAjFHN9L9_4dx5htROpyZ2R4ge49lo9vYk7yoo7Getv15c4AzzTXeGtJb_3fzZEpEoUuENf3tZMyy_tvrQ4lZEiAd9OLgI-BBrJhcU59Dj-R8lvNpSrmqROfWPIF_g"
-                    />
+                    <span className="material-symbols-outlined" aria-hidden="true">account_circle</span>
                   </button>
                 </div>
               </>
@@ -356,12 +364,14 @@ export default function Home() {
           <span className="material-symbols-outlined text-on-surface-variant mr-2">search</span>
           <input 
             className="bg-transparent border-none outline-none text-body-sm w-full placeholder-on-surface-variant text-on-surface focus:ring-0 p-0" 
-            placeholder="Tìm kiếm sự kiện, địa điểm..." 
+            aria-label="Tìm kiếm sự kiện hoặc địa điểm" placeholder="Tìm kiếm sự kiện, địa điểm..."
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
+
+        {banners.length > 0 && <section aria-label="Tin nổi bật" className="grid gap-4 md:grid-cols-2">{banners.map(b => <a key={b.id} href={b.linkUrl} className="overflow-hidden rounded-xl border border-outline-variant"><img className="aspect-[2/1] w-full object-cover" src={eventImageSrc(b.imageUrl)} alt={b.title} onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = '/event-placeholder.svg'; }} /><span className="block p-3 font-semibold">{b.title}</span></a>)}</section>}
 
         {/* Hero Banner for Featured Event */}
         {featuredEvent && (
@@ -373,6 +383,7 @@ export default function Home() {
                   alt={featuredEvent.title} 
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
                   src={eventImageSrc(featuredEvent.imageUrl)}
+                  onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = '/event-placeholder.svg'; }}
                 />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-primary to-primary-container flex items-center justify-center">
@@ -474,15 +485,19 @@ export default function Home() {
         <div className="max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex flex-col items-center md:items-start gap-2">
             <span className="font-h3 text-h3 text-on-surface flex items-center gap-2 font-bold">
-              <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>
-              EventPass
+              {brand.hasLogo ? <img src={brandImage('logo', brand.version)} className="h-8 w-8 object-contain" alt="" /> : <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>}
+              {brand.siteName}
             </span>
-            <p className="text-on-surface-variant font-body-sm text-body-sm">© 2026 EventPass Ticketing Inc. Bảo lưu mọi quyền.</p>
+            <p className="text-on-surface-variant font-body-sm text-body-sm">© 2026 {brand.siteName}. Bảo lưu mọi quyền.</p>
           </div>
           <nav className="flex flex-wrap justify-center gap-4 lg:gap-6">
-            <a className="text-on-surface-variant font-label-sm text-label-sm hover:underline decoration-primary opacity-80 transition-opacity hover:opacity-100 hover:text-primary cursor-pointer">Chính sách bảo mật</a>
-            <a className="text-on-surface-variant font-label-sm text-label-sm hover:underline decoration-primary opacity-80 transition-opacity hover:opacity-100 hover:text-primary cursor-pointer">Điều khoản dịch vụ</a>
-            <a className="text-on-surface-variant font-label-sm text-label-sm hover:underline decoration-primary opacity-80 transition-opacity hover:opacity-100 hover:text-primary cursor-pointer">Liên hệ</a>
+            <a href="/privacy" className="hover:underline">Chính sách bảo mật</a>
+            <a href="/terms" className="hover:underline">Điều khoản dịch vụ</a>
+            {brand.contactEmail && <a href={`mailto:${brand.contactEmail}`} className="hover:underline">{brand.contactEmail}</a>}
+            {brand.contactPhone && <a href={`tel:${brand.contactPhone}`} className="hover:underline">{brand.contactPhone}</a>}
+            {brand.address && <span>{brand.address}</span>}
+            {brand.facebookUrl && <a href={brand.facebookUrl} rel="noreferrer">Facebook</a>}
+            {brand.instagramUrl && <a href={brand.instagramUrl} rel="noreferrer">Instagram</a>}
           </nav>
         </div>
       </footer>
