@@ -36,9 +36,9 @@ function TicketCard({ bookingId, ticket, categoryName }: { bookingId: string; ti
     <p className="font-semibold">{categoryName ?? `Hạng vé ${ticket.ticketCategoryId.slice(0, 8)}`} · vé {ticket.ordinal}</p>
     <p className="mt-1 break-all text-xs text-on-surface-variant">Mã vé: {ticket.id}</p>
     <div className="my-4 flex min-h-40 items-center justify-center rounded-xl bg-surface-container-low p-3">
-      {image ? <img src={image} alt={`Mã QR vé ${ticket.ordinal}`} className="w-full max-w-48" /> : imageFailed ? <Button variant="unstyled" size="auto" type="button" onClick={() => setAttempt(value => value + 1)} className="text-primary underline">Không tải được QR. Thử lại</Button> : <span className="text-sm">Đang tải mã QR…</span>}
+      {image ? <img src={image} alt={`Mã QR vé ${ticket.ordinal}`} className="w-full max-w-48" /> : imageFailed ? <Button variant="unstyled" size="auto" type="button" onClick={() => setAttempt(value => value + 1)} className="text-brand-ink underline">Không tải được QR. Thử lại</Button> : <span className="text-sm">Đang tải mã QR…</span>}
     </div>
-    <div className="flex gap-2"><Button variant="unstyled" size="auto" type="button" disabled={downloading} onClick={() => void download('png')} className="flex-1 rounded-lg border border-primary px-3 py-2 text-primary disabled:opacity-50">Tải PNG</Button><Button variant="unstyled" size="auto" type="button" disabled={downloading} onClick={() => void download('pdf')} className="flex-1 rounded-lg bg-primary px-3 py-2 text-on-primary disabled:opacity-50">Tải PDF</Button></div>
+    <div className="flex gap-2"><Button variant="unstyled" size="auto" type="button" disabled={downloading} onClick={() => void download('png')} className="flex-1 rounded-lg border border-primary px-3 py-2 text-brand-ink disabled:opacity-50">Tải PNG</Button><Button variant="unstyled" size="auto" type="button" disabled={downloading} onClick={() => void download('pdf')} className="flex-1 rounded-lg bg-primary px-3 py-2 text-on-primary disabled:opacity-50">Tải PDF</Button></div>
   </article>;
 }
 
@@ -62,9 +62,9 @@ export function IssuedTickets({ bookingId, eventId }: { bookingId: string; event
   return <section className="mt-6 border-t border-outline-variant pt-5 text-left">
     <h2 className="text-lg font-bold">Vé của bạn</h2>
     <p className="mt-1 text-sm text-on-surface-variant">Mỗi mã QR tương ứng một vé. Hãy giữ mã riêng tư.</p>
-    {failed ? <p className="mt-4 text-sm">Không tải được danh sách vé. <Button variant="unstyled" size="auto" type="button" onClick={() => void load()} className="text-primary underline">Thử lại</Button></p>
+    {failed ? <p className="mt-4 text-sm">Không tải được danh sách vé. <Button variant="unstyled" size="auto" type="button" onClick={() => void load()} className="text-brand-ink underline">Thử lại</Button></p>
       : tickets === null ? <p className="mt-4 text-sm">Đang tải vé…</p>
-        : tickets.length === 0 ? <p className="mt-4 text-sm">Chưa thấy vé. Hãy kiểm tra lại hoặc liên hệ ban tổ chức nếu tình trạng kéo dài. <Button variant="unstyled" size="auto" type="button" onClick={() => void load()} className="text-primary underline">Kiểm tra lại</Button></p>
+        : tickets.length === 0 ? <p className="mt-4 text-sm">Chưa thấy vé. Hãy kiểm tra lại hoặc liên hệ ban tổ chức nếu tình trạng kéo dài. <Button variant="unstyled" size="auto" type="button" onClick={() => void load()} className="text-brand-ink underline">Kiểm tra lại</Button></p>
           : <div className="mt-4 grid gap-3 sm:grid-cols-2">{tickets.map(ticket => <TicketCard key={ticket.id} bookingId={bookingId} ticket={ticket} categoryName={categoryNames[ticket.ticketCategoryId]} />)}</div>}
   </section>;
 }

@@ -67,7 +67,7 @@ export default function Login() {
           <div className="text-center mb-stack-gap">
             <h1
               onClick={() => navigate('/')}
-              className="font-h1 text-h1 text-primary cursor-pointer flex items-center justify-center gap-2 font-bold"
+              className="font-h1 text-h1 text-brand-ink cursor-pointer flex items-center justify-center gap-2 font-bold"
             >
               <BrandIcon />
               {brand.siteName}
@@ -111,7 +111,7 @@ export default function Login() {
                     {...register("password")}
                   />
                   <Button variant="unstyled" size="auto"
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-brand-ink transition-colors flex items-center justify-center"
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                   >
@@ -129,12 +129,12 @@ export default function Login() {
               <div className="flex items-center justify-between">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <Input
-                    className="w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary bg-surface-container-lowest"
+                    className="w-4 h-4 rounded border-outline-variant text-brand-ink focus:ring-primary bg-surface-container-lowest"
                     type="checkbox"
                   />
                   <span className="font-body-sm text-body-sm text-on-surface-variant">Nhớ tài khoản</span>
                 </label>
-                <a className="font-label-sm text-label-sm text-primary hover:text-primary-container transition-colors" href="/forgot-password">Quên mật khẩu?</a>
+                <a className="font-label-sm text-label-sm text-brand-ink hover:text-primary-container transition-colors" href="/forgot-password">Quên mật khẩu?</a>
               </div>
 
               {/* Primary Action */}
@@ -159,7 +159,7 @@ export default function Login() {
                 Chưa có tài khoản?
                 <a
                   onClick={() => navigate("/register")}
-                  className="font-label-sm text-label-sm text-primary hover:text-primary-container font-semibold transition-colors ml-1 cursor-pointer"
+                  className="font-label-sm text-label-sm text-brand-ink hover:text-primary-container font-semibold transition-colors ml-1 cursor-pointer"
                 >
                   Đăng ký tài khoản mới
                 </a>

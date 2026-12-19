@@ -220,7 +220,7 @@ const Sliders: React.FC = () => {
                       <TableCell className="text-right space-x-1">
                         <Button variant="unstyled" size="auto"
                           onClick={() => handleEditClick(slide)}
-                          className="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/10 rounded-lg transition-all"
+                          className="p-2 text-on-surface-variant hover:text-brand-ink hover:bg-primary/10 rounded-lg transition-all"
                           title="Chỉnh sửa"
                         >
                           <span className="material-symbols-outlined text-lg">edit</span>

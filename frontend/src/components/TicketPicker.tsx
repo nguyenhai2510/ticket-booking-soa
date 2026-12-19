@@ -30,7 +30,7 @@ export function TicketPicker({ categories, quantities, limit, total, count, subm
           <div key={category.id} className="rounded-xl border border-outline-variant p-4">
             <div className="flex justify-between gap-3">
               <div><h3 className="font-semibold">{category.name}</h3>{category.benefits && <p className="mt-1 text-sm">{category.benefits}</p>}<p className="mt-1 text-sm text-on-surface-variant">{available > 0 ? `Còn ${available} vé` : 'Hết vé'}</p></div>
-              <span className="font-bold text-primary">{formatCurrency(Number(category.price))}</span>
+              <span className="font-bold text-brand-ink">{formatCurrency(Number(category.price))}</span>
             </div>
             <div className="mt-3 flex items-center justify-end gap-3">
               <Button variant="unstyled" size="auto" type="button" aria-label={`Giảm số vé ${category.name}`} disabled={quantity === 0} onClick={() => decrement(category)} className="h-10 w-10 rounded-full border border-outline-variant text-xl disabled:opacity-40">−</Button>
@@ -41,7 +41,7 @@ export function TicketPicker({ categories, quantities, limit, total, count, subm
         );
       })}
       <div className="border-t border-outline-variant pt-4">
-        <div className="flex justify-between gap-4"><span>Tổng tạm tính · {count} vé</span><strong className="text-xl text-primary">{formatCurrency(total)}</strong></div>
+        <div className="flex justify-between gap-4"><span>Tổng tạm tính · {count} vé</span><strong className="text-xl text-brand-ink">{formatCurrency(total)}</strong></div>
         <Button variant="unstyled" size="auto" type="button" onClick={onContinue} disabled={submitting || count === 0 || !!saleMessage} className="mt-4 w-full rounded-xl bg-primary px-4 py-3 font-semibold text-on-primary disabled:opacity-50">{submitting ? 'Đang kiểm tra…' : 'Tiếp tục'}</Button>
         <p className="mt-2 text-center text-xs text-on-surface-variant">Vé được giữ trong 5 phút sau khi bạn xác nhận thông tin.</p>
       </div>

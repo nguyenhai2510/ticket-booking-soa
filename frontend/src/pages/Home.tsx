@@ -145,7 +145,7 @@ export default function Home() {
                   </div>
                 )}
                 {/* Date Badge */}
-                <div className="absolute top-3 right-3 bg-surface/90 backdrop-blur-sm px-2.5 py-1 rounded-lg text-primary font-label-sm text-label-sm shadow-sm flex flex-col items-center border border-outline-variant/50 z-10">
+                <div className="absolute top-3 right-3 bg-surface/90 backdrop-blur-sm px-2.5 py-1 rounded-lg text-brand-ink font-label-sm text-label-sm shadow-sm flex flex-col items-center border border-outline-variant/50 z-10">
                   <span className="font-bold text-lg leading-none">{day}</span>
                   <span className="uppercase text-[9px] tracking-wide font-bold">{month}</span>
                 </div>
@@ -154,7 +154,7 @@ export default function Home() {
               {/* Event Content */}
               <div className="p-card-padding flex flex-col flex-grow gap-3">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-h3 text-h3 text-on-surface font-bold line-clamp-2 group-hover:text-primary transition-colors">
+                  <h3 className="font-h3 text-h3 text-on-surface font-bold line-clamp-2 group-hover:text-brand-ink transition-colors">
                     <a href={`/events/${ev.id}`} onClick={e => e.stopPropagation()} className="focus-visible:outline-2 focus-visible:outline-primary">{ev.title}</a>
                   </h3>
                 </div>
@@ -179,14 +179,14 @@ export default function Home() {
                 <div className="mt-4 pt-4 border-t border-outline-variant flex items-center justify-between">
                   <div className="flex flex-col">
                     <span className="text-[10px] text-on-surface-variant uppercase font-semibold">Giá vé từ</span>
-                    <span className="font-h3 text-h3 font-bold text-primary">{priceText}</span>
+                    <span className="font-h3 text-h3 font-bold text-brand-ink">{priceText}</span>
                   </div>
                   <Button variant="unstyled" size="auto"
                     onClick={(e) => {
                       e.stopPropagation();
                       navigate(`/events/${ev.id}`);
                     }}
-                    className="px-4 py-2 rounded-lg border border-primary text-primary font-label-md text-label-md hover:bg-primary hover:text-on-primary transition-colors active:scale-95 duration-100"
+                    className="px-4 py-2 rounded-lg border border-primary text-brand-ink font-label-md text-label-md hover:bg-primary hover:text-on-primary transition-colors active:scale-95 duration-100"
                   >
                     Chi tiết
                   </Button>
@@ -207,7 +207,7 @@ export default function Home() {
           {/* Brand & Search */}
           <div className="flex items-center gap-inline-gap lg:gap-8 flex-grow md:flex-grow-0">
             <a
-              className="font-h2 text-h2 font-bold text-primary flex items-center gap-2 mr-4"
+              className="font-h2 text-h2 font-bold text-brand-ink flex items-center gap-2 mr-4"
               href="#"
               onClick={(e) => { e.preventDefault(); navigate('/'); }}
             >
@@ -234,8 +234,8 @@ export default function Home() {
               onClick={(e) => { e.preventDefault(); setSelectedCategory('All'); }}
               className={`font-label-md text-label-md px-2 py-1 rounded-md transition-colors cursor-pointer ${
                 selectedCategory === 'All'
-                  ? 'text-primary border-b-2 border-primary font-bold'
-                  : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
+                  ? 'text-brand-ink border-b-2 border-primary font-bold'
+                  : 'text-on-surface-variant hover:text-brand-ink hover:bg-surface-container-low'
               }`}
             >
               Khám phá
@@ -244,8 +244,8 @@ export default function Home() {
               onClick={(e) => { e.preventDefault(); setSelectedCategory('Music'); }}
               className={`font-label-md text-label-md px-2 py-1 rounded-md transition-colors cursor-pointer ${
                 selectedCategory === 'Music'
-                  ? 'text-primary border-b-2 border-primary font-bold'
-                  : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
+                  ? 'text-brand-ink border-b-2 border-primary font-bold'
+                  : 'text-on-surface-variant hover:text-brand-ink hover:bg-surface-container-low'
               }`}
             >
               Âm nhạc
@@ -254,8 +254,8 @@ export default function Home() {
               onClick={(e) => { e.preventDefault(); setSelectedCategory('Sports'); }}
               className={`font-label-md text-label-md px-2 py-1 rounded-md transition-colors cursor-pointer ${
                 selectedCategory === 'Sports'
-                  ? 'text-primary border-b-2 border-primary font-bold'
-                  : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
+                  ? 'text-brand-ink border-b-2 border-primary font-bold'
+                  : 'text-on-surface-variant hover:text-brand-ink hover:bg-surface-container-low'
               }`}
             >
               Thể thao
@@ -275,7 +275,7 @@ export default function Home() {
                 <div className="flex items-center gap-2">
                   <Button variant="unstyled" size="auto" aria-label="Đơn của tôi"
                     onClick={() => navigate('/profile')}
-                    className="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-full transition-colors active:scale-95 duration-100"
+                    className="p-2 text-on-surface-variant hover:text-brand-ink hover:bg-surface-container-low rounded-full transition-colors active:scale-95 duration-100"
                   >
                     <span className="material-symbols-outlined">shopping_cart</span>
                   </Button>
@@ -298,7 +298,7 @@ export default function Home() {
               <div className="flex items-center gap-2">
                 <Button variant="unstyled" size="auto"
                   onClick={() => navigate('/login')}
-                  className="px-4 py-2 rounded-lg text-primary border border-primary hover:bg-surface-container-low font-label-md text-label-md transition-colors"
+                  className="px-4 py-2 rounded-lg text-brand-ink border border-primary hover:bg-surface-container-low font-label-md text-label-md transition-colors"
                 >
                   Đăng nhập
                 </Button>
@@ -394,7 +394,7 @@ export default function Home() {
               className={`whitespace-nowrap px-4 py-2 rounded-full font-label-sm text-label-sm transition-colors flex items-center gap-1 ${
                 selectedCategory === 'All'
                   ? 'bg-primary text-on-primary border border-primary'
-                  : 'bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:border-primary hover:text-primary'
+                  : 'bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:border-primary hover:text-brand-ink'
               }`}
             >
               Tất cả
@@ -405,7 +405,7 @@ export default function Home() {
               className={`whitespace-nowrap px-4 py-2 rounded-full font-label-sm text-label-sm transition-colors flex items-center gap-1 ${
                 selectedCategory === category.id
                   ? 'bg-primary text-on-primary border border-primary'
-                  : 'bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:border-primary hover:text-primary'
+                  : 'bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:border-primary hover:text-brand-ink'
               }`}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[16px]">{category.icon}</span> {category.label}
@@ -425,7 +425,7 @@ export default function Home() {
         <div className="max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex flex-col items-center md:items-start gap-2">
             <span className="font-h3 text-h3 text-on-surface flex items-center gap-2 font-bold">
-              {brand.hasLogo ? <img src={brandImage('logo', brand.version)} className="h-8 w-8 object-contain" alt="" /> : <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>}
+              {brand.hasLogo ? <img src={brandImage('logo', brand.version)} className="h-8 w-8 object-contain" alt="" /> : <span className="material-symbols-outlined text-brand-ink" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>}
               {brand.siteName}
             </span>
             <p className="text-on-surface-variant font-body-sm text-body-sm">© 2026 {brand.siteName}. Bảo lưu mọi quyền.</p>

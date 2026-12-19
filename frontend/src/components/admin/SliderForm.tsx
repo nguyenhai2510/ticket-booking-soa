@@ -118,7 +118,7 @@ const SliderForm: React.FC<SliderFormProps> = ({ initialData, onSubmit, onCancel
             id="isActive"
             type="checkbox"
             {...register('isActive')}
-            className="w-4 h-4 text-primary bg-background border-input rounded focus:ring-primary"
+            className="w-4 h-4 text-brand-ink bg-background border-input rounded focus:ring-primary"
           />
           <Label htmlFor="isActive" className="cursor-pointer">Kích hoạt hiển thị</Label>
         </div>

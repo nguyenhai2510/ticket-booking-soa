@@ -121,7 +121,7 @@ export default function Profile() {
           {/* Brand */}
           <div className="flex items-center gap-inline-gap lg:gap-8">
             <a
-              className="font-h2 text-h2 font-bold text-primary flex items-center gap-2 mr-4 cursor-pointer"
+              className="font-h2 text-h2 font-bold text-brand-ink flex items-center gap-2 mr-4 cursor-pointer"
               href="/"
             >
               <BrandIcon />
@@ -131,8 +131,8 @@ export default function Profile() {
 
           {/* Navigation Links */}
           <nav className="hidden md:flex items-center gap-inline-gap lg:gap-6">
-            <a href="/" className="font-label-md text-label-md text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1 rounded-md transition-colors cursor-pointer">Khám phá</a>
-            <a href="/" className="font-label-md text-label-md text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1 rounded-md transition-colors cursor-pointer">Sự kiện</a>
+            <a href="/" className="font-label-md text-label-md text-on-surface-variant hover:text-brand-ink hover:bg-surface-container-low px-3 py-1 rounded-md transition-colors cursor-pointer">Khám phá</a>
+            <a href="/" className="font-label-md text-label-md text-on-surface-variant hover:text-brand-ink hover:bg-surface-container-low px-3 py-1 rounded-md transition-colors cursor-pointer">Sự kiện</a>
           </nav>
 
           {/* Actions */}
@@ -176,7 +176,7 @@ export default function Profile() {
                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGCqEHhsyu61P0bSptPMsjiaRNuKURx44ic-SI3VpM4xb0uf1AMal_Jvs1xn92EcdwsasaAFPyCVBztg0PhkzNSnUxp_logdTbUSgxIh_99NxidRUME9DTnlPdV5W9PJ5UqtPNv02IJcnXqPlMtGsaPceQxkeQm9RFo3fwxTMMsrsqk1kCE25PDHcr9COZxVN5BKuADYF4aseXXUctUrmCeA9o55C0_2aGnMSUzYnLNRkptPs5sMwEo28Nq71m8pZKlnNnBlLbBA"
               />
             </div>
-            <h2 className="font-h3 text-h3 text-primary text-center font-bold">{username}</h2>
+            <h2 className="font-h3 text-h3 text-brand-ink text-center font-bold">{username}</h2>
             <p className="mt-2 text-center break-all">{account?.email}</p>
             {account && (account.emailVerified ?
               <p className="mt-2 text-center text-green-700">Email đã xác minh</p> :
@@ -199,7 +199,7 @@ export default function Profile() {
                 <div className="my-2 border-t border-outline-variant/40" />
                 <a
                   href="/admin"
-                  className="flex items-center gap-3 px-4 py-3 bg-primary-container/30 text-primary rounded-lg font-bold hover:bg-primary-container/60 transition-all duration-200 cursor-pointer"
+                  className="flex items-center gap-3 px-4 py-3 bg-surface-container-low text-brand-ink rounded-lg font-bold hover:bg-surface-container-high transition-all duration-200 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>
                     admin_panel_settings
@@ -224,7 +224,7 @@ export default function Profile() {
                 onClick={() => setActiveTab('upcoming')}
                 className={`px-4 py-1.5 rounded-lg font-label-md text-label-md font-semibold transition-all ${
                   activeTab === 'upcoming'
-                    ? 'bg-surface-container-lowest text-primary shadow-sm'
+                    ? 'bg-surface-container-lowest text-brand-ink shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
@@ -234,7 +234,7 @@ export default function Profile() {
                 onClick={() => setActiveTab('past')}
                 className={`px-4 py-1.5 rounded-lg font-label-md text-label-md font-semibold transition-all ${
                   activeTab === 'past'
-                    ? 'bg-surface-container-lowest text-primary shadow-sm'
+                    ? 'bg-surface-container-lowest text-brand-ink shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
@@ -266,10 +266,10 @@ export default function Profile() {
                       </div>
                       <div className="p-card-padding flex flex-col flex-grow justify-center gap-3">
                         <div className="flex justify-between items-start mb-1 gap-4">
-                          <h3 className="font-h3 text-h3 text-on-surface group-hover:text-primary font-bold transition-colors text-lg line-clamp-1">
+                          <h3 className="font-h3 text-h3 text-on-surface group-hover:text-brand-ink font-bold transition-colors text-lg line-clamp-1">
                             {event?.title || 'Đang tải thông tin...'}
                           </h3>
-                          <span className="bg-primary/10 text-primary px-3 py-1 rounded-full font-label-sm text-label-sm whitespace-nowrap font-bold">
+                          <span className="bg-primary/10 text-brand-ink px-3 py-1 rounded-full font-label-sm text-label-sm whitespace-nowrap font-bold">
                             {bookingLabel(b.status)}
                           </span>
                         </div>
@@ -293,7 +293,7 @@ export default function Profile() {
                           )}
                           <div className="flex items-center gap-2 text-on-surface-variant">
                             <span className="material-symbols-outlined text-[16px]">payments</span>
-                            <span className="font-body-sm text-body-sm font-semibold text-primary">Tổng tiền: {formatCurrency(b.totalAmount)}</span>
+                            <span className="font-body-sm text-body-sm font-semibold text-brand-ink">Tổng tiền: {formatCurrency(b.totalAmount)}</span>
                           </div>
                         </div>
 
@@ -306,7 +306,7 @@ export default function Profile() {
                           </div>
                           <Button variant="unstyled" size="auto"
                             onClick={() => navigate(`/checkout/${b.id}`)}
-                            className="text-primary font-label-md text-label-md font-bold hover:underline flex items-center gap-1 cursor-pointer"
+                            className="text-brand-ink font-label-md text-label-md font-bold hover:underline flex items-center gap-1 cursor-pointer"
                           >
                             Chi tiết hoá đơn <span className="material-symbols-outlined text-sm">arrow_forward</span>
                           </Button>
@@ -349,7 +349,7 @@ export default function Profile() {
                       </div>
                       <div className="p-card-padding flex flex-col flex-grow justify-center gap-3">
                         <div className="flex justify-between items-start mb-1 gap-4">
-                          <h3 className="font-h3 text-h3 text-on-surface group-hover:text-primary font-bold transition-colors text-lg line-clamp-1 line-through decoration-outline">
+                          <h3 className="font-h3 text-h3 text-on-surface group-hover:text-brand-ink font-bold transition-colors text-lg line-clamp-1 line-through decoration-outline">
                             {event?.title || 'Đang tải thông tin...'}
                           </h3>
                           <span className="bg-surface-container-highest text-on-surface-variant px-3 py-1 rounded-full font-label-sm text-label-sm whitespace-nowrap font-bold">
@@ -376,7 +376,7 @@ export default function Profile() {
                           )}
                           <div className="flex items-center gap-2 text-on-surface-variant">
                             <span className="material-symbols-outlined text-[16px]">payments</span>
-                            <span className="font-body-sm text-body-sm font-semibold text-primary">Tổng tiền: {formatCurrency(b.totalAmount)}</span>
+                            <span className="font-body-sm text-body-sm font-semibold text-brand-ink">Tổng tiền: {formatCurrency(b.totalAmount)}</span>
                           </div>
                         </div>
 
@@ -389,7 +389,7 @@ export default function Profile() {
                           </div>
                           <Button variant="unstyled" size="auto"
                             onClick={() => navigate(`/checkout/${b.id}`)}
-                            className="text-primary font-label-md text-label-md font-bold hover:underline flex items-center gap-1 cursor-pointer"
+                            className="text-brand-ink font-label-md text-label-md font-bold hover:underline flex items-center gap-1 cursor-pointer"
                           >
                             Chi tiết hoá đơn <span className="material-symbols-outlined text-sm">arrow_forward</span>
                           </Button>

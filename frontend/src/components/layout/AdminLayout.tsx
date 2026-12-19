@@ -21,7 +21,7 @@ export default function AdminLayout() {
   const title = items.find(item => location.pathname === `/admin/${item.path}`)?.label || 'Quản trị';
   return <div className="flex h-screen w-full flex-col overflow-hidden bg-background text-on-background md:flex-row">
     <aside className="z-40 flex w-full shrink-0 flex-col border-b border-outline-variant bg-surface-container-low p-2 md:h-screen md:w-64 md:border-b-0 md:border-r md:p-4">
-      <a href="/" className="flex items-center gap-3 px-3 py-3 text-xl font-bold text-primary">
+      <a href="/" className="flex items-center gap-3 px-3 py-3 text-xl font-bold text-brand-ink">
         {brand.hasLogo ? <img className="h-10 w-10 object-contain" src={brandImage('logo', brand.version)} alt="" /> : <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary">✦</span>}{brand.siteName}
       </a>
       <nav aria-label="Quản trị" className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">

@@ -234,14 +234,14 @@ const Users: React.FC = () => {
                       <TableRow key={u.id} className="hover:bg-surface-container-lowest transition-colors group">
                         <TableCell>
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-primary-container/20 text-primary font-bold text-sm flex items-center justify-center flex-shrink-0 border border-outline-variant/30">
+                            <div className="w-10 h-10 rounded-full bg-primary-container/20 text-brand-ink font-bold text-sm flex items-center justify-center flex-shrink-0 border border-outline-variant/30">
                               {getInitials(u.username)}
                             </div>
                             <div>
-                              <p className="font-bold text-sm group-hover:text-primary transition-colors">
+                              <p className="font-bold text-sm group-hover:text-brand-ink transition-colors">
                                 {u.username}
                                 {isSelf && (
-                                  <span className="ml-2 text-[10px] font-semibold text-primary bg-primary-container/40 px-2 py-0.5 rounded-full align-middle">
+                                  <span className="ml-2 text-[10px] font-semibold text-brand-ink bg-surface-container-high px-2 py-0.5 rounded-full align-middle">
                                     Bạn
                                   </span>
                                 )}
@@ -277,10 +277,10 @@ const Users: React.FC = () => {
                         </TableCell>
 
                         <TableCell className="text-right space-x-1">
-                          <Button variant="unstyled" size="auto" onClick={() => void showDetail(u)} className="p-2 text-primary" title="Chi tiết và nhật ký"><span className="material-symbols-outlined">history</span></Button>
+                          <Button variant="unstyled" size="auto" onClick={() => void showDetail(u)} className="p-2 text-brand-ink" title="Chi tiết và nhật ký"><span className="material-symbols-outlined">history</span></Button>
                           <Button variant="unstyled" size="auto"
                             onClick={() => handleEditClick(u)}
-                            className="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/10 rounded-lg transition-all"
+                            className="p-2 text-on-surface-variant hover:text-brand-ink hover:bg-primary/10 rounded-lg transition-all"
                             title="Chỉnh sửa"
                           >
                             <span className="material-symbols-outlined text-lg">edit</span>

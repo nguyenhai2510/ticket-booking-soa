@@ -78,7 +78,7 @@ export default function Register() {
           <div className="text-center mb-stack-gap">
             <h1
               onClick={() => navigate('/')}
-              className="font-h1 text-h1 text-primary cursor-pointer flex items-center justify-center gap-2 font-bold"
+              className="font-h1 text-h1 text-brand-ink cursor-pointer flex items-center justify-center gap-2 font-bold"
             >
               <BrandIcon />
               {brand.siteName}
@@ -140,7 +140,7 @@ export default function Register() {
                     {...register("password")}
                   />
                   <Button variant="unstyled" size="auto"
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-brand-ink transition-colors flex items-center justify-center"
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                   >
@@ -194,7 +194,7 @@ export default function Register() {
                 Đã có tài khoản?
                 <a
                   onClick={() => navigate("/login")}
-                  className="font-label-sm text-label-sm text-primary hover:text-primary-container font-semibold transition-colors ml-1 cursor-pointer"
+                  className="font-label-sm text-label-sm text-brand-ink hover:text-primary-container font-semibold transition-colors ml-1 cursor-pointer"
                 >
                   Đăng nhập ngay
                 </a>

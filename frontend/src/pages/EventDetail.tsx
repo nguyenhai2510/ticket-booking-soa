@@ -226,7 +226,7 @@ export default function EventDetail() {
           {/* Brand */}
           <div className="flex items-center gap-inline-gap lg:gap-8">
             <a
-              className="font-h2 text-h2 font-bold text-primary flex items-center gap-2 mr-4 cursor-pointer"
+              className="font-h2 text-h2 font-bold text-brand-ink flex items-center gap-2 mr-4 cursor-pointer"
               href="/"
             >
               <BrandIcon />
@@ -236,8 +236,8 @@ export default function EventDetail() {
 
           {/* Navigation Links */}
           <nav className="hidden md:flex items-center gap-inline-gap lg:gap-6">
-            <a href="/" className="font-label-md text-label-md text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1 rounded-md transition-colors cursor-pointer">Khám phá</a>
-            <a href="/" className="font-label-md text-label-md text-primary border-b-2 border-primary pb-1 px-3 py-1 rounded-md transition-colors cursor-pointer">Sự kiện</a>
+            <a href="/" className="font-label-md text-label-md text-on-surface-variant hover:text-brand-ink hover:bg-surface-container-low px-3 py-1 rounded-md transition-colors cursor-pointer">Khám phá</a>
+            <a href="/" className="font-label-md text-label-md text-brand-ink border-b-2 border-primary pb-1 px-3 py-1 rounded-md transition-colors cursor-pointer">Sự kiện</a>
           </nav>
 
           {/* Actions */}
@@ -253,7 +253,7 @@ export default function EventDetail() {
                 <div className="flex items-center gap-2">
                   <Button variant="unstyled" size="auto" aria-label="Đơn của tôi"
                     onClick={() => navigate('/profile')}
-                    className="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-full transition-colors"
+                    className="p-2 text-on-surface-variant hover:text-brand-ink hover:bg-surface-container-low rounded-full transition-colors"
                   >
                     <span className="material-symbols-outlined">shopping_cart</span>
                   </Button>
@@ -276,7 +276,7 @@ export default function EventDetail() {
               <div className="flex items-center gap-2">
                 <Button variant="unstyled" size="auto"
                   onClick={() => navigate('/login')}
-                  className="px-4 py-2 rounded-lg text-primary border border-primary hover:bg-surface-container-low font-label-md text-label-md transition-colors"
+                  className="px-4 py-2 rounded-lg text-brand-ink border border-primary hover:bg-surface-container-low font-label-md text-label-md transition-colors"
                 >
                   Đăng nhập
                 </Button>
@@ -314,7 +314,7 @@ export default function EventDetail() {
                 <img alt={event.title} className="w-full h-full object-cover" src={eventImageSrc(event.imageUrl)} onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = '/event-placeholder.svg'; }} />
               ) : (
                 <div className="w-full h-full bg-surface-container flex flex-col items-center justify-center text-on-surface-variant gap-2">
-                  <span className="material-symbols-outlined text-4xl text-primary">event</span>
+                  <span className="material-symbols-outlined text-4xl text-brand-ink">event</span>
                   <span className="text-[12px] uppercase font-semibold">{brand.siteName}</span>
                 </div>
               )}
@@ -351,7 +351,7 @@ export default function EventDetail() {
           <div className="w-full lg:w-[65%] flex flex-col gap-stack-gap">
             {/* Tabs */}
             <div className="border-b border-outline-variant flex gap-6">
-              <Button variant="unstyled" size="auto" className="font-label-md text-label-md text-primary border-b-2 border-primary pb-3 px-1 font-bold">Giới thiệu</Button>
+              <Button variant="unstyled" size="auto" className="font-label-md text-label-md text-brand-ink border-b-2 border-primary pb-3 px-1 font-bold">Giới thiệu</Button>
             </div>
 
             {/* Description Tab Content */}
@@ -361,12 +361,12 @@ export default function EventDetail() {
                 {cleanDescription(event.description) || 'Không có mô tả chi tiết cho sự kiện này. Vui lòng liên hệ ban tổ chức để biết thêm thông tin.'}
               </p>
               {event.contactInfo && <p>Liên hệ: {event.contactInfo}</p>}
-              {event.mapUrl && /^https?:\/\//i.test(event.mapUrl) && <a href={event.mapUrl} target="_blank" rel="noreferrer" className="text-primary underline">Xem bản đồ</a>}
+              {event.mapUrl && /^https?:\/\//i.test(event.mapUrl) && <a href={event.mapUrl} target="_blank" rel="noreferrer" className="text-brand-ink underline">Xem bản đồ</a>}
               {event.terms && <div><h4 className="font-bold">Điều khoản</h4><p className="whitespace-pre-wrap">{event.terms}</p></div>}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
                 <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant flex gap-3">
-                  <span className="material-symbols-outlined text-primary text-[28px]">schedule</span>
+                  <span className="material-symbols-outlined text-brand-ink text-[28px]">schedule</span>
                   <div>
                     <h4 className="font-label-md text-label-md text-on-surface font-semibold mb-0.5">Thời gian tổ chức</h4>
                     <p className="font-body-sm text-body-sm text-on-surface-variant">{formatEventDate(event.eventDate)}</p>
@@ -386,7 +386,7 @@ export default function EventDetail() {
       </main>
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-outline-variant bg-white px-4 py-3 shadow-lg lg:hidden">
-        <div><div className="text-xs text-on-surface-variant">{count ? `${count} vé đã chọn` : 'Giá vé từ'}</div><strong className="text-primary">{formatCurrency(count ? total : (categories.length ? Math.min(...categories.map(c => Number(c.price))) : 0))}</strong></div>
+        <div><div className="text-xs text-on-surface-variant">{count ? `${count} vé đã chọn` : 'Giá vé từ'}</div><strong className="text-brand-ink">{formatCurrency(count ? total : (categories.length ? Math.min(...categories.map(c => Number(c.price))) : 0))}</strong></div>
         <Button variant="unstyled" size="auto" type="button" disabled={!categories.length || !!saleMessage} onClick={() => setSelectionOpen(true)} className="rounded-xl bg-primary px-7 py-3 font-semibold text-on-primary disabled:opacity-50">Chọn vé</Button>
       </div>
 

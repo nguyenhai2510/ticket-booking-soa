@@ -267,16 +267,16 @@ const Events: React.FC = () => {
                                   src={eventImageSrc(evt.imageUrl)}
                                 />
                               ) : (
-                                <div className="w-full h-full bg-primary-container/10 flex items-center justify-center text-primary">
+                                <div className="w-full h-full bg-primary-container/10 flex items-center justify-center text-brand-ink">
                                   <span className="material-symbols-outlined">event</span>
                                 </div>
                               )}
                             </div>
                             <div>
-                              <p className="font-bold text-sm group-hover:text-primary transition-colors">
+                              <p className="font-bold text-sm group-hover:text-brand-ink transition-colors">
                                 {evt.title}
                               </p>
-                              {evt.dataset !== 'REAL' && evt.dataset && <span className="text-xs font-semibold text-primary">{evt.dataset === 'DEMO' ? 'Dữ liệu demo' : 'Sự kiện nghiệm thu'}</span>}
+                              {evt.dataset !== 'REAL' && evt.dataset && <span className="text-xs font-semibold text-brand-ink">{evt.dataset === 'DEMO' ? 'Dữ liệu demo' : 'Sự kiện nghiệm thu'}</span>}
                               <p className="text-xs text-on-surface-variant flex items-center gap-1 mt-0.5">
                                 <span className="material-symbols-outlined text-[14px]">location_on</span>
                                 {evt.location}
@@ -305,7 +305,7 @@ const Events: React.FC = () => {
                           <div className="w-full max-w-[120px] space-y-1">
                             <div className="flex justify-between text-xs font-medium">
                               <span>{stats.sold}/{stats.total}</span>
-                              <span className="text-primary font-bold">{stats.percent}%</span>
+                              <span className="text-brand-ink font-bold">{stats.percent}%</span>
                             </div>
                             <div className="h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
                               <div
@@ -330,11 +330,11 @@ const Events: React.FC = () => {
                         </TableCell>
 
                         <TableCell className="text-right space-x-1">
-                          {evt.publicationStatus !== 'DRAFT' && <Button variant="unstyled" size="auto" onClick={() => setLifecycleEvent(evt)} className="p-2 text-primary" title="Vòng đời và lịch sử"><span className="material-symbols-outlined">manage_history</span></Button>}
+                          {evt.publicationStatus !== 'DRAFT' && <Button variant="unstyled" size="auto" onClick={() => setLifecycleEvent(evt)} className="p-2 text-brand-ink" title="Vòng đời và lịch sử"><span className="material-symbols-outlined">manage_history</span></Button>}
                           <Button variant="unstyled" size="auto"
                             onClick={() => handleEditClick(evt)}
                             disabled={evt.publicationStatus !== 'DRAFT'}
-                            className="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/10 rounded-lg transition-all"
+                            className="p-2 text-on-surface-variant hover:text-brand-ink hover:bg-primary/10 rounded-lg transition-all"
                             title="Chỉnh sửa"
                           >
                             <span className="material-symbols-outlined text-lg">edit</span>

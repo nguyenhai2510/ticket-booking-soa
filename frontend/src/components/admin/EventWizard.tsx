@@ -80,7 +80,7 @@ export default function EventWizard({ initial, onDone, onCancel }: { initial: Ev
   const setTicket = (index: number, values: Partial<Ticket>) => set('tickets', f.tickets.map((t, i) => i === index ? { ...t, ...values } : t));
 
   return <div className="space-y-5">
-    <ol className="flex flex-wrap gap-2 text-xs">{steps.map((name, i) => <li key={name} className={i === step ? 'font-bold text-primary' : 'text-on-surface-variant'}>{i + 1}. {name}</li>)}</ol>
+    <ol className="flex flex-wrap gap-2 text-xs">{steps.map((name, i) => <li key={name} className={i === step ? 'font-bold text-brand-ink' : 'text-on-surface-variant'}>{i + 1}. {name}</li>)}</ol>
     {step === 0 && <div className="space-y-3">{field('title', 'Tên sự kiện')}
       <label className="block space-y-1 text-sm font-semibold">Danh mục<NativeSelect className={inputClass} value={f.category} onChange={e => set('category', e.target.value)}><option value="">Chọn danh mục</option>{eventCategories.map(category => <option key={category.id} value={category.label}>{category.label}</option>)}</NativeSelect></label>
       {text('description', 'Giới thiệu sự kiện')}
@@ -99,7 +99,7 @@ export default function EventWizard({ initial, onDone, onCancel }: { initial: Ev
         <label className="block text-sm">Quyền lợi<Input className={inputClass} value={t.benefits} onChange={e => setTicket(i, { benefits: e.target.value })} /></label>
         <Button variant="unstyled" size="auto" type="button" onClick={() => set('tickets', f.tickets.filter((_, n) => n !== i))} className="text-sm text-red-700">Xóa hạng vé</Button>
       </div>)}
-      <Button variant="unstyled" size="auto" type="button" className="text-sm font-bold text-primary" onClick={() => set('tickets', [...f.tickets, { name: '', price: 100000, totalQuantity: 100, benefits: '' }])}>+ Thêm hạng vé</Button>
+      <Button variant="unstyled" size="auto" type="button" className="text-sm font-bold text-brand-ink" onClick={() => set('tickets', [...f.tickets, { name: '', price: 100000, totalQuantity: 100, benefits: '' }])}>+ Thêm hạng vé</Button>
     </div>}
     {step === 4 && <div className="space-y-2 rounded-xl bg-surface-container-low p-4 text-sm">{preview && <img src={preview} alt="Ảnh sự kiện" className="h-32 rounded object-cover" />}<h3 className="text-lg font-bold">{f.title || 'Chưa có tên'}</h3><p>{f.category} · {f.location}</p><p>{f.eventDate}</p><p className="whitespace-pre-wrap">{f.description}</p><p>Liên hệ: {f.contactInfo || 'Chưa có'}</p><p>Bản đồ: {f.mapUrl || 'Chưa có'}</p><p>Lịch bán: {f.salesStartAt} – {f.salesEndAt}</p><p>Giới hạn: {f.maxTicketsPerOrder} vé / đơn · {f.featured ? 'Nổi bật' : 'Thông thường'}</p><ul>{f.tickets.map((t, i) => <li key={i}>{t.name}: {t.price.toLocaleString('vi-VN')}đ · {t.totalQuantity} vé · {t.benefits}</li>)}</ul><p className="whitespace-pre-wrap">{f.terms}</p></div>}
     <div className="flex flex-wrap justify-between gap-2 border-t border-outline-variant pt-4">

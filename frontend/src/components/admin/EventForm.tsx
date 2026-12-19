@@ -187,7 +187,7 @@ const EventForm: React.FC<EventFormProps> = ({ initialData, onSubmit, onCancel }
       {!isEdit ? (
         <div className="p-4 bg-surface-container rounded-xl space-y-4 border border-outline-variant/30">
           <div className="flex justify-between items-center">
-            <h4 className="text-sm font-bold text-primary flex items-center gap-1.5">
+            <h4 className="text-sm font-bold text-brand-ink flex items-center gap-1.5">
               <span className="material-symbols-outlined text-lg">confirmation_number</span>
               Khởi tạo vé mở bán
             </h4>
