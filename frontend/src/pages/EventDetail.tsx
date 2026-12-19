@@ -1,3 +1,5 @@
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { BrandIcon } from '@/components/BrandIcon';
 import { useBrand } from '@/components/BrandProvider';
 import { userService } from '@/api/userService';
@@ -28,7 +30,7 @@ export default function EventDetail() {
   const [account, setAccount] = useState<User | null>(null);
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
-  
+
   const userId = localStorage.getItem('userId');
 
   const handleLogout = () => {
@@ -204,12 +206,12 @@ export default function EventDetail() {
       <div className="min-h-screen bg-surface flex flex-col items-center justify-center gap-4">
         <span className="material-symbols-outlined text-error text-6xl">event_busy</span>
         <h3 className="font-h3 text-h3 font-bold text-on-surface">Không tìm thấy sự kiện</h3>
-        <button 
+        <Button variant="unstyled" size="auto"
           onClick={() => navigate('/')}
           className="bg-primary text-on-primary font-label-md px-6 py-2.5 rounded-xl hover:bg-primary-container transition-colors shadow-sm active:scale-95 duration-100"
         >
           Quay lại trang chủ
-        </button>
+        </Button>
       </div>
     );
   }
@@ -223,8 +225,8 @@ export default function EventDetail() {
         <div className="max-w-container-max mx-auto w-full flex justify-between items-center">
           {/* Brand */}
           <div className="flex items-center gap-inline-gap lg:gap-8">
-            <a 
-              className="font-h2 text-h2 font-bold text-primary flex items-center gap-2 mr-4 cursor-pointer" 
+            <a
+              className="font-h2 text-h2 font-bold text-primary flex items-center gap-2 mr-4 cursor-pointer"
               href="/"
             >
               <BrandIcon />
@@ -242,48 +244,48 @@ export default function EventDetail() {
           <div className="flex items-center gap-inline-gap">
             {userId ? (
               <>
-                <button 
+                <Button variant="unstyled" size="auto"
                   onClick={() => navigate('/profile')}
                   className="hidden lg:flex items-center justify-center bg-primary text-on-primary font-label-md text-label-md px-4 py-2 rounded-lg hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm active:scale-95 duration-100"
                 >
                   Lịch sử mua vé
-                </button>
+                </Button>
                 <div className="flex items-center gap-2">
-                  <button aria-label="Đơn của tôi"
+                  <Button variant="unstyled" size="auto" aria-label="Đơn của tôi"
                     onClick={() => navigate('/profile')}
                     className="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-full transition-colors"
                   >
                     <span className="material-symbols-outlined">shopping_cart</span>
-                  </button>
-                  <button 
+                  </Button>
+                  <Button variant="unstyled" size="auto"
                     onClick={handleLogout}
                     title="Đăng xuất"
                     className="p-2 text-on-surface-variant hover:text-error hover:bg-surface-container-low rounded-full transition-colors"
                   >
                     <span className="material-symbols-outlined">logout</span>
-                  </button>
-                  <button aria-label="Hồ sơ của tôi"
+                  </Button>
+                  <Button variant="unstyled" size="auto" aria-label="Hồ sơ của tôi"
                     onClick={() => navigate('/profile')}
                     className="ml-2 w-8 h-8 rounded-full overflow-hidden border border-outline-variant hover:border-primary transition-colors"
                   >
                     <span className="material-symbols-outlined" aria-hidden="true">account_circle</span>
-                  </button>
+                  </Button>
                 </div>
               </>
             ) : (
               <div className="flex items-center gap-2">
-                <button 
+                <Button variant="unstyled" size="auto"
                   onClick={() => navigate('/login')}
                   className="px-4 py-2 rounded-lg text-primary border border-primary hover:bg-surface-container-low font-label-md text-label-md transition-colors"
                 >
                   Đăng nhập
-                </button>
-                <button 
+                </Button>
+                <Button variant="unstyled" size="auto"
                   onClick={() => navigate('/register')}
                   className="px-4 py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-colors font-label-md text-label-md shadow-sm"
                 >
                   Đăng ký
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -292,13 +294,13 @@ export default function EventDetail() {
 
       {/* Main Content */}
       <main className="flex-grow w-full max-w-container-max mx-auto pb-28 lg:pb-section-padding">
-        
+
         {/* Cover Banner Section */}
         <div className="relative w-full h-[320px] md:h-[420px] overflow-hidden bg-on-background flex items-center justify-center">
           {/* Blurred Background cover */}
           {event.imageUrl ? (
-            <div 
-              className="absolute inset-0 w-full h-full bg-center bg-cover opacity-35 blur-md scale-110" 
+            <div
+              className="absolute inset-0 w-full h-full bg-center bg-cover opacity-35 blur-md scale-110"
               style={{ backgroundImage: `url('${eventImageSrc(event.imageUrl)}')` }}
             ></div>
           ) : (
@@ -344,12 +346,12 @@ export default function EventDetail() {
 
         {/* 2-Column Details & Sticky Booking box */}
         <div className="flex flex-col lg:flex-row gap-gutter mt-8 px-gutter">
-          
+
           {/* Left Column - Details */}
           <div className="w-full lg:w-[65%] flex flex-col gap-stack-gap">
             {/* Tabs */}
             <div className="border-b border-outline-variant flex gap-6">
-              <button className="font-label-md text-label-md text-primary border-b-2 border-primary pb-3 px-1 font-bold">Giới thiệu</button>
+              <Button variant="unstyled" size="auto" className="font-label-md text-label-md text-primary border-b-2 border-primary pb-3 px-1 font-bold">Giới thiệu</Button>
             </div>
 
             {/* Description Tab Content */}
@@ -361,7 +363,7 @@ export default function EventDetail() {
               {event.contactInfo && <p>Liên hệ: {event.contactInfo}</p>}
               {event.mapUrl && /^https?:\/\//i.test(event.mapUrl) && <a href={event.mapUrl} target="_blank" rel="noreferrer" className="text-primary underline">Xem bản đồ</a>}
               {event.terms && <div><h4 className="font-bold">Điều khoản</h4><p className="whitespace-pre-wrap">{event.terms}</p></div>}
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
                 <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant flex gap-3">
                   <span className="material-symbols-outlined text-primary text-[28px]">schedule</span>
@@ -385,7 +387,7 @@ export default function EventDetail() {
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-outline-variant bg-white px-4 py-3 shadow-lg lg:hidden">
         <div><div className="text-xs text-on-surface-variant">{count ? `${count} vé đã chọn` : 'Giá vé từ'}</div><strong className="text-primary">{formatCurrency(count ? total : (categories.length ? Math.min(...categories.map(c => Number(c.price))) : 0))}</strong></div>
-        <button type="button" disabled={!categories.length || !!saleMessage} onClick={() => setSelectionOpen(true)} className="rounded-xl bg-primary px-7 py-3 font-semibold text-on-primary disabled:opacity-50">Chọn vé</button>
+        <Button variant="unstyled" size="auto" type="button" disabled={!categories.length || !!saleMessage} onClick={() => setSelectionOpen(true)} className="rounded-xl bg-primary px-7 py-3 font-semibold text-on-primary disabled:opacity-50">Chọn vé</Button>
       </div>
 
       <Dialog open={selectionOpen} onOpenChange={setSelectionOpen}>
@@ -401,16 +403,16 @@ export default function EventDetail() {
             <DialogTitle className="text-xl font-bold">Xác nhận thông tin đặt vé</DialogTitle>
             <DialogDescription className="mt-1 text-sm text-on-surface-variant">Kiểm tra thông tin trước khi giữ vé trong 5 phút.</DialogDescription>
             <form onSubmit={handleBook} className="mt-5 flex flex-col gap-4">
-              <label className="text-sm font-semibold">Họ và tên<input required maxLength={120} autoComplete="name" value={contactName} onChange={e => setContactName(e.target.value)} className="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 font-normal" /></label>
-              <label className="text-sm font-semibold">Email đã xác minh<input readOnly value={account?.email ?? ''} type="email" className="mt-1 block w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 font-normal" /></label>
-              <label className="text-sm font-semibold">Số điện thoại<input required type="tel" autoComplete="tel" minLength={8} maxLength={25} value={contactPhone} onChange={e => setContactPhone(e.target.value)} className="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 font-normal" /></label>
+              <label className="text-sm font-semibold">Họ và tên<Input required maxLength={120} autoComplete="name" value={contactName} onChange={e => setContactName(e.target.value)} className="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 font-normal" /></label>
+              <label className="text-sm font-semibold">Email đã xác minh<Input readOnly value={account?.email ?? ''} type="email" className="mt-1 block w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 font-normal" /></label>
+              <label className="text-sm font-semibold">Số điện thoại<Input required type="tel" autoComplete="tel" minLength={8} maxLength={25} value={contactPhone} onChange={e => setContactPhone(e.target.value)} className="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 font-normal" /></label>
               <div className="rounded-xl bg-surface-container-low p-4 text-sm">
                 <h3 className="font-semibold">{event.title}</h3>
                 {lineItems.map(line => <div key={line.category.id} className="mt-2 flex justify-between gap-3"><span>{line.category.name} × {line.quantity}</span><span>{formatCurrency(line.subtotal)}</span></div>)}
                 <div className="mt-3 flex justify-between border-t border-outline-variant pt-3 font-bold"><span>Tổng tạm tính</span><span>{formatCurrency(total)}</span></div>
               </div>
               <p className="text-xs text-on-surface-variant">Giá và tình trạng vé được kiểm tra lại khi xác nhận; không có phụ phí.</p>
-              <div className="flex gap-3"><button type="button" disabled={submitting} onClick={() => setConfirmationOpen(false)} className="flex-1 rounded-xl border border-outline-variant px-4 py-3">Quay lại</button><button type="submit" disabled={submitting} className="flex-1 rounded-xl bg-primary px-4 py-3 font-semibold text-on-primary disabled:opacity-50">{submitting ? 'Đang giữ vé…' : 'Xác nhận và giữ vé'}</button></div>
+              <div className="flex gap-3"><Button variant="unstyled" size="auto" type="button" disabled={submitting} onClick={() => setConfirmationOpen(false)} className="flex-1 rounded-xl border border-outline-variant px-4 py-3">Quay lại</Button><Button variant="unstyled" size="auto" type="submit" disabled={submitting} className="flex-1 rounded-xl bg-primary px-4 py-3 font-semibold text-on-primary disabled:opacity-50">{submitting ? 'Đang giữ vé…' : 'Xác nhận và giữ vé'}</Button></div>
             </form>
           </DialogContent>
       </Dialog>

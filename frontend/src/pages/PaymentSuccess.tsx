@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { bookingService, type Booking } from '@/api/bookingService';
@@ -49,7 +50,7 @@ export default function PaymentSuccess() {
         <div className="mt-5 rounded-xl bg-surface-container-low p-4 text-sm"><p className="break-all">Mã đơn: <strong>{booking.id}</strong></p><p className="mt-2">Tổng tiền: <strong>{formatCurrency(Number(booking.totalAmount))}</strong></p></div>
         <IssuedTickets bookingId={booking.id} eventId={booking.eventId} />
         {localStorage.getItem('userRole') === 'ADMIN' && <div className="mt-5">
-          <button type="button" disabled={sending} onClick={() => void resend()} className="rounded-xl border border-outline-variant px-5 py-3 disabled:opacity-50">{sending ? 'Đang xử lý…' : 'Gửi lại email xác nhận'}</button>
+          <Button variant="unstyled" size="auto" type="button" disabled={sending} onClick={() => void resend()} className="rounded-xl border border-outline-variant px-5 py-3 disabled:opacity-50">{sending ? 'Đang xử lý…' : 'Gửi lại email xác nhận'}</Button>
           {mailNotice && <p role="status" className="mt-2 text-sm">{mailNotice}</p>}
         </div>}
       </> : <p>Đang kiểm tra trạng thái đơn…</p>}

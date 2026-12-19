@@ -1,3 +1,5 @@
+import { Input } from '@/components/ui/input';
+
 import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -125,7 +127,7 @@ const Sliders: React.FC = () => {
                 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg">
                   search
                 </span>
-                <input
+                <Input
                   className="w-full pl-9 pr-4 py-2.5 bg-background border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-xs"
                   placeholder="Tìm kiếm tiêu đề slide..."
                   type="text"
@@ -216,20 +218,20 @@ const Sliders: React.FC = () => {
                       </TableCell>
 
                       <TableCell className="text-right space-x-1">
-                        <button
+                        <Button variant="unstyled" size="auto"
                           onClick={() => handleEditClick(slide)}
                           className="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/10 rounded-lg transition-all"
                           title="Chỉnh sửa"
                         >
                           <span className="material-symbols-outlined text-lg">edit</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button variant="unstyled" size="auto"
                           onClick={() => handleDeleteClick(slide)}
                           className="p-2 text-on-surface-variant hover:text-error hover:bg-error/10 rounded-lg transition-all"
                           title="Xóa"
                         >
                           <span className="material-symbols-outlined text-lg">delete</span>
-                        </button>
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}

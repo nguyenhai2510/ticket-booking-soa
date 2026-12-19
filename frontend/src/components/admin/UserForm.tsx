@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -79,14 +80,14 @@ const UserForm: React.FC<UserFormProps> = ({ initialData, onSubmit, onCancel }) 
 
       <div className="space-y-1">
         <Label htmlFor="role">Vai trò *</Label>
-        <select
+        <NativeSelect
           id="role"
           {...register('role')}
           className="w-full h-10 px-3 py-2 bg-background border border-input rounded-md text-sm outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all cursor-pointer"
         >
           <option value="USER">Người dùng (USER)</option>
           <option value="ADMIN">Quản trị viên (ADMIN)</option>
-        </select>
+        </NativeSelect>
         {errors.role && <p className="text-xs text-error font-medium">{errors.role.message}</p>}
       </div>
 

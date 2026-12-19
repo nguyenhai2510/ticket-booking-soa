@@ -1,3 +1,5 @@
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -69,7 +71,7 @@ const EventForm: React.FC<EventFormProps> = ({ initialData, onSubmit, onCancel }
     control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<EventFormValues>({
+  } = useForm<z.input<typeof eventFormSchema>, unknown, EventFormValues>({
     resolver: zodResolver(eventFormSchema),
     defaultValues: {
       title: initialData?.title || '',
@@ -150,7 +152,7 @@ const EventForm: React.FC<EventFormProps> = ({ initialData, onSubmit, onCancel }
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1">
           <Label htmlFor="category">Thể loại *</Label>
-          <select
+          <NativeSelect
             id="category"
             {...register('category')}
             className="w-full h-10 px-3 bg-background border border-input rounded-md text-sm outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
@@ -159,7 +161,7 @@ const EventForm: React.FC<EventFormProps> = ({ initialData, onSubmit, onCancel }
             <option value="Music">Âm nhạc</option>
             <option value="Comedy">Hài kịch</option>
             <option value="Sports">Thể thao</option>
-          </select>
+          </NativeSelect>
           {errors.category && <p className="text-xs text-error font-medium">{errors.category.message}</p>}
         </div>
 
@@ -172,7 +174,7 @@ const EventForm: React.FC<EventFormProps> = ({ initialData, onSubmit, onCancel }
 
       <div className="space-y-1">
         <Label htmlFor="description">Mô tả sự kiện</Label>
-        <textarea
+        <Textarea
           id="description"
           {...register('description')}
           rows={3}
@@ -249,14 +251,14 @@ const EventForm: React.FC<EventFormProps> = ({ initialData, onSubmit, onCancel }
                 </div>
 
                 {fields.length > 1 && (
-                  <button
+                  <Button variant="unstyled" size="auto"
                     type="button"
                     onClick={() => remove(index)}
                     className="p-2 mb-0.5 text-on-surface-variant hover:text-error hover:bg-error/10 rounded-lg transition-all"
                     title="Xóa hạng vé"
                   >
                     <span className="material-symbols-outlined text-lg">delete</span>
-                  </button>
+                  </Button>
                 )}
               </div>
             ))}

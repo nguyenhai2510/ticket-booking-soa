@@ -1,3 +1,5 @@
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -167,7 +169,7 @@ const Users: React.FC = () => {
                 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg">
                   search
                 </span>
-                <input
+                <Input
                   className="w-full pl-9 pr-4 py-2.5 bg-background border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-xs"
                   placeholder="Tìm theo mã, tên đăng nhập hoặc email..."
                   type="text"
@@ -175,7 +177,7 @@ const Users: React.FC = () => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
-              <select
+              <NativeSelect
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value as 'ALL' | 'USER' | 'ADMIN')}
                 className="px-3 py-2.5 bg-background border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-xs cursor-pointer"
@@ -183,8 +185,8 @@ const Users: React.FC = () => {
                 <option value="ALL">Tất cả vai trò</option>
                 <option value="ADMIN">Quản trị viên</option>
                 <option value="USER">Người dùng</option>
-              </select>
-              <select aria-label="Trạng thái tài khoản" value={lockFilter} onChange={e => setLockFilter(e.target.value as 'ALL' | 'LOCKED' | 'ACTIVE')} className="px-3 py-2.5 bg-background border border-outline-variant rounded-lg text-xs"><option value="ALL">Mọi trạng thái</option><option value="ACTIVE">Hoạt động</option><option value="LOCKED">Đã khóa</option></select>
+              </NativeSelect>
+              <NativeSelect aria-label="Trạng thái tài khoản" value={lockFilter} onChange={e => setLockFilter(e.target.value as 'ALL' | 'LOCKED' | 'ACTIVE')} className="px-3 py-2.5 bg-background border border-outline-variant rounded-lg text-xs"><option value="ALL">Mọi trạng thái</option><option value="ACTIVE">Hoạt động</option><option value="LOCKED">Đã khóa</option></NativeSelect>
               <Button onClick={handleCreateClick} className="gap-2 font-bold px-5 py-2.5">
                 <span className="material-symbols-outlined text-lg">add</span>
                 Thêm người dùng
@@ -275,15 +277,15 @@ const Users: React.FC = () => {
                         </TableCell>
 
                         <TableCell className="text-right space-x-1">
-                          <button onClick={() => void showDetail(u)} className="p-2 text-primary" title="Chi tiết và nhật ký"><span className="material-symbols-outlined">history</span></button>
-                          <button
+                          <Button variant="unstyled" size="auto" onClick={() => void showDetail(u)} className="p-2 text-primary" title="Chi tiết và nhật ký"><span className="material-symbols-outlined">history</span></Button>
+                          <Button variant="unstyled" size="auto"
                             onClick={() => handleEditClick(u)}
                             className="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/10 rounded-lg transition-all"
                             title="Chỉnh sửa"
                           >
                             <span className="material-symbols-outlined text-lg">edit</span>
-                          </button>
-                          <button
+                          </Button>
+                          <Button variant="unstyled" size="auto"
                             onClick={() => handleDeleteClick(u)}
                             disabled={isSelf}
                             className={`p-2 rounded-lg transition-all ${
@@ -294,7 +296,7 @@ const Users: React.FC = () => {
                             title={isSelf ? 'Không thể khóa chính bạn' : u.locked ? 'Mở khóa' : 'Khóa'}
                           >
                             <span className="material-symbols-outlined text-lg">{u.locked ? 'lock_open' : 'lock'}</span>
-                          </button>
+                          </Button>
                         </TableCell>
                       </TableRow>
                     );

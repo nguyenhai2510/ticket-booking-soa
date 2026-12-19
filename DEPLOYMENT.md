@@ -2,7 +2,31 @@
 
 ### Thương hiệu và banner · 11.2
 
-Trước khi sử dụng chức năng thương hiệu, chạy `event-service/migrations/2026-12-21-branding.sql` trên `db_event`; migration tạo cấu hình mặc định và bảng banner, có thể chạy lại. Sao lưu `db_event` bao gồm cấu hình, banner và ảnh logo/favicon lưu trong database. Ảnh tải lên tối đa 5 MB mỗi ảnh, hai ảnh cùng yêu cầu tối đa 11 MB; hệ thống xác thực nội dung ảnh và lưu PNG. ADMIN có thể sửa tại `/admin/branding`; người xem tải lại để nhận cấu hình mới. Thay đổi banner lưu phía máy chủ, không chuyển tự động banner cũ trong localStorage của từng trình duyệt. Trang chia sẻ hiện có metadata phía client; các trình thu thập không chạy JavaScript có thể chỉ thấy metadata mặc định, cần giải pháp dựng HTML phía server khi triển khai 11.3/12 nếu cần xem trước theo từng sự kiện.
+Trước khi sử dụng chức năng thương hiệu, chạy `event-service/migrations/2026-12-21-branding.sql` trên `db_event`; migration tạo cấu hình mặc định và bảng banner, có thể chạy lại. Sao lưu `db_event` bao gồm cấu hình, banner và ảnh logo/favicon lưu trong database. Ảnh tải lên tối đa 5 MB mỗi ảnh, hai ảnh cùng yêu cầu tối đa 11 MB; hệ thống xác thực nội dung ảnh và lưu PNG. ADMIN có thể sửa tại `/admin/branding`; người xem tải lại để nhận cấu hình mới. Thay đổi banner lưu phía máy chủ, không chuyển tự động banner cũ trong localStorage của từng trình duyệt. Metadata sự kiện cho trình thu thập không chạy JavaScript cần chạy share-server và cấu hình proxy như dưới đây.
+
+### Metadata khi chia sẻ sự kiện
+
+Chạy Node.js 22.13+ trên máy frontend. Sau khi build, chép `frontend/share-server.mjs` tới `/var/www/share-server.mjs` và `frontend/dist/` tới `/var/www/frontend/`. Tạo service systemd dưới đây, thay domain bằng origin HTTPS thật (không có đường dẫn), dùng người dùng ít quyền có thể đọc hai đường dẫn đó:
+
+```ini
+[Unit]
+Description=EventPass event sharing HTML
+After=network.target
+
+[Service]
+User=www-data
+Environment=EVENTPASS_PUBLIC_ORIGIN=https://eventpass.io.vn
+Environment=EVENTPASS_GATEWAY_ORIGIN=http://127.0.0.1:8080
+Environment=EVENTPASS_INDEX_HTML=/var/www/frontend/index.html
+Environment=EVENTPASS_SHARE_PORT=4174
+ExecStart=/usr/bin/node /var/www/share-server.mjs
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Lưu tại `/etc/systemd/system/eventpass-share.service`, chạy `sudo systemctl daemon-reload` và `sudo systemctl enable --now eventpass-share`. Share-server chỉ nghe localhost; mỗi yêu cầu `/events/<UUID>` lấy dữ liệu công khai qua Gateway và trả HTML SPA với metadata đã escape. Nó trả 404 cho bản nháp/không tồn tại, 503 nếu không truy cập được API. Không dựa vào header Host để tạo URL. Cần restart service sau mỗi lần cập nhật `dist/index.html` hoặc script, vì template được đọc lúc khởi động. Ảnh cần URL HTTPS công khai; Vite dev server và static hosting không có proxy này chỉ cung cấp metadata mặc định cho bot. Kiểm tra `curl -s https://<domain>/events/<UUID>`, URL ảnh và công cụ xem trước của nền tảng chia sẻ sau khi cấu hình HTTPS ở Sprint 12.
 
 ### Thông tin liên hệ khi đặt vé · 9.1
 
@@ -131,6 +155,11 @@ sudo apt update && sudo apt install caddy -y
        # 1. Chuyển tiếp API về Gateway
        handle /api/* {
            reverse_proxy localhost:8080
+       }
+
+       # HTML sự kiện chứa metadata server-side; asset vẫn do file_server phục vụ.
+       handle /events/* {
+           reverse_proxy 127.0.0.1:4174
        }
 
        # 2. Phục vụ file tĩnh Frontend

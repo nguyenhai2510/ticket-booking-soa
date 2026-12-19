@@ -1,3 +1,5 @@
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import { useEffect, useState } from 'react';
 import axiosClient from '@/api/axiosClient';
 import { eventService, type Event } from '@/api/eventService';
@@ -58,10 +60,10 @@ export default function Dashboard() {
   return <div className="space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-bold">Báo cáo tổng quan</h1><p>Doanh thu theo giao dịch khớp đầu tiên của đơn đã xác nhận.</p></div><Button onClick={() => void download()} disabled={!report || loading || exporting}>{exporting ? 'Đang xuất…' : 'Xuất CSV'}</Button></div>
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <label className="grid gap-1">Loại dữ liệu<select className="rounded border p-2" value={dataset} onChange={e => { setDataset(e.target.value as Dataset); setEventId(''); }}><option value="REAL">Chính thức</option><option value="DEMO">Demo</option><option value="ACCEPTANCE">Nghiệm thu</option></select></label>
-      <label className="grid gap-1">Sự kiện<select className="rounded border p-2" value={eventId} onChange={e => setEventId(e.target.value)}><option value="">Tất cả sự kiện</option>{events.filter(e => (e.dataset || 'REAL') === dataset).map(e => <option key={e.id} value={e.id}>{e.title}</option>)}</select></label>
-      <label className="grid gap-1">Từ ngày<input className="rounded border p-2" type="date" value={from} onChange={e => setFrom(e.target.value)} /></label>
-      <label className="grid gap-1">Đến ngày<input className="rounded border p-2" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
+      <label className="grid gap-1">Loại dữ liệu<NativeSelect className="rounded border p-2" value={dataset} onChange={e => { setDataset(e.target.value as Dataset); setEventId(''); }}><option value="REAL">Chính thức</option><option value="DEMO">Demo</option><option value="ACCEPTANCE">Nghiệm thu</option></NativeSelect></label>
+      <label className="grid gap-1">Sự kiện<NativeSelect className="rounded border p-2" value={eventId} onChange={e => setEventId(e.target.value)}><option value="">Tất cả sự kiện</option>{events.filter(e => (e.dataset || 'REAL') === dataset).map(e => <option key={e.id} value={e.id}>{e.title}</option>)}</NativeSelect></label>
+      <label className="grid gap-1">Từ ngày<Input className="rounded border p-2" type="date" value={from} onChange={e => setFrom(e.target.value)} /></label>
+      <label className="grid gap-1">Đến ngày<Input className="rounded border p-2" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
     </div>
     <p className="text-sm">Ngày theo giờ Việt Nam, bao gồm cả ngày kết thúc. Đơn tạo trong kỳ theo ngày đặt; doanh thu theo ngày thanh toán. Tồn và vé giữ là trạng thái hiện tại, không phải lịch sử; vé giữ chỉ gồm đơn RESERVED chưa hết hạn và có thể lệch tạm thời với kho trong lúc đồng bộ.</p>
     {loading && <p role="status">Đang tải báo cáo…</p>}

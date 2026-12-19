@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test:share": "node --test share-server.test.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

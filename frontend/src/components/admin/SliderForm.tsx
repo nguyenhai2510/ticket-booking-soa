@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -42,7 +43,7 @@ const SliderForm: React.FC<SliderFormProps> = ({ initialData, onSubmit, onCancel
     handleSubmit,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<SliderFormValues>({
+  } = useForm<z.input<typeof sliderSchema>, unknown, SliderFormValues>({
     resolver: zodResolver(sliderSchema),
     defaultValues: {
       title: initialData?.title || '',
@@ -68,7 +69,7 @@ const SliderForm: React.FC<SliderFormProps> = ({ initialData, onSubmit, onCancel
       {!isEdit && events.length > 0 && (
         <div className="space-y-1">
           <Label htmlFor="selectEvent">Liên kết nhanh từ sự kiện có sẵn</Label>
-          <select
+          <NativeSelect
             id="selectEvent"
             onChange={(e) => handleEventSelect(e.target.value)}
             defaultValue=""
@@ -80,7 +81,7 @@ const SliderForm: React.FC<SliderFormProps> = ({ initialData, onSubmit, onCancel
                 {evt.title} ({evt.location})
               </option>
             ))}
-          </select>
+          </NativeSelect>
           <p className="text-[10px] text-on-surface-variant/70">
             Hệ thống sẽ tự động điền các thông tin cơ bản từ sự kiện được chọn.
           </p>
@@ -113,7 +114,7 @@ const SliderForm: React.FC<SliderFormProps> = ({ initialData, onSubmit, onCancel
         </div>
 
         <div className="flex items-center gap-2 pt-5">
-          <input
+          <Input
             id="isActive"
             type="checkbox"
             {...register('isActive')}

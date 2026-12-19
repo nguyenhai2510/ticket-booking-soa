@@ -2,7 +2,7 @@
 
 ## 1. Thông tin bàn giao
 
-- Cập nhật 19/12/2026, khoảng 12:45 UTC+07. 11.1 đạt theo giai đoạn API/tích hợp; 11.2 đang làm. Kiểm tra nhánh, commit, trạng thái Git và issue #9/#3 khi bắt đầu phiên mới. 6.4 vẫn còn mở; chưa nghiệm thu tiền thật hay trình duyệt.
+- Cập nhật 19/12/2026, khoảng 13:00 UTC+07. 11.1 đạt theo giai đoạn API/tích hợp; 11.2 chờ người dùng duyệt giao diện. Kiểm tra nhánh, commit, trạng thái Git và issue #9/#3 khi bắt đầu phiên mới. 6.4 vẫn còn mở; chưa nghiệm thu tiền thật hay trình duyệt.
 
 ## 2. Cách bắt đầu phiên mới
 
@@ -18,7 +18,7 @@
 ## 4. Công việc đã thực hiện
 
 - **11.1 đạt API/tích hợp theo giai đoạn:** dashboard và CSV tách REAL/DEMO/ACCEPTANCE, lọc sự kiện/ngày, đếm một lần đơn CONFIRMED có tiền vào MATCHED, xếp hạng, tồn theo hạng, vé giữ và khoản chờ. Kho lấy từ API Event; khoản chưa liên kết hiển thị riêng toàn hệ thống. CSV tạo lại theo cùng bộ lọc; dữ liệu thay đổi giữa hai lượt có thể làm kết quả khác. Tồn và vé giữ là ảnh chụp hiện tại, không có giao dịch phân tán giữa Event và Booking. Xem `docs/SDD.md`.
-- **11.2 đang làm:** Event có migration thương hiệu/banner; ADMIN xem trước, xác nhận, sửa theo phiên bản và tải ảnh; lưu nhật ký mỗi lần, trang công khai lấy cấu hình/chính sách/banner từ API. Bổ sung theme, favicon, logo, giảm chuyển động, menu quản trị mobile, policy, một số component dùng chung và ảnh thay thế. Còn rà soát chuẩn hóa UI toàn dự án; metadata sự kiện phía client chưa bảo đảm cho bot không chạy JavaScript. Chưa đóng 11.2. Migration `event-service/migrations/2026-12-21-branding.sql` mới chạy trên DB thử; banner cũ localStorage không tự chuyển. Xem `DEPLOYMENT.md`.
+- **11.2 chờ người dùng duyệt giao diện:** Event có migration thương hiệu/banner; ADMIN xem trước, xác nhận, sửa theo phiên bản và tải ảnh; lưu nhật ký mỗi lần, trang công khai lấy cấu hình/chính sách/banner từ API. Bổ sung theme, favicon, logo, giảm chuyển động, menu quản trị mobile, policy và ảnh thay thế; các trang chuyển button, input, select, textarea sang component dùng chung. `frontend/share-server.mjs` trả HTML có metadata sự kiện cho bot không chạy JavaScript; cần cấu hình Node/Caddy trong `DEPLOYMENT.md`, chưa chạy trên môi trường triển khai. Chưa đóng 11.2 trước khi chủ dự án duyệt. Migration `event-service/migrations/2026-12-21-branding.sql` mới chạy trên DB thử; banner cũ localStorage không tự chuyển.
 
 - 10.4: bộ nạp chỉ thêm bảy sự kiện demo nhiều trạng thái, poster và bản nháp nghiệm thu riêng; không ghi đơn/giao dịch giả. Nạp lại không sửa các mẫu đã có hay tồn, collision rollback. `dataset` trên Event và đơn để Sprint 11 tách báo cáo; vé/giao dịch đã liên kết suy theo đơn, chưa liên kết chưa phân loại. Hai migration mới bắt buộc, mới áp dụng DB thử; [hướng dẫn](docs/DEMO-DATA.md). Nhãn demo không ngăn chuyển khoản thật: cần môi trường demo tách biệt.
 
@@ -40,7 +40,7 @@
 ## 5. Kiểm thử và nghiệm thu
 
 - 11.1: 83 test Booking không lỗi, 6 ca liên dịch vụ opt-in bỏ qua; sau thay đổi cuối kiểm thử báo cáo PostgreSQL/MockMvc và Feign với Event HTTP giả lập đều đạt, frontend lint/build đạt. Kiểm đơn ba vé/350.000, giao dịch lặp, quyền, bộ lọc, phân loại, tồn, CSV và tên chứa công thức. Chưa kiểm Event thật qua Eureka, toàn luồng Gateway, browser hay tiền thật. Container `eventpass-test-postgres` đã khởi động cho bài thử.
-- 11.2: Event 20 test không lỗi, 1 bỏ qua trước khi bổ sung audit; hai test branding chạy lại sau sửa cuối đạt, migration thử chạy lặp, frontend lint/build đạt. Kiểm phân quyền, ảnh/logo/favicon, phiên bản cũ, xác nhận, nhật ký và CRUD banner. Chưa kiểm Gateway, browser, mobile, khôi phục hoặc metadata bot. Typecheck riêng còn lỗi cấu hình và các module cũ; build Vite không chứng minh typecheck đạt.
+- 11.2: Event 20 test không lỗi, 1 bỏ qua sau sửa audit; migration thử chạy lặp. Frontend lint, typecheck, build và 5 test HTTP share-server đạt, kiểm HTML Vite build không chạy JS, metadata escape, ảnh, bản nháp, lỗi API. Kiểm phân quyền, ảnh/logo/favicon, phiên bản cũ, xác nhận, nhật ký và CRUD banner. Chưa kiểm Gateway thật, Caddy/HTTPS, browser, mobile hay khôi phục.
 
 - 10.4: Event 18 test PostgreSQL thử đạt, test seed và API chạy lại sau thay đổi cuối; kiểm nạp lại, giữ nguyên chỉnh sửa/tồn, rollback collision và nhãn chỉ đọc. Booking 81 test, 6 opt-in bỏ qua, không lỗi; API tạo đơn chụp nhãn từ Event giả lập. Migration chạy lặp, frontend lint/build đạt. Chưa thử Gateway, browser, SePay hay tiền thật; không coi nhãn là bằng chứng tiền giả.
 
@@ -66,7 +66,7 @@
 
 ## 7. Bước tiếp theo đề xuất
 
-1. Tiếp tục hoàn thiện 11.2 theo [plan.md](plan.md), rà soát component và giao diện còn lại, giải quyết metadata chia sẻ cho bot không chạy JavaScript; kiểm thử API/tích hợp, chỉ đánh dấu đạt khi đủ tiêu chí và cập nhật #9/#3. Kiểm thử trình duyệt tại Sprint 12, khôi phục thương hiệu ở 11.4.
+1. Chuẩn bị môi trường xem giao diện và mời chủ dự án duyệt 11.2; sửa theo phản hồi, sau đó cập nhật #9/#3. Kiểm thử trình duyệt tại Sprint 12, kiểm metadata sau cấu hình Caddy/HTTPS, khôi phục thương hiệu ở 11.4.
 2. Chuẩn bị dữ liệu, tài khoản dịch vụ và lịch khôi phục/kiểm thử thực tế cho Sprint 12; không tự dùng dịch vụ trả phí.
 
 ## 8. Trạng thái workspace và môi trường

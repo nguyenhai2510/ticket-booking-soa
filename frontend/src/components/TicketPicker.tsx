@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import type { TicketCategory } from '@/api/eventService';
 import { formatCurrency } from '@/lib/format';
 
@@ -32,16 +33,16 @@ export function TicketPicker({ categories, quantities, limit, total, count, subm
               <span className="font-bold text-primary">{formatCurrency(Number(category.price))}</span>
             </div>
             <div className="mt-3 flex items-center justify-end gap-3">
-              <button type="button" aria-label={`Giảm số vé ${category.name}`} disabled={quantity === 0} onClick={() => decrement(category)} className="h-10 w-10 rounded-full border border-outline-variant text-xl disabled:opacity-40">−</button>
+              <Button variant="unstyled" size="auto" type="button" aria-label={`Giảm số vé ${category.name}`} disabled={quantity === 0} onClick={() => decrement(category)} className="h-10 w-10 rounded-full border border-outline-variant text-xl disabled:opacity-40">−</Button>
               <span aria-live="polite" className="w-7 text-center font-semibold">{quantity}</span>
-              <button type="button" aria-label={`Tăng số vé ${category.name}`} disabled={!!saleMessage || quantity >= available || count >= limit} onClick={() => increment(category)} className="h-10 w-10 rounded-full border border-outline-variant text-xl disabled:opacity-40">+</button>
+              <Button variant="unstyled" size="auto" type="button" aria-label={`Tăng số vé ${category.name}`} disabled={!!saleMessage || quantity >= available || count >= limit} onClick={() => increment(category)} className="h-10 w-10 rounded-full border border-outline-variant text-xl disabled:opacity-40">+</Button>
             </div>
           </div>
         );
       })}
       <div className="border-t border-outline-variant pt-4">
         <div className="flex justify-between gap-4"><span>Tổng tạm tính · {count} vé</span><strong className="text-xl text-primary">{formatCurrency(total)}</strong></div>
-        <button type="button" onClick={onContinue} disabled={submitting || count === 0 || !!saleMessage} className="mt-4 w-full rounded-xl bg-primary px-4 py-3 font-semibold text-on-primary disabled:opacity-50">{submitting ? 'Đang kiểm tra…' : 'Tiếp tục'}</button>
+        <Button variant="unstyled" size="auto" type="button" onClick={onContinue} disabled={submitting || count === 0 || !!saleMessage} className="mt-4 w-full rounded-xl bg-primary px-4 py-3 font-semibold text-on-primary disabled:opacity-50">{submitting ? 'Đang kiểm tra…' : 'Tiếp tục'}</Button>
         <p className="mt-2 text-center text-xs text-on-surface-variant">Vé được giữ trong 5 phút sau khi bạn xác nhận thông tin.</p>
       </div>
     </div>

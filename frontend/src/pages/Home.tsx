@@ -1,3 +1,5 @@
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { useBrand } from '@/components/BrandProvider';
 import { brandImage } from '@/api/brandService';
 import { sliderService, type Slide } from '@/api/sliderService';
@@ -14,11 +16,11 @@ export default function Home() {
   const [banners, setBanners] = useState<Slide[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   // States for search and filter
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
-  
+
   const userId = localStorage.getItem('userId');
 
   const handleLogout = () => {
@@ -60,18 +62,18 @@ export default function Home() {
   // Filter events based on search query and selected category
   const filteredEvents = useMemo(() => {
     return events.filter((ev) => {
-      const matchesSearch = 
+      const matchesSearch =
         ev.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (ev.description && ev.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
         ev.location.toLowerCase().includes(searchQuery.toLowerCase());
-      
+
       if (selectedCategory === 'All') return matchesSearch;
 
       if (ev.category) {
         const mapping: Record<string, string> = { Music: 'Âm nhạc', Sports: 'Thể thao', Comedy: 'Hài kịch', Other: 'Khác' };
         return matchesSearch && ev.category === mapping[selectedCategory];
       }
-      
+
       const titleLower = ev.title.toLowerCase();
       const descLower = (ev.description || '').toLowerCase();
 
@@ -88,7 +90,7 @@ export default function Home() {
       if (descLower.includes('[category: other]')) {
         return matchesSearch && selectedCategory === 'Other';
       }
-      
+
       // 2. Fallback to keyword heuristics
       if (selectedCategory === 'Music') {
         return matchesSearch && (titleLower.includes('music') || titleLower.includes('concert') || titleLower.includes('festival') || titleLower.includes('nhạc') || descLower.includes('nhạc') || descLower.includes('ca sĩ'));
@@ -99,7 +101,7 @@ export default function Home() {
       if (selectedCategory === 'Sports') {
         return matchesSearch && (titleLower.includes('sports') || titleLower.includes('football') || titleLower.includes('bóng đá') || titleLower.includes('thể thao'));
       }
-      
+
       return matchesSearch;
     });
   }, [events, searchQuery, selectedCategory]);
@@ -125,12 +127,12 @@ export default function Home() {
         <div className="py-16 text-center max-w-md mx-auto space-y-4 bg-surface-container-low border border-outline-variant p-8 rounded-2xl">
           <span className="material-symbols-outlined text-error text-5xl">error</span>
           <p className="text-on-surface font-label-md">{error}</p>
-          <button 
+          <Button variant="unstyled" size="auto"
             onClick={() => window.location.reload()}
             className="w-full bg-primary text-on-primary font-label-md px-4 py-2 rounded-xl hover:bg-primary-container transition-colors shadow-sm active:scale-95 duration-100"
           >
             Thử lại
-          </button>
+          </Button>
         </div>
       );
     }
@@ -152,7 +154,7 @@ export default function Home() {
           const minPrice = categories.length > 0
             ? Math.min(...categories.map((c) => Number(c.price)))
             : null;
-          
+
           const priceText = minPrice === null
             ? 'Chưa có giá'
             : minPrice === 0
@@ -166,17 +168,17 @@ export default function Home() {
           const formattedTime = dateObj.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 
           return (
-            <article 
-              key={ev.id} 
+            <article
+              key={ev.id}
               onClick={() => navigate(`/events/${ev.id}`)}
               className="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm hover:shadow-md hover:border-primary/50 transition-all duration-200 overflow-hidden flex flex-col group h-full cursor-pointer"
             >
               {/* Event Cover */}
               <div className="relative h-48 w-full overflow-hidden">
                 {ev.imageUrl ? (
-                  <img 
-                    alt={ev.title} 
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                  <img
+                    alt={ev.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     src={eventImageSrc(ev.imageUrl)}
                     onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = '/event-placeholder.svg'; }}
                   />
@@ -200,7 +202,7 @@ export default function Home() {
                     <a href={`/events/${ev.id}`} onClick={e => e.stopPropagation()} className="focus-visible:outline-2 focus-visible:outline-primary">{ev.title}</a>
                   </h3>
                 </div>
-                
+
                 {ev.description && (
                   <p className="text-on-surface-variant text-body-sm line-clamp-2">
                     {cleanDescription(ev.description)}
@@ -223,7 +225,7 @@ export default function Home() {
                     <span className="text-[10px] text-on-surface-variant uppercase font-semibold">Giá vé từ</span>
                     <span className="font-h3 text-h3 font-bold text-primary">{priceText}</span>
                   </div>
-                  <button 
+                  <Button variant="unstyled" size="auto"
                     onClick={(e) => {
                       e.stopPropagation();
                       navigate(`/events/${ev.id}`);
@@ -231,7 +233,7 @@ export default function Home() {
                     className="px-4 py-2 rounded-lg border border-primary text-primary font-label-md text-label-md hover:bg-primary hover:text-on-primary transition-colors active:scale-95 duration-100"
                   >
                     Chi tiết
-                  </button>
+                  </Button>
                 </div>
               </div>
             </article>
@@ -248,20 +250,20 @@ export default function Home() {
         <div className="max-w-container-max mx-auto w-full flex justify-between items-center">
           {/* Brand & Search */}
           <div className="flex items-center gap-inline-gap lg:gap-8 flex-grow md:flex-grow-0">
-            <a 
-              className="font-h2 text-h2 font-bold text-primary flex items-center gap-2 mr-4" 
+            <a
+              className="font-h2 text-h2 font-bold text-primary flex items-center gap-2 mr-4"
               href="#"
               onClick={(e) => { e.preventDefault(); navigate('/'); }}
             >
               {brand.hasLogo ? <img src={brandImage('logo', brand.version)} className="h-9 w-9 object-contain" alt="" /> : <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>}
               {brand.siteName}
             </a>
-            
+
             {/* Search Input */}
             <div className="hidden md:flex items-center bg-surface-container-low rounded-full px-4 py-1.5 border border-outline-variant focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all w-64 lg:w-96">
               <span className="material-symbols-outlined text-on-surface-variant mr-2">search</span>
-              <input 
-                className="bg-transparent border-none outline-none text-body-sm w-full placeholder-on-surface-variant text-on-surface focus:ring-0 p-0" 
+              <Input
+                className="bg-transparent border-none outline-none text-body-sm w-full placeholder-on-surface-variant text-on-surface focus:ring-0 p-0"
                 aria-label="Tìm kiếm sự kiện hoặc địa điểm" placeholder="Tìm kiếm sự kiện, địa điểm..."
                 type="text"
                 value={searchQuery}
@@ -272,84 +274,84 @@ export default function Home() {
 
           {/* Navigation Links */}
           <nav className="hidden md:flex items-center gap-inline-gap lg:gap-6">
-            <button type="button"
-              onClick={(e) => { e.preventDefault(); setSelectedCategory('All'); }} 
+            <Button variant="unstyled" size="auto" type="button"
+              onClick={(e) => { e.preventDefault(); setSelectedCategory('All'); }}
               className={`font-label-md text-label-md px-2 py-1 rounded-md transition-colors cursor-pointer ${
-                selectedCategory === 'All' 
-                  ? 'text-primary border-b-2 border-primary font-bold' 
+                selectedCategory === 'All'
+                  ? 'text-primary border-b-2 border-primary font-bold'
                   : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
               }`}
             >
               Khám phá
-            </button>
-            <button type="button"
+            </Button>
+            <Button variant="unstyled" size="auto" type="button"
               onClick={(e) => { e.preventDefault(); setSelectedCategory('Music'); }}
               className={`font-label-md text-label-md px-2 py-1 rounded-md transition-colors cursor-pointer ${
-                selectedCategory === 'Music' 
-                  ? 'text-primary border-b-2 border-primary font-bold' 
+                selectedCategory === 'Music'
+                  ? 'text-primary border-b-2 border-primary font-bold'
                   : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
               }`}
             >
               Âm nhạc
-            </button>
-            <button type="button"
+            </Button>
+            <Button variant="unstyled" size="auto" type="button"
               onClick={(e) => { e.preventDefault(); setSelectedCategory('Sports'); }}
               className={`font-label-md text-label-md px-2 py-1 rounded-md transition-colors cursor-pointer ${
-                selectedCategory === 'Sports' 
-                  ? 'text-primary border-b-2 border-primary font-bold' 
+                selectedCategory === 'Sports'
+                  ? 'text-primary border-b-2 border-primary font-bold'
                   : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
               }`}
             >
               Thể thao
-            </button>
+            </Button>
           </nav>
 
           {/* Actions */}
           <div className="flex items-center gap-inline-gap">
             {userId ? (
               <>
-                <button 
+                <Button variant="unstyled" size="auto"
                   onClick={() => navigate('/profile')}
                   className="hidden lg:flex items-center justify-center bg-primary text-on-primary font-label-md text-label-md px-4 py-2 rounded-lg hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm active:scale-95 duration-100"
                 >
                   Lịch sử mua vé
-                </button>
+                </Button>
                 <div className="flex items-center gap-2">
-                  <button aria-label="Đơn của tôi"
+                  <Button variant="unstyled" size="auto" aria-label="Đơn của tôi"
                     onClick={() => navigate('/profile')}
                     className="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-full transition-colors active:scale-95 duration-100"
                   >
                     <span className="material-symbols-outlined">shopping_cart</span>
-                  </button>
-                  <button 
+                  </Button>
+                  <Button variant="unstyled" size="auto"
                     onClick={handleLogout}
                     title="Đăng xuất"
                     className="p-2 text-on-surface-variant hover:text-error hover:bg-surface-container-low rounded-full transition-colors active:scale-95 duration-100"
                   >
                     <span className="material-symbols-outlined">logout</span>
-                  </button>
-                  <button aria-label="Hồ sơ của tôi"
+                  </Button>
+                  <Button variant="unstyled" size="auto" aria-label="Hồ sơ của tôi"
                     onClick={() => navigate('/profile')}
                     className="ml-2 w-8 h-8 rounded-full overflow-hidden border border-outline-variant hover:border-primary transition-colors active:scale-95 duration-100"
                   >
                     <span className="material-symbols-outlined" aria-hidden="true">account_circle</span>
-                  </button>
+                  </Button>
                 </div>
               </>
             ) : (
               <div className="flex items-center gap-2">
-                <button 
+                <Button variant="unstyled" size="auto"
                   onClick={() => navigate('/login')}
                   className="px-4 py-2 rounded-lg text-primary border border-primary hover:bg-surface-container-low font-label-md text-label-md transition-colors"
                 >
                   Đăng nhập
-                </button>
-                <button 
+                </Button>
+                <Button variant="unstyled" size="auto"
                   onClick={() => navigate('/register')}
                   className="px-4 py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-colors font-label-md text-label-md shadow-sm"
                 >
                   Đăng ký
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -358,12 +360,12 @@ export default function Home() {
 
       {/* Main Content */}
       <main className="flex-grow pt-24 pb-section-padding px-gutter max-w-container-max mx-auto w-full flex flex-col gap-section-padding">
-        
+
         {/* Mobile Search Bar */}
         <div className="flex md:hidden items-center bg-surface-container-low rounded-full px-4 py-2.5 border border-outline-variant focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all w-full mb-4">
           <span className="material-symbols-outlined text-on-surface-variant mr-2">search</span>
-          <input 
-            className="bg-transparent border-none outline-none text-body-sm w-full placeholder-on-surface-variant text-on-surface focus:ring-0 p-0" 
+          <Input
+            className="bg-transparent border-none outline-none text-body-sm w-full placeholder-on-surface-variant text-on-surface focus:ring-0 p-0"
             aria-label="Tìm kiếm sự kiện hoặc địa điểm" placeholder="Tìm kiếm sự kiện, địa điểm..."
             type="text"
             value={searchQuery}
@@ -379,9 +381,9 @@ export default function Home() {
             {/* Background Image */}
             <div className="absolute inset-0 w-full h-full">
               {featuredEvent.imageUrl ? (
-                <img 
-                  alt={featuredEvent.title} 
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
+                <img
+                  alt={featuredEvent.title}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   src={eventImageSrc(featuredEvent.imageUrl)}
                   onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = '/event-placeholder.svg'; }}
                 />
@@ -408,13 +410,13 @@ export default function Home() {
                 </p>
               )}
               <div className="flex flex-wrap gap-4 items-center">
-                <button 
+                <Button variant="unstyled" size="auto"
                   onClick={() => navigate(`/events/${featuredEvent.id}`)}
                   className="bg-primary text-on-primary font-label-md text-label-md px-8 py-3 rounded-xl hover:bg-primary-container transition-all shadow-md hover:shadow-lg active:scale-95 duration-100 flex items-center gap-2"
                 >
                   <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>
                   Đặt vé ngay
-                </button>
+                </Button>
                 <div className="flex items-center gap-2 text-surface-container-highest font-label-sm text-label-sm">
                   <span className="material-symbols-outlined text-[18px]">calendar_today</span>
                   <span>{formatEventDate(featuredEvent.eventDate)}</span>
@@ -430,7 +432,7 @@ export default function Home() {
             {selectedCategory === 'All' ? 'Tất cả Sự kiện' : selectedCategory === 'Music' ? 'Sự kiện Âm nhạc' : selectedCategory === 'Sports' ? 'Giải đấu Thể thao' : 'Hài kịch đặc sắc'}
           </h2>
           <div className="flex w-full md:w-auto overflow-x-auto pb-2 md:pb-0 gap-2 hide-scrollbar">
-            <button 
+            <Button variant="unstyled" size="auto"
               onClick={() => setSelectedCategory('All')}
               className={`whitespace-nowrap px-4 py-2 rounded-full font-label-sm text-label-sm transition-colors flex items-center gap-1 ${
                 selectedCategory === 'All'
@@ -439,8 +441,8 @@ export default function Home() {
               }`}
             >
               Tất cả
-            </button>
-            <button 
+            </Button>
+            <Button variant="unstyled" size="auto"
               onClick={() => setSelectedCategory('Music')}
               className={`whitespace-nowrap px-4 py-2 rounded-full font-label-sm text-label-sm transition-colors flex items-center gap-1 ${
                 selectedCategory === 'Music'
@@ -449,8 +451,8 @@ export default function Home() {
               }`}
             >
               <span className="material-symbols-outlined text-[16px]">music_note</span> Âm nhạc
-            </button>
-            <button 
+            </Button>
+            <Button variant="unstyled" size="auto"
               onClick={() => setSelectedCategory('Comedy')}
               className={`whitespace-nowrap px-4 py-2 rounded-full font-label-sm text-label-sm transition-colors flex items-center gap-1 ${
                 selectedCategory === 'Comedy'
@@ -459,8 +461,8 @@ export default function Home() {
               }`}
             >
               <span className="material-symbols-outlined text-[16px]">theater_comedy</span> Hài kịch
-            </button>
-            <button 
+            </Button>
+            <Button variant="unstyled" size="auto"
               onClick={() => setSelectedCategory('Sports')}
               className={`whitespace-nowrap px-4 py-2 rounded-full font-label-sm text-label-sm transition-colors flex items-center gap-1 ${
                 selectedCategory === 'Sports'
@@ -469,7 +471,7 @@ export default function Home() {
               }`}
             >
               <span className="material-symbols-outlined text-[16px]">sports_baseball</span> Thể thao
-            </button>
+            </Button>
           </div>
         </section>
 

@@ -1,3 +1,5 @@
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { BrandIcon } from '@/components/BrandIcon';
 import { useBrand } from '@/components/BrandProvider';
 import GoogleButton from "@/components/GoogleButton";
@@ -63,7 +65,7 @@ export default function Login() {
         <div className="w-full max-w-[440px] relative z-10">
           {/* Brand Identity */}
           <div className="text-center mb-stack-gap">
-            <h1 
+            <h1
               onClick={() => navigate('/')}
               className="font-h1 text-h1 text-primary cursor-pointer flex items-center justify-center gap-2 font-bold"
             >
@@ -79,11 +81,11 @@ export default function Login() {
               {/* Tên đăng nhập / Email Input */}
               <div className="flex flex-col gap-2">
                 <label className="font-label-md text-label-md text-on-surface font-semibold" htmlFor="username">Tên đăng nhập hoặc email</label>
-                <input 
+                <Input
                   className={`w-full h-12 px-4 rounded-xl border bg-surface-container-lowest text-on-surface font-body-base text-body-base focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors ${
                     errors.username ? "border-error" : "border-outline-variant"
-                  }`} 
-                  id="username" 
+                  }`}
+                  id="username"
                   placeholder="Nhập tên đăng nhập hoặc email"
                   type="text"
                   disabled={isLoading}
@@ -98,25 +100,25 @@ export default function Login() {
               <div className="flex flex-col gap-2">
                 <label className="font-label-md text-label-md text-on-surface font-semibold" htmlFor="password">Mật khẩu</label>
                 <div className="relative">
-                  <input 
+                  <Input
                     className={`w-full h-12 px-4 pr-12 rounded-xl border bg-surface-container-lowest text-on-surface font-body-base text-body-base focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors ${
                       errors.password ? "border-error" : "border-outline-variant"
-                    }`} 
-                    id="password" 
-                    placeholder="••••••••" 
+                    }`}
+                    id="password"
+                    placeholder="••••••••"
                     type={showPassword ? "text" : "password"}
                     disabled={isLoading}
                     {...register("password")}
                   />
-                  <button 
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center" 
+                  <Button variant="unstyled" size="auto"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center"
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
                       {showPassword ? "visibility" : "visibility_off"}
                     </span>
-                  </button>
+                  </Button>
                 </div>
                 {errors.password && (
                   <span className="text-error text-body-sm font-medium">{errors.password.message}</span>
@@ -126,8 +128,8 @@ export default function Login() {
               {/* Options */}
               <div className="flex items-center justify-between">
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input 
-                    className="w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary bg-surface-container-lowest" 
+                  <Input
+                    className="w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary bg-surface-container-lowest"
                     type="checkbox"
                   />
                   <span className="font-body-sm text-body-sm text-on-surface-variant">Nhớ tài khoản</span>
@@ -136,8 +138,8 @@ export default function Login() {
               </div>
 
               {/* Primary Action */}
-              <button 
-                className="w-full h-12 bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md rounded-xl transition-colors shadow-sm mt-2 flex items-center justify-center font-bold" 
+              <Button variant="unstyled" size="auto"
+                className="w-full h-12 bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md rounded-xl transition-colors shadow-sm mt-2 flex items-center justify-center font-bold"
                 type="submit"
                 disabled={isLoading}
               >
@@ -146,7 +148,7 @@ export default function Login() {
                 ) : (
                   "Đăng nhập"
                 )}
-              </button>
+              </Button>
             </form>
 
             <GoogleButton />
@@ -154,8 +156,8 @@ export default function Login() {
             {/* Sign Up Link */}
             <div className="text-center mt-stack-gap">
               <p className="font-body-sm text-body-sm text-on-surface-variant">
-                Chưa có tài khoản? 
-                <a 
+                Chưa có tài khoản?
+                <a
                   onClick={() => navigate("/register")}
                   className="font-label-sm text-label-sm text-primary hover:text-primary-container font-semibold transition-colors ml-1 cursor-pointer"
                 >

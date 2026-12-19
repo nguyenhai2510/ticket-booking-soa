@@ -1,3 +1,6 @@
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { eventService, type Event } from '@/api/eventService';
@@ -46,19 +49,19 @@ export default function EventLifecycle({ event, onDone }: { event: Event; onDone
       <section className="space-y-3"><h4 className="font-semibold">Sức chứa từng hạng</h4>
         {current.ticketCategories?.map(c => <div className="flex items-center gap-2" key={c.id}>
           <label className="flex-1">{c.name} · Đã giữ/phát: {c.totalQuantity - c.availableQuantity}
-            <input aria-label={`Sức chứa ${c.name}`} className={inputClass} type="number" min="0" value={quantities[c.id] ?? ''} onChange={e => setQuantities(q => ({ ...q, [c.id]: Number(e.target.value) }))} />
-          </label><button type="button" className="rounded border px-3 py-2" disabled={busy} onClick={() => void updateCapacity(c.id)}>Lưu</button>
+            <Input aria-label={`Sức chứa ${c.name}`} className={inputClass} type="number" min="0" value={quantities[c.id] ?? ''} onChange={e => setQuantities(q => ({ ...q, [c.id]: Number(e.target.value) }))} />
+          </label><Button variant="unstyled" size="auto" type="button" className="rounded border px-3 py-2" disabled={busy} onClick={() => void updateCapacity(c.id)}>Lưu</Button>
         </div>)}
       </section>
       <section className="space-y-3 border-t pt-4"><h4 className="font-semibold">Đổi lịch, địa điểm hoặc hủy</h4>
-        <label className="block">Bắt đầu<input className={inputClass} type="datetime-local" value={eventDate} onChange={e => setEventDate(e.target.value)} /></label>
-        <label className="block">Kết thúc<input className={inputClass} type="datetime-local" value={eventEndAt} onChange={e => setEventEndAt(e.target.value)} /></label>
-        <label className="block">Địa điểm<input className={inputClass} value={location} onChange={e => setLocation(e.target.value)} /></label>
-        <label className="block">Bản đồ<input className={inputClass} value={mapUrl} onChange={e => setMapUrl(e.target.value)} /></label>
-        <label className="block">Lý do<textarea className={inputClass} maxLength={1000} value={reason} onChange={e => setReason(e.target.value)} /></label>
-        <label className="flex gap-2"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />Tôi xác nhận thao tác và thông báo cho khách liên quan.</label>
-        <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} className="rounded bg-primary px-3 py-2 text-on-primary" onClick={() => void submit(false)}>Lưu thay đổi</button>
-          <button type="button" disabled={busy} className="rounded border border-red-700 px-3 py-2 text-red-700" onClick={() => void submit(true)}>Hủy sự kiện</button></div>
+        <label className="block">Bắt đầu<Input className={inputClass} type="datetime-local" value={eventDate} onChange={e => setEventDate(e.target.value)} /></label>
+        <label className="block">Kết thúc<Input className={inputClass} type="datetime-local" value={eventEndAt} onChange={e => setEventEndAt(e.target.value)} /></label>
+        <label className="block">Địa điểm<Input className={inputClass} value={location} onChange={e => setLocation(e.target.value)} /></label>
+        <label className="block">Bản đồ<Input className={inputClass} value={mapUrl} onChange={e => setMapUrl(e.target.value)} /></label>
+        <label className="block">Lý do<Textarea className={inputClass} maxLength={1000} value={reason} onChange={e => setReason(e.target.value)} /></label>
+        <label className="flex gap-2"><Input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />Tôi xác nhận thao tác và thông báo cho khách liên quan.</label>
+        <div className="flex flex-wrap gap-2"><Button variant="unstyled" size="auto" type="button" disabled={busy} className="rounded bg-primary px-3 py-2 text-on-primary" onClick={() => void submit(false)}>Lưu thay đổi</Button>
+          <Button variant="unstyled" size="auto" type="button" disabled={busy} className="rounded border border-red-700 px-3 py-2 text-red-700" onClick={() => void submit(true)}>Hủy sự kiện</Button></div>
       </section>
     </>}
     <section className="space-y-2 border-t pt-4"><h4 className="font-semibold">Lịch sử thay đổi</h4>
@@ -66,6 +69,6 @@ export default function EventLifecycle({ event, onDone }: { event: Event; onDone
         <p>{h.created_at} · {h.kind === 'CANCELLED' ? 'Hủy' : 'Thay đổi'} · Người thực hiện: {h.actor_id}</p><p>Lý do: {h.reason}</p>
         {h.kind !== 'CANCELLED' && <><p>Bắt đầu: {h.old_event_date || '—'} → {h.new_event_date || '—'}</p><p>Kết thúc: {h.old_event_end_at || '—'} → {h.new_event_end_at || '—'}</p><p>Địa điểm: {h.old_location || '—'} → {h.new_location || '—'}</p><p>Bản đồ: {h.old_map_url || '—'} → {h.new_map_url || '—'}</p></>}
       </li>)}</ul>}
-    </section><button type="button" className="rounded border px-3 py-2" onClick={onDone}>Đóng</button>
+    </section><Button variant="unstyled" size="auto" type="button" className="rounded border px-3 py-2" onClick={onDone}>Đóng</Button>
   </div>;
 }

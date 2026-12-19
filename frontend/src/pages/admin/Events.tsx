@@ -1,3 +1,5 @@
+import { Input } from '@/components/ui/input';
+
 import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -193,7 +195,7 @@ const Events: React.FC = () => {
                 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg">
                   search
                 </span>
-                <input
+                <Input
                   className="w-full pl-9 pr-4 py-2.5 bg-background border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-xs"
                   placeholder="Tìm sự kiện trong bảng..."
                   type="text"
@@ -252,7 +254,7 @@ const Events: React.FC = () => {
                     const category = getEventCategory(evt);
                     const stats = getTicketStats(evt);
                     const status = getEventStatus(evt);
-                    
+
                     return (
                       <TableRow key={evt.id} className="hover:bg-surface-container-lowest transition-colors group">
                         <TableCell>
@@ -328,23 +330,23 @@ const Events: React.FC = () => {
                         </TableCell>
 
                         <TableCell className="text-right space-x-1">
-                          {evt.publicationStatus !== 'DRAFT' && <button onClick={() => setLifecycleEvent(evt)} className="p-2 text-primary" title="Vòng đời và lịch sử"><span className="material-symbols-outlined">manage_history</span></button>}
-                          <button
+                          {evt.publicationStatus !== 'DRAFT' && <Button variant="unstyled" size="auto" onClick={() => setLifecycleEvent(evt)} className="p-2 text-primary" title="Vòng đời và lịch sử"><span className="material-symbols-outlined">manage_history</span></Button>}
+                          <Button variant="unstyled" size="auto"
                             onClick={() => handleEditClick(evt)}
                             disabled={evt.publicationStatus !== 'DRAFT'}
                             className="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/10 rounded-lg transition-all"
                             title="Chỉnh sửa"
                           >
                             <span className="material-symbols-outlined text-lg">edit</span>
-                          </button>
-                          <button
+                          </Button>
+                          <Button variant="unstyled" size="auto"
                             onClick={() => handleDeleteClick(evt)}
                             disabled={evt.publicationStatus !== 'DRAFT'}
                             className="p-2 text-on-surface-variant hover:text-error hover:bg-error/10 rounded-lg transition-all"
                             title="Xóa"
                           >
                             <span className="material-symbols-outlined text-lg">delete</span>
-                          </button>
+                          </Button>
                         </TableCell>
                       </TableRow>
                     );
@@ -385,7 +387,7 @@ const Events: React.FC = () => {
               Xác nhận xóa sự kiện
             </DialogTitle>
             <DialogDescription className="pt-2">
-              Bạn có chắc chắn muốn xóa sự kiện <strong>"{eventToDelete?.title}"</strong> không? 
+              Bạn có chắc chắn muốn xóa sự kiện <strong>"{eventToDelete?.title}"</strong> không?
               Hành động này sẽ xóa vĩnh viễn sự kiện cùng với tất cả danh mục vé tương ứng khỏi cơ sở dữ liệu.
             </DialogDescription>
           </DialogHeader>

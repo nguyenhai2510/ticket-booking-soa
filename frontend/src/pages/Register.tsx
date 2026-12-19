@@ -1,3 +1,5 @@
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { BrandIcon } from '@/components/BrandIcon';
 import { useBrand } from '@/components/BrandProvider';
 import GoogleButton from "@/components/GoogleButton";
@@ -74,7 +76,7 @@ export default function Register() {
         <div className="w-full max-w-[440px] relative z-10">
           {/* Brand Identity */}
           <div className="text-center mb-stack-gap">
-            <h1 
+            <h1
               onClick={() => navigate('/')}
               className="font-h1 text-h1 text-primary cursor-pointer flex items-center justify-center gap-2 font-bold"
             >
@@ -90,12 +92,12 @@ export default function Register() {
               {/* Username Input */}
               <div className="flex flex-col gap-2">
                 <label className="font-label-md text-label-md text-on-surface font-semibold" htmlFor="username">Tên đăng nhập</label>
-                <input 
+                <Input
                   className={`w-full h-12 px-4 rounded-xl border bg-surface-container-lowest text-on-surface font-body-base text-body-base focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors ${
                     errors.username ? "border-error" : "border-outline-variant"
-                  }`} 
-                  id="username" 
-                  placeholder="Nhập tên đăng nhập" 
+                  }`}
+                  id="username"
+                  placeholder="Nhập tên đăng nhập"
                   type="text"
                   disabled={isLoading}
                   {...register("username")}
@@ -108,12 +110,12 @@ export default function Register() {
               {/* Email Input */}
               <div className="flex flex-col gap-2">
                 <label className="font-label-md text-label-md text-on-surface font-semibold" htmlFor="email">Email</label>
-                <input 
+                <Input
                   className={`w-full h-12 px-4 rounded-xl border bg-surface-container-lowest text-on-surface font-body-base text-body-base focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors ${
                     errors.email ? "border-error" : "border-outline-variant"
-                  }`} 
-                  id="email" 
-                  placeholder="name@example.com" 
+                  }`}
+                  id="email"
+                  placeholder="name@example.com"
                   type="email"
                   disabled={isLoading}
                   {...register("email")}
@@ -127,25 +129,25 @@ export default function Register() {
               <div className="flex flex-col gap-2">
                 <label className="font-label-md text-label-md text-on-surface font-semibold" htmlFor="password">Mật khẩu</label>
                 <div className="relative">
-                  <input 
+                  <Input
                     className={`w-full h-12 px-4 pr-12 rounded-xl border bg-surface-container-lowest text-on-surface font-body-base text-body-base focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors ${
                       errors.password ? "border-error" : "border-outline-variant"
-                    }`} 
-                    id="password" 
-                    placeholder="••••••••" 
+                    }`}
+                    id="password"
+                    placeholder="••••••••"
                     type={showPassword ? "text" : "password"}
                     disabled={isLoading}
                     {...register("password")}
                   />
-                  <button 
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center" 
+                  <Button variant="unstyled" size="auto"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center"
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
                       {showPassword ? "visibility" : "visibility_off"}
                     </span>
-                  </button>
+                  </Button>
                 </div>
                 {errors.password && (
                   <span className="text-error text-body-sm font-medium">{errors.password.message}</span>
@@ -155,12 +157,12 @@ export default function Register() {
               {/* Confirm Password Input */}
               <div className="flex flex-col gap-2">
                 <label className="font-label-md text-label-md text-on-surface font-semibold" htmlFor="confirmPassword">Xác nhận mật khẩu</label>
-                <input 
+                <Input
                   className={`w-full h-12 px-4 rounded-xl border bg-surface-container-lowest text-on-surface font-body-base text-body-base focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors ${
                     errors.confirmPassword ? "border-error" : "border-outline-variant"
-                  }`} 
-                  id="confirmPassword" 
-                  placeholder="••••••••" 
+                  }`}
+                  id="confirmPassword"
+                  placeholder="••••••••"
                   type="password"
                   disabled={isLoading}
                   {...register("confirmPassword")}
@@ -171,8 +173,8 @@ export default function Register() {
               </div>
 
               {/* Primary Action */}
-              <button 
-                className="w-full h-12 bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md rounded-xl transition-colors shadow-sm mt-2 flex items-center justify-center font-bold" 
+              <Button variant="unstyled" size="auto"
+                className="w-full h-12 bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md rounded-xl transition-colors shadow-sm mt-2 flex items-center justify-center font-bold"
                 type="submit"
                 disabled={isLoading}
               >
@@ -181,7 +183,7 @@ export default function Register() {
                 ) : (
                   "Đăng ký tài khoản"
                 )}
-              </button>
+              </Button>
             </form>
 
             <GoogleButton />
@@ -189,8 +191,8 @@ export default function Register() {
             {/* Login Link */}
             <div className="text-center mt-stack-gap">
               <p className="font-body-sm text-body-sm text-on-surface-variant">
-                Đã có tài khoản? 
-                <a 
+                Đã có tài khoản?
+                <a
                   onClick={() => navigate("/login")}
                   className="font-label-sm text-label-sm text-primary hover:text-primary-container font-semibold transition-colors ml-1 cursor-pointer"
                 >
