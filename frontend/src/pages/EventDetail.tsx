@@ -13,6 +13,7 @@ import { getUserId } from '@/hooks/useRequireAuth';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { formatCurrency, formatEventDate, cleanDescription } from '@/lib/format';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { setPageMetadata } from '@/lib/page-metadata';
 import { TicketPicker } from '@/components/TicketPicker';
 import type { User } from '@/api/userService';
 
@@ -45,6 +46,7 @@ export default function EventDetail() {
     const run = async () => {
       try {
         setLoading(true);
+        setEvent(null);
         const data = await eventService.getEventById(id);
         if (!mounted) return;
         setEvent(data);
@@ -70,12 +72,8 @@ export default function EventDetail() {
 
   useEffect(() => {
     if (!event) return;
-    document.title = `${event.title} · ${brand.siteName}`;
-    const title = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
-    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (title) title.content = event.title;
-    if (description) description.content = cleanDescription(event.description || '').slice(0, 160);
-    return () => { document.title = brand.siteName; if (title) title.content = brand.siteName; if (description) description.content = 'Khám phá sự kiện và đặt vé trực tuyến.'; };
+    setPageMetadata(document, window.location.origin, brand.siteName, { ...event, imageUrl: event.imageUrl ? eventImageSrc(event.imageUrl) : null });
+    return () => setPageMetadata(document, window.location.origin, brand.siteName);
   }, [event, brand.siteName]);
 
   const lineItems = useMemo(() => {

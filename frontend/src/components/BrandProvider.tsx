@@ -1,14 +1,13 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { brandImage, brandService, defaultBranding, type Branding } from '@/api/brandService';
 import { brandInk, contrastingText } from '@/lib/brand-colors';
+import { setPageMetadata } from '@/lib/page-metadata';
 const BrandContext = createContext<Branding>(defaultBranding);
 export function BrandProvider({ children }: { children: ReactNode }) {
   const [brand, setBrand] = useState(defaultBranding);
   useEffect(() => { let live = true; brandService.get().then(value => { if (live) setBrand(value); }).catch(() => {}); return () => { live = false; }; }, []);
   useEffect(() => {
-    document.title = brand.siteName;
-    const siteName = document.querySelector<HTMLMetaElement>('meta[property="og:site_name"]');
-    if (siteName) siteName.content = brand.siteName;
+    if (!/^\/events\/[^/]+\/?$/.test(window.location.pathname)) setPageMetadata(document, window.location.origin, brand.siteName);
     const root = document.documentElement; root.style.setProperty('--color-primary', brand.primaryColor);
     root.style.setProperty('--color-brand-ink', brandInk(brand.primaryColor));
     root.style.setProperty('--color-primary-container', brand.primaryColor);

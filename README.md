@@ -86,7 +86,7 @@ Cổng mặc định của frontend là 5173, Gateway 8080 và Eureka 8761.
 
 ## Kiểm thử và tài liệu
 
-Chạy `.\mvnw.cmd test` trong module backend, với PostgreSQL thử khi cần. Frontend dùng `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:categories`, `npm run test:brand` và `npm run test:share`. Sprint 6–11 kiểm thử API và tích hợp với dữ liệu thử. Kiểm thử trình duyệt, Google tương tác và giao dịch thật giá nhỏ thuộc Sprint 12.
+Chạy `.\mvnw.cmd test` trong module backend, với PostgreSQL thử khi cần. Frontend dùng `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:categories`, `npm run test:brand`, `npm run test:metadata` và `npm run test:share`. Sprint 6–11 kiểm thử API và tích hợp với dữ liệu thử. Kiểm thử trình duyệt, Google tương tác và giao dịch thật giá nhỏ thuộc Sprint 12.
 
 | Tài liệu | Nội dung |
 |---|---|
