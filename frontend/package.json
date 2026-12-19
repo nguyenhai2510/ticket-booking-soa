@@ -8,6 +8,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test:share": "node --test share-server.test.mjs",
+    "test:share:live": "node --test share-server.live.test.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

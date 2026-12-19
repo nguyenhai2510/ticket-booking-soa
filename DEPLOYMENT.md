@@ -28,6 +28,16 @@ WantedBy=multi-user.target
 
 Lưu tại `/etc/systemd/system/eventpass-share.service`, chạy `sudo systemctl daemon-reload` và `sudo systemctl enable --now eventpass-share`. Share-server chỉ nghe localhost; mỗi yêu cầu `/events/<UUID>` lấy dữ liệu công khai qua Gateway và trả HTML SPA với metadata đã escape. Nó trả 404 cho bản nháp/không tồn tại, 503 nếu không truy cập được API. Không dựa vào header Host để tạo URL. Cần restart service sau mỗi lần cập nhật `dist/index.html` hoặc script, vì template được đọc lúc khởi động. Ảnh cần URL HTTPS công khai; Vite dev server và static hosting không có proxy này chỉ cung cấp metadata mặc định cho bot. Kiểm tra `curl -s https://<domain>/events/<UUID>`, URL ảnh và công cụ xem trước của nền tảng chia sẻ sau khi cấu hình HTTPS ở Sprint 12.
 
+Để kiểm thử tích hợp chỉ đọc qua Gateway của **môi trường thử có sự kiện công khai**, chạy `npm run build` trong `frontend`, sau đó trên PowerShell:
+
+```powershell
+$env:EVENTPASS_TEST_GATEWAY='http://127.0.0.1:8080'
+$env:EVENTPASS_TEST_PUBLIC_ORIGIN='http://localhost:5173'
+npm run test:share:live
+```
+
+Kiểm thử này tạo share-server tạm và đối chiếu title, tên thương hiệu, URL và HEAD của từng sự kiện trả từ API; nó không kiểm proxy Caddy hay mạng xã hội thật.
+
 ### Thông tin liên hệ khi đặt vé · 9.1
 
 Trước khi chạy Booking Service phiên bản 9.1, chạy

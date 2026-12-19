@@ -40,7 +40,7 @@
 ## 5. Kiểm thử và nghiệm thu
 
 - 11.1: 83 test Booking không lỗi, 6 ca liên dịch vụ opt-in bỏ qua; sau thay đổi cuối kiểm thử báo cáo PostgreSQL/MockMvc và Feign với Event HTTP giả lập đều đạt, frontend lint/build đạt. Kiểm đơn ba vé/350.000, giao dịch lặp, quyền, bộ lọc, phân loại, tồn, CSV và tên chứa công thức. Chưa kiểm Event thật qua Eureka, toàn luồng Gateway, browser hay tiền thật. Container `eventpass-test-postgres` đã khởi động cho bài thử.
-- 11.2: Event 20 test không lỗi, 1 bỏ qua sau sửa audit; migration thử chạy lặp. Frontend lint, typecheck, build và 5 test HTTP share-server đạt, kiểm HTML Vite build không chạy JS, metadata escape, ảnh, bản nháp, lỗi API. Kiểm phân quyền, ảnh/logo/favicon, phiên bản cũ, xác nhận, nhật ký và CRUD banner. Chưa kiểm Gateway thật, Caddy/HTTPS, browser, mobile hay khôi phục.
+- 11.2: Event 20 test không lỗi, 1 bỏ qua sau sửa audit; migration thử chạy lặp. Frontend lint, typecheck, build và 5 test HTTP share-server đạt, kiểm HTML Vite build không chạy JS, metadata escape, ảnh, bản nháp, lỗi API. Kiểm phân quyền, ảnh/logo/favicon, phiên bản cũ, xác nhận, nhật ký và CRUD banner. Test `npm run test:share:live` chỉ đọc qua Gateway/Event/PostgreSQL preview đối chiếu title, tên thương hiệu, URL, HEAD của 6 sự kiện và 404 đạt; hướng dẫn trong DEPLOYMENT.md. Chưa kiểm Caddy/HTTPS, browser, mobile hay khôi phục.
 
 - 10.4: Event 18 test PostgreSQL thử đạt, test seed và API chạy lại sau thay đổi cuối; kiểm nạp lại, giữ nguyên chỉnh sửa/tồn, rollback collision và nhãn chỉ đọc. Booking 81 test, 6 opt-in bỏ qua, không lỗi; API tạo đơn chụp nhãn từ Event giả lập. Migration chạy lặp, frontend lint/build đạt. Chưa thử Gateway, browser, SePay hay tiền thật; không coi nhãn là bằng chứng tiền giả.
 
