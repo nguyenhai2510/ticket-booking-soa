@@ -1,3 +1,4 @@
+import { eventCategories } from '@/lib/event-categories';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -81,7 +82,7 @@ export default function EventWizard({ initial, onDone, onCancel }: { initial: Ev
   return <div className="space-y-5">
     <ol className="flex flex-wrap gap-2 text-xs">{steps.map((name, i) => <li key={name} className={i === step ? 'font-bold text-primary' : 'text-on-surface-variant'}>{i + 1}. {name}</li>)}</ol>
     {step === 0 && <div className="space-y-3">{field('title', 'Tên sự kiện')}
-      <label className="block space-y-1 text-sm font-semibold">Danh mục<NativeSelect className={inputClass} value={f.category} onChange={e => set('category', e.target.value)}><option value="">Chọn danh mục</option><option>Âm nhạc</option><option>Thể thao</option><option>Hội thảo</option><option>Nghệ thuật</option><option>Khác</option></NativeSelect></label>
+      <label className="block space-y-1 text-sm font-semibold">Danh mục<NativeSelect className={inputClass} value={f.category} onChange={e => set('category', e.target.value)}><option value="">Chọn danh mục</option>{eventCategories.map(category => <option key={category.id} value={category.label}>{category.label}</option>)}</NativeSelect></label>
       {text('description', 'Giới thiệu sự kiện')}
       <label className="block space-y-1 text-sm font-semibold">Tải ảnh lên (tối đa 5 MB)<Input type="file" accept="image/png,image/jpeg,image/gif" onChange={e => void upload(e.target.files?.[0])} className={inputClass} /></label>
       {(preview || f.imageUrl && draft?.publicationStatus === 'PUBLISHED') && <img className="h-32 rounded object-cover" src={preview || eventImageSrc(f.imageUrl)} alt="Ảnh sự kiện" />}

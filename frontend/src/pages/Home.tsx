@@ -1,3 +1,4 @@
+import { eventCategories, matchesEventFilter, type EventCategory } from '@/lib/event-categories';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useBrand } from '@/components/BrandProvider';
@@ -19,7 +20,7 @@ export default function Home() {
 
   // States for search and filter
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState<EventCategory | 'All'>('All');
 
   const userId = localStorage.getItem('userId');
 
@@ -59,52 +60,7 @@ export default function Home() {
     };
   }, []);
 
-  // Filter events based on search query and selected category
-  const filteredEvents = useMemo(() => {
-    return events.filter((ev) => {
-      const matchesSearch =
-        ev.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (ev.description && ev.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        ev.location.toLowerCase().includes(searchQuery.toLowerCase());
-
-      if (selectedCategory === 'All') return matchesSearch;
-
-      if (ev.category) {
-        const mapping: Record<string, string> = { Music: 'Âm nhạc', Sports: 'Thể thao', Comedy: 'Hài kịch', Other: 'Khác' };
-        return matchesSearch && ev.category === mapping[selectedCategory];
-      }
-
-      const titleLower = ev.title.toLowerCase();
-      const descLower = (ev.description || '').toLowerCase();
-
-      // 1. Explicit Category tag check
-      if (descLower.includes('[category: music]')) {
-        return matchesSearch && selectedCategory === 'Music';
-      }
-      if (descLower.includes('[category: comedy]')) {
-        return matchesSearch && selectedCategory === 'Comedy';
-      }
-      if (descLower.includes('[category: sports]')) {
-        return matchesSearch && selectedCategory === 'Sports';
-      }
-      if (descLower.includes('[category: other]')) {
-        return matchesSearch && selectedCategory === 'Other';
-      }
-
-      // 2. Fallback to keyword heuristics
-      if (selectedCategory === 'Music') {
-        return matchesSearch && (titleLower.includes('music') || titleLower.includes('concert') || titleLower.includes('festival') || titleLower.includes('nhạc') || descLower.includes('nhạc') || descLower.includes('ca sĩ'));
-      }
-      if (selectedCategory === 'Comedy') {
-        return matchesSearch && (titleLower.includes('comedy') || titleLower.includes('hài') || descLower.includes('hài'));
-      }
-      if (selectedCategory === 'Sports') {
-        return matchesSearch && (titleLower.includes('sports') || titleLower.includes('football') || titleLower.includes('bóng đá') || titleLower.includes('thể thao'));
-      }
-
-      return matchesSearch;
-    });
-  }, [events, searchQuery, selectedCategory]);
+  const filteredEvents = useMemo(() => events.filter(event => matchesEventFilter(event, searchQuery, selectedCategory)), [events, searchQuery, selectedCategory]);
 
   // Featured Event (highest price event or first event)
   const featuredEvent = useMemo(() => {
@@ -164,7 +120,7 @@ export default function Home() {
           // Parse event date
           const dateObj = new Date(ev.eventDate);
           const day = dateObj.getDate();
-          const month = dateObj.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+          const month = dateObj.toLocaleString('vi-VN', { month: 'short' }).toUpperCase();
           const formattedTime = dateObj.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 
           return (
@@ -389,7 +345,7 @@ export default function Home() {
                 />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-primary to-primary-container flex items-center justify-center">
-                  <span className="text-white text-7xl font-bold tracking-widest opacity-25">EVENTPASS</span>
+                  <span className="text-white text-7xl font-bold tracking-widest opacity-25">{brand.siteName}</span>
                 </div>
               )}
               {/* Overlay */}
@@ -429,11 +385,12 @@ export default function Home() {
         {/* Filters & Sort Bar */}
         <section className="flex flex-col md:flex-row justify-between items-center gap-stack-gap">
           <h2 className="font-h2 text-h2 text-on-surface w-full md:w-auto font-bold">
-            {selectedCategory === 'All' ? 'Tất cả Sự kiện' : selectedCategory === 'Music' ? 'Sự kiện Âm nhạc' : selectedCategory === 'Sports' ? 'Giải đấu Thể thao' : 'Hài kịch đặc sắc'}
+            {selectedCategory === 'All' ? 'Tất cả sự kiện' : `Sự kiện ${eventCategories.find(category => category.id === selectedCategory)?.label.toLocaleLowerCase('vi-VN')}`}
           </h2>
           <div className="flex w-full md:w-auto overflow-x-auto pb-2 md:pb-0 gap-2 hide-scrollbar">
             <Button variant="unstyled" size="auto"
               onClick={() => setSelectedCategory('All')}
+              aria-pressed={selectedCategory === 'All'}
               className={`whitespace-nowrap px-4 py-2 rounded-full font-label-sm text-label-sm transition-colors flex items-center gap-1 ${
                 selectedCategory === 'All'
                   ? 'bg-primary text-on-primary border border-primary'
@@ -442,36 +399,17 @@ export default function Home() {
             >
               Tất cả
             </Button>
-            <Button variant="unstyled" size="auto"
-              onClick={() => setSelectedCategory('Music')}
+            {eventCategories.map(category => <Button key={category.id} variant="unstyled" size="auto" type="button"
+              onClick={() => setSelectedCategory(category.id)}
+              aria-pressed={selectedCategory === category.id}
               className={`whitespace-nowrap px-4 py-2 rounded-full font-label-sm text-label-sm transition-colors flex items-center gap-1 ${
-                selectedCategory === 'Music'
+                selectedCategory === category.id
                   ? 'bg-primary text-on-primary border border-primary'
                   : 'bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:border-primary hover:text-primary'
               }`}
             >
-              <span className="material-symbols-outlined text-[16px]">music_note</span> Âm nhạc
-            </Button>
-            <Button variant="unstyled" size="auto"
-              onClick={() => setSelectedCategory('Comedy')}
-              className={`whitespace-nowrap px-4 py-2 rounded-full font-label-sm text-label-sm transition-colors flex items-center gap-1 ${
-                selectedCategory === 'Comedy'
-                  ? 'bg-primary text-on-primary border border-primary'
-                  : 'bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:border-primary hover:text-primary'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[16px]">theater_comedy</span> Hài kịch
-            </Button>
-            <Button variant="unstyled" size="auto"
-              onClick={() => setSelectedCategory('Sports')}
-              className={`whitespace-nowrap px-4 py-2 rounded-full font-label-sm text-label-sm transition-colors flex items-center gap-1 ${
-                selectedCategory === 'Sports'
-                  ? 'bg-primary text-on-primary border border-primary'
-                  : 'bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:border-primary hover:text-primary'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[16px]">sports_baseball</span> Thể thao
-            </Button>
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">{category.icon}</span> {category.label}
+            </Button>)}
           </div>
         </section>
 
