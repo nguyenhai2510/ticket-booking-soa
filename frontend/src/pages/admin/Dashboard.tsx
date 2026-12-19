@@ -1,242 +1,78 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import axiosClient from '@/api/axiosClient';
+import { eventService, type Event } from '@/api/eventService';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { eventService, Event } from '@/api/eventService';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from 'recharts';
+import { Button } from '@/components/ui/button';
 
-interface ChartData {
-  name: string;
-  'Vé đã bán': number;
-  'Tổng số vé': number;
-}
+type Dataset = 'REAL' | 'DEMO' | 'ACCEPTANCE';
+type Metric = { count: number; amount: number };
+type Category = { id: string; name: string; total: number; available: number; held: number };
+type Row = { id: string; title: string; total: number; available: number; held: number; paidOrders: number; revenue: number; issuedTickets: number; customers: number; categories: Category[] };
+type Report = { summary: { paid_orders: number; revenue: number; customers: number; issued_tickets: number; orders: number }; unresolved: Metric; unclassified: Metric; events: Row[]; generatedAt: string };
+const money = (n: number) => `${Number(n).toLocaleString('vi-VN')} ₫`;
+const num = (n: number) => Number(n).toLocaleString('vi-VN');
 
-const Dashboard: React.FC = () => {
+export default function Dashboard() {
+  const [dataset, setDataset] = useState<Dataset>('REAL');
+  const [eventId, setEventId] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   const [events, setEvents] = useState<Event[]>([]);
+  const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(true);
-
-  // Summary figures
-  const [totalEvents, setTotalEvents] = useState(12); // Default mock fallback
-  const [ticketsSold, setTicketsSold] = useState(45920);
-  const [revenue, setRevenue] = useState('₫2.4B');
-  const [upcomingEvents, setUpcomingEvents] = useState(3);
-
-  // Mock booking data matching the Stitch layout
-  const mockChartData: ChartData[] = [
-    { name: 'Summer Concert', 'Vé đã bán': 850, 'Tổng số vé': 1000 },
-    { name: 'Tech Summit', 'Vé đã bán': 120, 'Tổng số vé': 500 },
-    { name: 'Art Gallery', 'Vé đã bán': 300, 'Tổng số vé': 300 },
-    { name: 'Rock Festival', 'Vé đã bán': 1500, 'Tổng số vé': 2000 },
-    { name: 'Jazz Night', 'Vé đã bán': 80, 'Tổng số vé': 150 },
-  ];
-
+  const [error, setError] = useState('');
+  const [eventsError, setEventsError] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
-    eventService.getEvents()
-      .then((data) => {
-        setEvents(data);
-        if (data && data.length > 0) {
-          setTotalEvents(data.length);
-          // Calculate dynamically if ticketCategories exist
-          let soldCount = 0;
-          let upcoming = 0;
-          const now = new Date();
-
-          data.forEach(evt => {
-            if (evt.eventDate && new Date(evt.eventDate) > now) {
-              upcoming++;
-            }
-            if (evt.ticketCategories) {
-              evt.ticketCategories.forEach(cat => {
-                soldCount += (cat.totalQuantity - cat.availableQuantity);
-              });
-            }
-          });
-
-          if (soldCount > 0) {
-            setTicketsSold(soldCount);
-            // Estimate revenue based on sold tickets (mock price 500k vnd)
-            const estimatedRevenue = soldCount * 500000;
-            if (estimatedRevenue >= 1000000000) {
-              setRevenue(`₫${(estimatedRevenue / 1000000000).toFixed(1)}B`);
-            } else if (estimatedRevenue >= 1000000) {
-              setRevenue(`₫${(estimatedRevenue / 1000000).toFixed(0)}M`);
-            } else {
-              setRevenue(`₫${estimatedRevenue.toLocaleString()}`);
-            }
-          }
-          setUpcomingEvents(upcoming > 0 ? upcoming : 3);
-        }
-      })
-      .catch((err) => console.error('Error fetching events count:', err))
-      .finally(() => setLoading(false));
-  }, []);
-
-  // Prepare chart data dynamically if we have events, otherwise use mockChartData
-  const getChartData = (): ChartData[] => {
-    if (events.length === 0) return mockChartData;
-    
-    return events.slice(0, 6).map(evt => {
-      let sold = 0;
-      let total = 0;
-      if (evt.ticketCategories && evt.ticketCategories.length > 0) {
-        evt.ticketCategories.forEach(cat => {
-          total += cat.totalQuantity || 0;
-          sold += (cat.totalQuantity || 0) - (cat.availableQuantity || 0);
-        });
-      } else {
-        // Fallback for events without categories
-        total = 100;
-        sold = 30;
-      }
-      return {
-        name: evt.title.length > 15 ? evt.title.substring(0, 15) + '...' : evt.title,
-        'Vé đã bán': sold,
-        'Tổng số vé': total,
-      };
-    });
+    let active = true;
+    setEventsError(false);
+    eventService.getAdminEvents().then(data => { if (active) setEvents(data); })
+      .catch(() => { if (active) setEventsError(true); });
+    return () => { active = false; };
+  }, [retry]);
+  useEffect(() => {
+    let active = true;
+    setReport(null); setLoading(true); setError('');
+    if (from && to && from > to) { setLoading(false); setError('Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.'); return; }
+    axiosClient.get<unknown, Report>('/api/bookings/admin/reports', { params: { dataset, eventId: eventId || undefined, from: from || undefined, to: to || undefined } })
+      .then(data => { if (active) setReport(data); })
+      .catch(() => { if (active) setError('Không tải được báo cáo. Vui lòng thử lại.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [dataset, eventId, from, to, retry]);
+  const download = async () => {
+    setExporting(true);
+    try {
+      const blob = await axiosClient.get<unknown, Blob>('/api/bookings/admin/reports/csv', { responseType: 'blob', params: { dataset, eventId: eventId || undefined, from: from || undefined, to: to || undefined } });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'eventpass-report.csv'; a.click(); URL.revokeObjectURL(url);
+    } catch { setError('Không xuất được CSV. Vui lòng thử lại.'); }
+    finally { setExporting(false); }
   };
-
-  return (
-    <div className="space-y-8 animate-fade-in">
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {/* Stat Card 1 */}
-        <Card className="hover:shadow-md transition-shadow duration-200 border-outline-variant/60">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
-              Tổng Sự Kiện
-            </CardTitle>
-            <div className="p-2 bg-primary-container/10 text-primary rounded-lg">
-              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
-                event_available
-              </span>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold">{loading ? '...' : totalEvents}</div>
-            <p className="text-xs text-emerald-600 font-medium flex items-center gap-1 mt-1">
-              <span className="material-symbols-outlined text-xs">trending_up</span> +12% so với tháng trước
-            </p>
-            <div className="mt-4 h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
-              <div className="bg-primary h-full rounded-full" style={{ width: '70%' }}></div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Stat Card 2 */}
-        <Card className="hover:shadow-md transition-shadow duration-200 border-outline-variant/60">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
-              Vé Đã Bán
-            </CardTitle>
-            <div className="p-2 bg-secondary-container/20 text-secondary rounded-lg">
-              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
-                confirmation_number
-              </span>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold">{loading ? '...' : ticketsSold.toLocaleString()}</div>
-            <p className="text-xs text-emerald-600 font-medium flex items-center gap-1 mt-1">
-              <span className="material-symbols-outlined text-xs">trending_up</span> +5.4% tuần này
-            </p>
-            <div className="mt-4 h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
-              <div className="bg-secondary h-full rounded-full" style={{ width: '55%' }}></div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Stat Card 3 */}
-        <Card className="hover:shadow-md transition-shadow duration-200 border-outline-variant/60">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
-              Doanh Thu Ước Tính
-            </CardTitle>
-            <div className="p-2 bg-tertiary-container/10 text-tertiary rounded-lg">
-              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
-                payments
-              </span>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold">{loading ? '...' : revenue}</div>
-            <p className="text-xs text-emerald-600 font-medium flex items-center gap-1 mt-1">
-              <span className="material-symbols-outlined text-xs">trending_up</span> +21% tháng này
-            </p>
-            <div className="mt-4 h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
-              <div className="bg-tertiary h-full rounded-full" style={{ width: '65%' }}></div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Stat Card 4 */}
-        <Card className="hover:shadow-md transition-shadow duration-200 border-outline-variant/60">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
-              Sự Kiện Sắp Diễn Ra
-            </CardTitle>
-            <div className="p-2 bg-primary-container/10 text-primary rounded-lg">
-              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
-                schedule
-              </span>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold">{loading ? '...' : upcomingEvents}</div>
-            <p className="text-xs text-on-surface-variant/70 font-medium flex items-center gap-1 mt-1">
-              Hệ thống hoạt động ổn định
-            </p>
-            <div className="mt-4 h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
-              <div className="bg-primary/40 h-full rounded-full" style={{ width: '100%' }}></div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Chart Section */}
-      <Card className="border-outline-variant/60">
-        <CardHeader>
-          <CardTitle className="text-lg font-bold text-on-surface">
-            Thống Kê Đặt Vé Theo Sự Kiện
-          </CardTitle>
-          <p className="text-xs text-on-surface-variant">
-            Biểu đồ lượng vé đã bán trên tổng số vé phát hành của các sự kiện hàng đầu.
-          </p>
-        </CardHeader>
-        <CardContent>
-          <div className="h-[400px] w-full pt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={getChartData()}
-                margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0ecf9" />
-                <XAxis dataKey="name" stroke="#777587" fontSize={12} tickLine={false} />
-                <YAxis stroke="#777587" fontSize={12} tickLine={false} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #c7c4d8',
-                    borderRadius: '8px',
-                  }}
-                />
-                <Legend verticalAlign="top" height={36} />
-                <Bar dataKey="Vé đã bán" fill="#4f46e5" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Tổng số vé" fill="#bec6e0" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </CardContent>
-      </Card>
+  const cards = report ? [
+    ['Doanh thu đã thanh toán', money(report.summary.revenue)], ['Đơn đã thanh toán', num(report.summary.paid_orders)],
+    ['Đơn tạo trong kỳ', num(report.summary.orders)], ['Khách đã thanh toán', num(report.summary.customers)],
+    ['Vé đã phát cho đơn trong kỳ', num(report.summary.issued_tickets)],
+    ['Giao dịch chờ đối soát', `${num(report.unresolved.count)} · ${money(report.unresolved.amount)}`],
+  ] : [];
+  return <div className="space-y-6">
+    <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-bold">Báo cáo tổng quan</h1><p>Doanh thu theo giao dịch khớp đầu tiên của đơn đã xác nhận.</p></div><Button onClick={() => void download()} disabled={!report || loading || exporting}>{exporting ? 'Đang xuất…' : 'Xuất CSV'}</Button></div>
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <label className="grid gap-1">Loại dữ liệu<select className="rounded border p-2" value={dataset} onChange={e => { setDataset(e.target.value as Dataset); setEventId(''); }}><option value="REAL">Chính thức</option><option value="DEMO">Demo</option><option value="ACCEPTANCE">Nghiệm thu</option></select></label>
+      <label className="grid gap-1">Sự kiện<select className="rounded border p-2" value={eventId} onChange={e => setEventId(e.target.value)}><option value="">Tất cả sự kiện</option>{events.filter(e => (e.dataset || 'REAL') === dataset).map(e => <option key={e.id} value={e.id}>{e.title}</option>)}</select></label>
+      <label className="grid gap-1">Từ ngày<input className="rounded border p-2" type="date" value={from} onChange={e => setFrom(e.target.value)} /></label>
+      <label className="grid gap-1">Đến ngày<input className="rounded border p-2" type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
     </div>
-  );
-};
-
-export default Dashboard;
+    <p className="text-sm">Ngày theo giờ Việt Nam, bao gồm cả ngày kết thúc. Đơn tạo trong kỳ theo ngày đặt; doanh thu theo ngày thanh toán. Tồn và vé giữ là trạng thái hiện tại, không phải lịch sử; vé giữ chỉ gồm đơn RESERVED chưa hết hạn và có thể lệch tạm thời với kho trong lúc đồng bộ.</p>
+    {loading && <p role="status">Đang tải báo cáo…</p>}
+    {eventsError && <p role="alert">Không tải được danh sách sự kiện để lọc. <Button variant="outline" onClick={() => setRetry(n => n + 1)}>Thử lại</Button></p>}
+    {error && <div role="alert">{error} <Button variant="outline" onClick={() => setRetry(n => n + 1)}>Thử lại</Button></div>}
+    {report && !loading && <>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{cards.map(([label,value]) => <Card key={label}><CardHeader><CardTitle className="text-sm">{label}</CardTitle></CardHeader><CardContent className="text-xl font-bold">{value}</CardContent></Card>)}</div>
+      <p className="text-sm">Giao dịch chờ chưa liên kết, chưa phân loại (toàn hệ thống, không theo sự kiện): {num(report.unclassified.count)} · {money(report.unclassified.amount)}. Dữ liệu này không tính vào doanh thu hoặc tổng theo loại dữ liệu.</p>
+      <Card><CardHeader><CardTitle>Xếp hạng sự kiện theo doanh thu</CardTitle></CardHeader><CardContent className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th>Sự kiện</th><th>Doanh thu</th><th>Đơn thanh toán</th><th>Khách</th><th>Vé đã phát</th><th>Tổng sức chứa</th><th>Còn lại</th><th>Đang giữ</th></tr></thead><tbody>{report.events.map(e => <tr className="border-t" key={e.id}><td className="py-2">{e.title}</td><td>{money(e.revenue)}</td><td>{num(e.paidOrders)}</td><td>{num(e.customers)}</td><td>{num(e.issuedTickets)}</td><td>{num(e.total)}</td><td>{num(e.available)}</td><td>{num(e.held)}</td></tr>)}</tbody></table>{report.events.length === 0 && <p>Không có sự kiện cho bộ lọc này.</p>}</CardContent></Card>
+      <Card><CardHeader><CardTitle>Tồn kho theo hạng vé</CardTitle></CardHeader><CardContent className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th>Sự kiện</th><th>Hạng vé</th><th>Tổng</th><th>Còn lại</th><th>Đang giữ</th></tr></thead><tbody>{report.events.flatMap(e => e.categories.map(c => <tr className="border-t" key={c.id}><td className="py-2">{e.title}</td><td>{c.name}</td><td>{num(c.total)}</td><td>{num(c.available)}</td><td>{num(c.held)}</td></tr>))}</tbody></table></CardContent></Card>
+      <p className="text-xs">Báo cáo lúc {new Date(report.generatedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} (giờ Việt Nam). CSV dùng cùng bộ lọc; số liệu có thể thay đổi nếu phát sinh giao dịch hoặc thay đổi kho giữa hai lần tải.</p>
+    </>}
+  </div>;
+}

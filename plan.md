@@ -20,13 +20,14 @@
 
 - 18/12 · **8.4 đạt mức API/tích hợp giả lập**: 62 test Booking và 7 Event đạt trên PostgreSQL thử. Webhook lưu PENDING bền vững, tự phục hồi; giữ lại kho dùng ID riêng; ADMIN đối soát có nhật ký. Test Booking gọi HTTP Event thật qua adapter thử: mất phản hồi sau Event commit, instance xử lý mới khôi phục, tranh vé cuối và hai giao dịch cùng đơn. Chưa thử lại API mới xuyên Gateway, chưa thử SePay/tiền thật hay trình duyệt. Xem `docs/TEST-PLAN.md` và `DEPLOYMENT.md`.
 
-**20/29 SubSprint đạt** theo kiểm thử giai đoạn. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 4/4, Sprint 9 đạt 4/4, Sprint 10 đạt 4/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Kiểm tra nhánh và trạng thái Git thực tế khi tiếp tục.
+**21/29 SubSprint đạt** theo kiểm thử giai đoạn. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 4/4, Sprint 9 đạt 4/4, Sprint 10 đạt 4/4, Sprint 11 đạt 1/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Kiểm tra nhánh và trạng thái Git thực tế khi tiếp tục.
 
 - 18/12 · **8.2 và 8.3 đạt ở mức API/tích hợp giả lập**: 37 test Booking, 6 Event, 1 Gateway; `scripts/check-sepay-83.ps1` thử webhook cạnh tranh hủy/hết hạn qua Gateway, với Event và PostgreSQL thử. Hai ca cạnh tranh lặp 10 lần mỗi ca với Event giả lập trong test Booking. Webhook lặp, khóa sai, sai tiền/tài khoản/chiều, kho trả và lỗi kho đã thử. SePay thật, quét QR và tiền thật chưa thử. [Quy trình chuyển đổi](docs/INVENTORY-UPGRADE.md) yêu cầu dừng ghi và đối soát đơn cũ trước nâng cấp.
 
 - 17/12 · **8.1 đạt ở mức API/tích hợp**, PostgreSQL thử 55432: 9 test Booking, 1 test Event và scripts/check-booking-81.ps1 qua Gateway đạt; hai yêu cầu đồng thời cùng khách/sự kiện kiểm bằng PostgreSQL với Event giả lập. 8.2 còn phải phục hồi PENDING khi kết quả giữ kho không rõ, chống lặp thao tác kho và kiểm thử cạnh tranh kho. Chưa mở thu tiền.
 
-- Tiếp theo 11.1 khi được yêu cầu. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Chưa mở thu tiền.
+- 19/12 · **11.1 đạt API/tích hợp theo giai đoạn**: dashboard và CSV cùng quy tắc, kiểm thử PostgreSQL, Event giả lập và HTTP Feign giả lập; Booking 83 test, 6 opt-in bỏ qua; test báo cáo và Feign chạy lại riêng sau thay đổi cuối; frontend lint/build đạt. Chưa thử Gateway, Event thật, browser hoặc tiền thật.
+- Tiếp theo 11.2 khi được yêu cầu. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Chưa mở thu tiền.
 - Ngày dưới đây là mục tiêu của một người phát triển, chưa phải cam kết hoàn thành. Nếu thiếu kết nối miễn phí, tiếp tục kiểm thử tích hợp giả lập và ghi rõ phần chưa chứng minh. Không tự chuyển sang gói trả phí.
 - **Sprint 6–11 chỉ kiểm thử API và tích hợp** với dữ liệu thử. Vẫn xây dựng UI, lint và build. 6.4 kiểm tra điều kiện dịch vụ, cấu hình và kết nối kỹ thuật. Không chạy hành trình trình duyệt hay chuyển tiền thật trước Sprint 12.
 - **Sprint 12** tập trung toàn bộ kiểm thử trình duyệt, Google tương tác, kiểm tra mobile, giao dịch thật giá nhỏ và duyệt bàn giao. Chuẩn bị dữ liệu, tài khoản và thời gian sửa lỗi trước ngày này.
@@ -85,13 +86,13 @@
 
 ## 21/12 · Sprint 11 · [Báo cáo, giao diện và triển khai](https://github.com/nguyenhai2510/ticket-booking-soa/issues/9)
 
-- [ ] **11.1 · Dashboard và CSV** — Doanh thu theo đơn thanh toán thành công. Đối chiếu đơn, tồn, vé giữ/đã phát, khách hàng, sự kiện, xếp hạng và giao dịch chưa khớp. Bộ lọc thời gian/sự kiện và xuất CSV khớp dữ liệu.
+- [x] **11.1 · Dashboard và CSV** — Doanh thu theo đơn CONFIRMED có giao dịch tiền vào MATCHED, mỗi đơn một lần; lọc theo ngày thanh toán giờ Việt Nam, sự kiện và REAL/DEMO/ACCEPTANCE. Dashboard/CSV cùng bộ lọc và quy tắc, tách giao dịch chờ gắn đơn và chưa phân loại, xếp hạng, tồn từng hạng và vé RESERVED chưa hết hạn; tồn là ảnh chụp hiện tại. Đạt API/tích hợp với PostgreSQL thử, Event giả lập/HTTP giả lập và frontend build/lint; chưa thử toàn luồng Gateway, Event thật, trình duyệt hay tiền thật. CSV được tính lại khi xuất và có thể khác nếu dữ liệu đổi giữa hai lần tải.
 
-- [ ] **11.2 · Giao diện và thương hiệu** — Trang chủ, khám phá, tìm kiếm/lọc, hồ sơ, quản trị, banner lưu tập trung. Cấu hình tên, logo, favicon, màu, liên hệ, mạng xã hội và chính sách. Hoàn thiện tiếng Việt, mobile, bàn phím, trạng thái tải/rỗng/lỗi và metadata chia sẻ. Nghiệm thu trình duyệt tại 12.2.
+- [ ] **11.2 · Giao diện và thương hiệu** — Chuẩn hóa component dùng chung toàn dự án theo Tailwind CSS + shadcn/ui; Radix được dùng bên dưới, thư viện bổ trợ chỉ khi cần. Giữ hướng thiết kế đã duyệt, nền sáng, hiệu ứng nhẹ và hỗ trợ giảm chuyển động. Trang chủ, khám phá, tìm kiếm/lọc, hồ sơ, quản trị và banner lưu tập trung. ADMIN xem trước mẫu thu gọn, xác nhận rồi lưu tên, logo/favicon tải lên, màu chủ đạo, liên hệ, mạng xã hội và nội dung chính sách văn bản thuần; áp dụng khi tải lại, ghi người/thời điểm sửa, dữ liệu và ảnh lưu bền vững. Ẩn thông tin trống, chính sách trống hiển thị đang cập nhật. Hoàn thiện tiếng Việt, mobile, bàn phím, focus, trạng thái tải/rỗng/lỗi, ảnh thay thế và metadata chia sẻ. Người dùng duyệt giao diện sau 11.2; nghiệm thu trình duyệt tại 12.2.
 
 - [ ] **11.3 · Triển khai và tài liệu** — Docker Compose, migration, HTTPS, cấu hình mẫu, tài liệu API, VPS, cập nhật, đối soát và chuyển tài khoản dịch vụ. Phương án dự phòng demo qua HTTPS trên máy đang bật.
 
-- [ ] **11.4 · Khôi phục** — Sao lưu database và ảnh hằng ngày, giữ ít nhất 7 bản. Khôi phục thử trên môi trường sạch, kiểm tra đơn, vé, giao dịch và ảnh. Mục tiêu mất tối đa khoảng 24 giờ dữ liệu.
+- [ ] **11.4 · Khôi phục** — Sao lưu database và ảnh hằng ngày, giữ ít nhất 7 bản. Khôi phục thử trên môi trường sạch, kiểm tra đơn, vé, giao dịch, ảnh và cấu hình thương hiệu/chính sách. Mục tiêu mất tối đa khoảng 24 giờ dữ liệu.
 
 ## 22/12 · Sprint 12 · [Nghiệm thu và bàn giao](https://github.com/nguyenhai2510/ticket-booking-soa/issues/10)
 

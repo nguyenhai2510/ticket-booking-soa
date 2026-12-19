@@ -89,6 +89,33 @@ class AdminOperationsIntegrationTests {
 	}
 
 	@Test
+	void revenueSummaryRequiresAdminAndCountsEachPaidOrderOnlyOnce() throws Exception {
+		UUID id = pending();
+		db.update("UPDATE bookings SET status='CONFIRMED' WHERE id=?", id);
+		db.update("INSERT INTO sepay_transactions(provider_id,booking_id,transfer_amount,transfer_type,transaction_time,outcome) VALUES (?,?,50000,'in',CURRENT_TIMESTAMP,'MATCHED')", provider, id);
+		String path = "/api/bookings/admin/reports/revenue-summary";
+		mvc.perform(get(path)).andExpect(status().isUnauthorized());
+		mvc.perform(get(path).header("Authorization", "Bearer user")).andExpect(status().isForbidden());
+		mvc.perform(get(path).header("Authorization", "Bearer admin").param("dataset", "INVALID"))
+			.andExpect(status().isBadRequest());
+		mvc.perform(get(path).header("Authorization", "Bearer admin").param("eventId", event.toString()))
+			.andExpect(status().isOk()).andExpect(jsonPath("$.paid_orders").value(1))
+			.andExpect(jsonPath("$.revenue").value(50000)).andExpect(jsonPath("$.customers").value(1));
+		mvc.perform(get(path).header("Authorization", "Bearer admin").param("eventId", event.toString()).param("dataset", "DEMO"))
+			.andExpect(status().isOk()).andExpect(jsonPath("$.paid_orders").value(0));
+		long second = provider + 1;
+		try {
+			db.update("INSERT INTO sepay_transactions(provider_id,booking_id,transfer_amount,transfer_type,transaction_time,outcome) VALUES (?,?,50000,'in',CURRENT_TIMESTAMP,'MATCHED')", second, id);
+			mvc.perform(get(path).header("Authorization", "Bearer admin").param("eventId", event.toString()))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.paid_orders").value(1))
+				.andExpect(jsonPath("$.revenue").value(50000));
+		}
+		finally {
+			db.update("DELETE FROM sepay_transactions WHERE provider_id=?", second);
+		}
+	}
+
+	@Test
 	void listsAreAdminOnlyFilterablePagedAndNeverExposeQrSecret() throws Exception {
 		UUID id = pending();
 		db.update("UPDATE bookings SET status='CONFIRMED' WHERE id=?", id);

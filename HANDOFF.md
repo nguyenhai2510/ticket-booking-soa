@@ -2,7 +2,7 @@
 
 ## 1. Thông tin bàn giao
 
-- Cập nhật 19/12/2026, khoảng 01:03 UTC+07 (Asia/Bangkok). `main` trên GitHub đã fast-forward đến `8f41b8e`, bao gồm 10.2–10.4; bản bàn giao này là commit tiếp theo. Kiểm tra nhánh, commit và đồng bộ khi bắt đầu phiên mới.
+- Cập nhật 19/12/2026, khoảng 12:25 UTC+07. 11.1 đạt theo giai đoạn API/tích hợp; kiểm tra nhánh, commit, trạng thái Git và issue #9/#3 khi bắt đầu phiên mới. 6.4 vẫn còn mở; chưa nghiệm thu tiền thật hay trình duyệt.
 
 ## 2. Cách bắt đầu phiên mới
 
@@ -13,9 +13,12 @@
 ## 3. Trạng thái dự án
 
 - EventPass là dự án outsourcing cho một ban tổ chức nhiều sự kiện, mục tiêu 22/12/2026, một người phát triển, ưu tiên 0 đồng. Phạm vi từ mở bán đến nhận QR vé và báo cáo, bàn giao để người nhận tự triển khai.
-- **20/29 SubSprint đạt theo giai đoạn:** Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 4/4. 6.4 còn cấu hình dịch vụ và làm rõ phí vượt SePay. 8.4–10.4 đạt API/tích hợp giả lập; không đồng nghĩa nghiệm thu tiền thật hay trình duyệt.
+- **21/29 SubSprint đạt theo giai đoạn:** Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 4/4, Sprint 11: 1/4. 6.4 còn cấu hình dịch vụ và làm rõ phí vượt SePay. API/tích hợp giả lập không đồng nghĩa nghiệm thu tiền thật hay trình duyệt.
 
 ## 4. Công việc đã thực hiện
+
+- **11.1 đạt API/tích hợp theo giai đoạn:** dashboard và CSV tách REAL/DEMO/ACCEPTANCE, lọc sự kiện/ngày, đếm một lần đơn CONFIRMED có tiền vào MATCHED, xếp hạng, tồn theo hạng, vé giữ và khoản chờ. Kho lấy từ API Event; khoản chưa liên kết hiển thị riêng toàn hệ thống. CSV tạo lại theo cùng bộ lọc; dữ liệu thay đổi giữa hai lượt có thể làm kết quả khác. Tồn và vé giữ là ảnh chụp hiện tại, không có giao dịch phân tán giữa Event và Booking. Xem `docs/SDD.md`.
+- Cập nhật `plan.md`, SRD, SDD và test plan theo quyết định mới: Tailwind + shadcn/ui, cho phép Radix bên dưới; 11.2 chuẩn hóa component toàn dự án và thêm cấu hình thương hiệu do ADMIN quản lý, lưu bền vững, 11.4 sao lưu/khôi phục thương hiệu. Chưa triển khai 11.2.
 
 - 10.4: bộ nạp chỉ thêm bảy sự kiện demo nhiều trạng thái, poster và bản nháp nghiệm thu riêng; không ghi đơn/giao dịch giả. Nạp lại không sửa các mẫu đã có hay tồn, collision rollback. `dataset` trên Event và đơn để Sprint 11 tách báo cáo; vé/giao dịch đã liên kết suy theo đơn, chưa liên kết chưa phân loại. Hai migration mới bắt buộc, mới áp dụng DB thử; [hướng dẫn](docs/DEMO-DATA.md). Nhãn demo không ngăn chuyển khoản thật: cần môi trường demo tách biệt.
 
@@ -35,6 +38,8 @@
 - Commit 10.2 `78a5d1f`, 10.3 `6384700` và 10.4 `8f41b8e` đã gộp vào `main` bằng fast-forward; đối chiếu issue #3, #8 cùng Git để biết trạng thái đồng bộ mới nhất.
 
 ## 5. Kiểm thử và nghiệm thu
+
+- 11.1: 83 test Booking không lỗi, 6 ca liên dịch vụ opt-in bỏ qua; sau thay đổi cuối kiểm thử báo cáo PostgreSQL/MockMvc và Feign với Event HTTP giả lập đều đạt, frontend lint/build đạt. Kiểm đơn ba vé/350.000, giao dịch lặp, quyền, bộ lọc, phân loại, tồn, CSV và tên chứa công thức. Chưa kiểm Event thật qua Eureka, toàn luồng Gateway, browser hay tiền thật. Container `eventpass-test-postgres` đã khởi động cho bài thử.
 
 - 10.4: Event 18 test PostgreSQL thử đạt, test seed và API chạy lại sau thay đổi cuối; kiểm nạp lại, giữ nguyên chỉnh sửa/tồn, rollback collision và nhãn chỉ đọc. Booking 81 test, 6 opt-in bỏ qua, không lỗi; API tạo đơn chụp nhãn từ Event giả lập. Migration chạy lặp, frontend lint/build đạt. Chưa thử Gateway, browser, SePay hay tiền thật; không coi nhãn là bằng chứng tiền giả.
 
@@ -60,12 +65,13 @@
 
 ## 7. Bước tiếp theo đề xuất
 
-1. Khi người dùng yêu cầu tiếp tục, triển khai 11.1 theo [plan.md](plan.md): dashboard và CSV khớp nhau, tách DEMO, xử lý ACCEPTANCE và giao dịch chưa liên kết rõ ràng; giữ phạm vi kiểm thử Sprint 6–11.
+1. Khi được yêu cầu, triển khai 11.2 theo [plan.md](plan.md), chuẩn hóa giao diện Tailwind + shadcn/ui và cài đặt thương hiệu ADMIN đã chốt; bảo toàn kiểm thử trình duyệt tại Sprint 12.
 2. Chuẩn bị dữ liệu, tài khoản dịch vụ và lịch khôi phục/kiểm thử thực tế cho Sprint 12; không tự dùng dịch vụ trả phí.
 
 ## 8. Trạng thái workspace và môi trường
 
 - Sau khi gộp đang ở nhánh `main`; thay đổi có sẵn `frontend/package-lock.json` và file chưa theo dõi `docs/SPEC-DRIVEN-DEVELOPMENT.md` vẫn chỉ ở workspace và cần được giữ nguyên. README đã được cập nhật theo tiến độ; kiểm tra trạng thái mới nhất bằng Git.
+- Bản sao preview database trong container dev được tạo ở phiên chạy localhost; dữ liệu gốc được giữ nguyên. Trạng thái các tiến trình localhost cần kiểm tra lại. Hai thay đổi có sẵn `frontend/package-lock.json` và `docs/SPEC-DRIVEN-DEVELOPMENT.md` không thuộc 11.1, bảo toàn khi commit.
 - `eventpass-test-postgres` trên 127.0.0.1:55432 và `ticket-booking-postgres-dev` trên 5432 là môi trường phát triển. Maven cache từng dùng tại `booking-service/target/maven-cache`, có thể mất sau clean. Hai migration phân loại mới chỉ chạy trên DB thử; seed chỉ chạy trong schema thử cô lập, chưa nạp vào DB vận hành.
 
 ## 9. Quyết định và tài liệu quan trọng

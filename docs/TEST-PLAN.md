@@ -49,6 +49,9 @@ Số test ở mỗi mốc là kết quả bộ test tại mốc đó, không c�
 | T11 | R08 · 9.2–9.4 | Đơn 2 vé hạng A và 1 vé hạng B, báo lặp, SMTP lỗi, gửi lại, tải với khách khác | 3 QR khác nhau, lần sau cùng bộ vé, từ chối sai chủ. Thư lỗi vẫn xem được vé qua API |
 | T12 | R09 · 10.1–10.3 | Tạo nháp, xuất bản, hết vé, trả kho, đóng bán, thay ngày/địa điểm, giảm kho và hủy | Trạng thái bán chính xác, chặn giảm sai, lưu đơn cũ, ghi lý do và nhận thư thử cho thay đổi quan trọng |
 | T13 | R10–R11 · 10.4, 11.1–11.2 | Nạp mẫu hai lần, cập nhật banner, lọc hai sự kiện theo kỳ có đơn chờ, đã trả, hủy, giao dịch lặp | Không đổi giao dịch thật, dữ liệu cấu hình đọc lại được. CSV khớp dashboard. Ví dụ 2 × 100.000 + 1 × 150.000 cho 1 đơn, 3 vé, 350.000 VND |
+| T13a | R11–R12 · 11.2, 11.4 | ADMIN xem trước và lưu thương hiệu/chính sách, tải logo/favicon; thử người dùng thường ghi, dữ liệu trống, khởi động lại và phục hồi | Chỉ ADMIN được ghi; thông tin trống hiển thị đúng, ghi người và thời điểm sửa; cấu hình và ảnh còn nguyên sau khôi phục. Duyệt giao diện bởi chủ dự án, kiểm thử trình duyệt đầy đủ ở 12.2. |
+
+11.1 · 19/12: PostgreSQL thử 55432, Booking 83 test không lỗi (6 ca liên dịch vụ opt-in bỏ qua), sau thay đổi cuối chạy riêng kiểm thử báo cáo MockMvc và Feign/HTTP Event giả lập đạt; đối chiếu đơn 350.000, ba vé, giao dịch trùng, quyền, bộ lọc, phân loại, tồn và CSV, tên sự kiện dạng công thức. Frontend lint/build đạt. Chưa kiểm Event thật qua Eureka, toàn luồng Gateway, trình duyệt hoặc tiền thật; giữ các bước này cho Sprint 12.
 | T14 | R12 · 11.3–11.4 | Dựng sạch, phục hồi bản sao DB và ảnh trên môi trường tách biệt, gọi API đối chiếu | Có ít nhất 7 bản theo lịch khi đủ chu kỳ, ghi số bản thực có, kiểm tra mốc mất dữ liệu, ảnh, kho, đơn, vé và giao dịch |
 
 ## Sprint 12 · nghiệm thu cuối

@@ -55,6 +55,31 @@ public class AdminOperationsController {
 	public record Page(List<Map<String, Object>> items, int page, boolean hasNext) {
 	}
 
+	/** Initial revenue summary: a confirmed booking contributes once, even when
+	 * more than one matched transaction is associated with it. */
+	@GetMapping("/reports/revenue-summary")
+	public ResponseEntity<Map<String, Object>> revenueSummary(
+			@RequestHeader(value = "Authorization", required = false) String authorization,
+			@RequestParam(defaultValue = "REAL") String dataset,
+			@RequestParam(required = false) UUID eventId) {
+		admin(authorization);
+		if (!java.util.Set.of("REAL", "DEMO", "ACCEPTANCE").contains(dataset))
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid dataset");
+		var params = new MapSqlParameterSource().addValue("dataset", dataset)
+			.addValue("event", eventId == null ? "" : eventId.toString());
+		var result = named.queryForMap("""
+				SELECT count(*) AS paid_orders, COALESCE(sum(b.total_amount), 0) AS revenue,
+				       count(DISTINCT b.user_id) AS customers,
+				       COALESCE(sum((SELECT count(*) FROM issued_tickets t WHERE t.booking_id=b.id)), 0) AS issued_tickets
+				FROM bookings b
+				WHERE b.status='CONFIRMED' AND b.dataset=:dataset
+				  AND (:event='' OR CAST(b.event_id AS text)=:event)
+				  AND EXISTS (SELECT 1 FROM sepay_transactions p WHERE p.booking_id=b.id
+				              AND p.transfer_type='in' AND p.outcome='MATCHED')
+				""", params);
+		return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(result);
+	}
+
 	private ResponseEntity<Page> page(String sql, String search, String status, UUID eventId, int page, int size) {
 		if (page < 0 || page > 100000 || size < 1 || size > 100 || search.length() > 200 || status.length() > 32)
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
