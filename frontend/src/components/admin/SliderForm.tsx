@@ -8,16 +8,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slide } from '@/api/sliderService';
 import { eventService, Event } from '@/api/eventService';
+import { bannerSchema } from '@/lib/banner-schema';
 
-const sliderSchema = z.object({
-  title: z.string().min(3, 'Tiêu đề slide phải từ 3 ký tự trở lên'),
-  imageUrl: z.string().refine(value => /^https:\/\//i.test(value) || /^\/api\/events\/images\/[0-9a-f-]{36}$/i.test(value), 'Dùng ảnh sự kiện hoặc URL HTTPS hợp lệ'),
-  linkUrl: z.string().min(1, 'Đường dẫn liên kết không được để trống'),
-  displayOrder: z.coerce.number().min(1, 'Thứ tự hiển thị phải lớn hơn 0'),
-  isActive: z.boolean().default(true),
-});
-
-type SliderFormValues = z.infer<typeof sliderSchema>;
+type SliderFormValues = z.infer<typeof bannerSchema>;
 
 interface SliderFormProps {
   initialData?: Slide | null;
@@ -43,13 +36,13 @@ const SliderForm: React.FC<SliderFormProps> = ({ initialData, onSubmit, onCancel
     handleSubmit,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<z.input<typeof sliderSchema>, unknown, SliderFormValues>({
-    resolver: zodResolver(sliderSchema),
+  } = useForm<z.input<typeof bannerSchema>, unknown, SliderFormValues>({
+    resolver: zodResolver(bannerSchema),
     defaultValues: {
       title: initialData?.title || '',
       imageUrl: initialData?.imageUrl || '',
       linkUrl: initialData?.linkUrl || '',
-      displayOrder: initialData?.displayOrder || 1,
+      displayOrder: initialData?.displayOrder ?? 1,
       isActive: initialData ? initialData.isActive : true,
     },
   });
