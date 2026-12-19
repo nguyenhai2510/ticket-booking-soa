@@ -74,6 +74,7 @@
 - Trước checkpoint 11.2 đang ở `codex/sprint-11-report`, 11.1 là commit `46c0b3b`, đã push, chưa gộp `main`; kiểm tra Git và issue sau khi tiếp tục. Thay đổi có sẵn `frontend/package-lock.json` và `docs/SPEC-DRIVEN-DEVELOPMENT.md` cần được giữ nguyên.
 - Bản sao preview database trong container dev được tạo ở phiên chạy localhost; dữ liệu gốc được giữ nguyên. Trạng thái các tiến trình localhost cần kiểm tra lại. Hai thay đổi có sẵn `frontend/package-lock.json` và `docs/SPEC-DRIVEN-DEVELOPMENT.md` không thuộc 11.1, bảo toàn khi commit.
 - `eventpass-test-postgres` trên 127.0.0.1:55432 và `ticket-booking-postgres-dev` trên 5432 là môi trường phát triển. Maven cache từng dùng tại `booking-service/target/maven-cache`, có thể mất sau clean. Hai migration phân loại mới chỉ chạy trên DB thử; seed chỉ chạy trong schema thử cô lập, chưa nạp vào DB vận hành.
+- 19/12 khoảng 13:02: đã bật preview tại `http://localhost:5173`, frontend/Gateway và bốn dịch vụ dùng các DB bản sao `eventpass_preview_*`, không dùng DB gốc. Migration thương hiệu đã áp dụng lên `eventpass_preview_event`; API thương hiệu và danh sách 6 sự kiện qua Gateway trả 200, CORS localhost 5173 đạt. QR checkout tắt; không nghiệm thu tiền thật. Các tiến trình có thể dừng sau phiên, cần kiểm tra lại; log và script tạm ở `booking-service/target/`. Cấu hình/ảnh thay đổi tại preview chỉ nằm trong bản sao, không chuyển tự động sang môi trường bàn giao.
 
 ## 9. Quyết định và tài liệu quan trọng
 
