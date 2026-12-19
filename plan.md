@@ -33,6 +33,7 @@
 - 19/12 · 11.2: metadata client cập nhật theo sự kiện và thương hiệu, xóa ảnh/URL sự kiện cũ khi rời trang, không ghi đè tiêu đề sự kiện khi thương hiệu tải sau. Hai test logic metadata, lint/typecheck/build, 5 test share-server và test Gateway preview đạt; chưa kiểm chuyển trang trên trình duyệt.
 - 19/12 · 11.2: ảnh banner nội bộ ở quản trị đi qua Gateway và có ảnh thay thế; lỗi tải danh sách có thông báo/thử lại, khóa thao tác xóa trong khi gửi. Frontend lint/typecheck/build đạt; chưa kiểm giao diện trên trình duyệt.
 - 19/12 · 11.2: biểu mẫu banner nhận thứ tự 0–10000, báo lỗi URL/tiêu đề sớm; hộp thoại chung giới hạn kích thước và có cuộn cho mobile. Hai test xác thực cùng frontend lint/typecheck/build đạt; chưa kiểm hiển thị trình duyệt.
+- Hướng dẫn duyệt các màn hình 11.2 và môi trường bản sao: [docs/UI-REVIEW-11.2.md](docs/UI-REVIEW-11.2.md). Chờ phản hồi của chủ dự án.
 - Tiếp tục 11.2. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Chưa mở thu tiền.
 - Ngày dưới đây là mục tiêu của một người phát triển, chưa phải cam kết hoàn thành. Nếu thiếu kết nối miễn phí, tiếp tục kiểm thử tích hợp giả lập và ghi rõ phần chưa chứng minh. Không tự chuyển sang gói trả phí.
 - **Sprint 6–11 chỉ kiểm thử API và tích hợp** với dữ liệu thử. Vẫn xây dựng UI, lint và build. 6.4 kiểm tra điều kiện dịch vụ, cấu hình và kết nối kỹ thuật. Không chạy hành trình trình duyệt hay chuyển tiền thật trước Sprint 12.

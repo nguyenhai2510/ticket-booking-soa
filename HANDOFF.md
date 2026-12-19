@@ -24,6 +24,7 @@
 - Metadata client dùng chung, tránh tiêu đề sự kiện bị thương hiệu ghi đè và xóa ảnh/URL cũ khi rời trang; chuyển ID sự kiện xóa dữ liệu cũ trước khi tải. `npm run test:metadata` có 2 test logic, lint/typecheck/build, 5 test share-server và test Gateway preview đạt; chưa kiểm chuyển trang trên trình duyệt.
 - Quản trị banner dùng URL ảnh qua Gateway và ảnh thay thế, phân biệt lỗi tải với danh sách rỗng, có thử lại và chặn xóa lặp khi đang xử lý. Frontend lint/typecheck/build đạt; chưa kiểm trên trình duyệt.
 - Biểu mẫu banner nhận thứ tự 0–10000 như API, có xác thực URL/tiêu đề; dialog chung có giới hạn chiều cao và cuộn trên màn hình nhỏ. `npm run test:banner` có 2 test xác thực đạt, lint/typecheck/build đạt; chưa kiểm mobile trên trình duyệt.
+- Chuẩn bị [hướng dẫn duyệt 11.2](docs/UI-REVIEW-11.2.md): preview có 6 sự kiện công khai và 1 tài khoản ADMIN chưa khóa khi kiểm tra; dùng thông tin đăng nhập của bản sao, không lưu bí mật vào tài liệu. Chờ người dùng phản hồi giao diện.
 
 - 10.4: bộ nạp chỉ thêm bảy sự kiện demo nhiều trạng thái, poster và bản nháp nghiệm thu riêng; không ghi đơn/giao dịch giả. Nạp lại không sửa các mẫu đã có hay tồn, collision rollback. `dataset` trên Event và đơn để Sprint 11 tách báo cáo; vé/giao dịch đã liên kết suy theo đơn, chưa liên kết chưa phân loại. Hai migration mới bắt buộc, mới áp dụng DB thử; [hướng dẫn](docs/DEMO-DATA.md). Nhãn demo không ngăn chuyển khoản thật: cần môi trường demo tách biệt.
 
