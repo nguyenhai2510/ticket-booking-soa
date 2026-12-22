@@ -5,6 +5,7 @@ import { bookingService, type Booking } from '@/api/bookingService';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { formatCurrency } from '@/lib/format';
 import { IssuedTickets } from '@/components/IssuedTickets';
+import { paymentSimulatorEnabled } from '@/lib/payment-simulator';
 
 export default function PaymentSuccess() {
   useRequireAuth();
@@ -43,7 +44,9 @@ export default function PaymentSuccess() {
     <section className="w-full max-w-lg rounded-2xl border border-outline-variant bg-white p-8 text-center shadow-sm">
       {error ? <><h1 className="text-xl font-bold">Không thể tải đơn hàng</h1><p className="mt-3 text-sm">Vui lòng đăng nhập và kiểm tra lại đường dẫn.</p></> : booking ? <>
         <div aria-hidden="true" className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-3xl text-green-700">✓</div>
-        <h1 className="mt-5 text-2xl font-bold">Thanh toán đã được xác nhận</h1>
+        <h1 className="mt-5 text-2xl font-bold">{paymentSimulatorEnabled && booking.dataset === 'DEMO'
+          ? 'Đã xác nhận thanh toán mô phỏng' : 'Thanh toán đã được xác nhận'}</h1>
+        {paymentSimulatorEnabled && booking.dataset === 'DEMO' && <p className="mt-2 font-semibold text-brand-ink">Vé dùng để thử nghiệm. Không có tiền thật được chuyển.</p>}
         <p className="mt-3 text-on-surface-variant">Đơn của bạn đã được ghi nhận. Thông tin vé sẽ có sau khi vé được phát hành.</p>
         {booking.paymentState === 'REVIEW' && <p role="status" className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Có giao dịch khác cần đối soát. Vui lòng liên hệ ban tổ chức và không chuyển thêm.</p>}
         {booking.paymentState === 'PROCESSING' && <p role="status" className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Có giao dịch khác đang được xử lý. Vui lòng không chuyển thêm.</p>}

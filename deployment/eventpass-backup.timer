@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily EventPass backup during the planned maintenance window
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 Asia/Ho_Chi_Minh
+AccuracySec=1min
+Persistent=false
+Unit=eventpass-backup.service
+
+[Install]
+WantedBy=timers.target

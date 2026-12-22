@@ -35,6 +35,11 @@ test('does not disclose drafts or emit unsafe image URLs', async () => {
   try { assert.doesNotMatch(await (await fetch(published.url)).text(), /og:image|javascript:/) } finally { published.server.close() }
 })
 
+test('demo poster is a public image on the configured origin', async () => {
+  const { server, url } = await serve({ title: 'Demo', imageUrl: '/demo-poster.svg', publicationStatus: 'PUBLISHED' })
+  try { assert.match(await (await fetch(url)).text(), /og:image" content="https:\/\/tickets\.example\/demo-poster\.svg"/) } finally { server.close() }
+})
+
 test('returns 404 for missing events and rejects malformed paths', async () => {
   const { server, url } = await serve(null)
   try {

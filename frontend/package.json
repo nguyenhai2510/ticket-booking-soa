@@ -13,6 +13,7 @@
     "test:brand": "node --experimental-strip-types --test brand-colors.test.mjs",
     "test:metadata": "node --experimental-strip-types --test page-metadata.test.mjs",
     "test:banner": "node --experimental-strip-types --test banner-schema.test.mjs",
+    "test:serve": "node --test serve.test.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

@@ -9,6 +9,7 @@ import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useReservationCountdown } from '@/hooks/useReservationCountdown';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { formatCurrency, formatEventDate } from '@/lib/format';
+import { paymentSimulatorEnabled, paymentSimulatorOrderUrl } from '@/lib/payment-simulator';
 
 export default function Checkout() {
   const brand = useBrand();
@@ -17,7 +18,10 @@ export default function Checkout() {
   const navigate = useNavigate();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [event, setEvent] = useState<Event | null>(null);
-  const [payment, setPayment] = useState<PaymentInstructions | null>(null);
+  const [paymentInfo, setPaymentInfo] = useState<{ bookingId: string; instructions: PaymentInstructions } | null>(null);
+  const payment = paymentInfo?.bookingId === bookingId ? paymentInfo?.instructions ?? null : null;
+  const demo = payment?.bank === 'SIMULATOR';
+  const demoContext = demo || (paymentSimulatorEnabled && booking?.dataset === 'DEMO');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [syncError, setSyncError] = useState(false);
@@ -82,8 +86,8 @@ export default function Checkout() {
     if (!mayShowPayment || !bookingId) return;
     let active = true;
     bookingService.getPaymentInfo(bookingId).then(value => {
-      if (active) { setPayment(value); setPaymentError(false); setImageError(false); }
-    }).catch(() => { if (active) { setPayment(null); setPaymentError(true); } });
+      if (active) { setPaymentInfo({ bookingId, instructions: value }); setPaymentError(false); setImageError(false); }
+    }).catch(() => { if (active) { setPaymentInfo(null); setPaymentError(true); } });
     return () => { active = false; };
   }, [bookingId, mayShowPayment, paymentAttempt]);
 
@@ -96,7 +100,7 @@ export default function Checkout() {
     try {
       const result = await bookingService.cancelBooking(bookingId);
       setBooking(result);
-      setPayment(null);
+      setPaymentInfo(null);
       setConfirmCancel(false);
       toast.success('Đã hủy đơn đặt vé.');
     } catch (e) {
@@ -129,27 +133,35 @@ export default function Checkout() {
       <header className="border-b border-outline-variant bg-white px-6 py-4"><div className="mx-auto flex max-w-6xl items-center justify-between"><Link to="/" className="text-xl font-bold text-brand-ink">{brand.siteName}</Link><Link to="/" className="text-sm text-on-surface-variant">Về trang chủ</Link></div></header>
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="text-3xl font-bold">Thanh toán đơn hàng</h1>
-        <p className="mt-2 text-sm text-on-surface-variant">Trạng thái được cập nhật tự động. Nếu đã chuyển khoản, vui lòng chờ và không chuyển thêm.</p>
+        <p className="mt-2 text-sm text-on-surface-variant">Trạng thái được cập nhật tự động.{payment && !demo && ' Nếu đã chuyển khoản, vui lòng chờ và không chuyển thêm.'}</p>
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="space-y-5">
             {isReserved && <section className="rounded-2xl border border-primary/20 bg-primary/5 p-5 text-center"><p className="text-sm">Thời gian giữ vé còn lại</p><p className="mt-1 font-mono text-4xl font-bold text-brand-ink" aria-live="off">{display}</p><p className="mt-2 text-xs text-on-surface-variant">Thời hạn được tính theo máy chủ và không thay đổi khi tải lại.</p></section>}
-            {(syncError || stale) && <div role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-900">Không thể cập nhật trạng thái. Kiểm tra kết nối và chờ trước khi chuyển khoản. <Button variant="unstyled" size="auto" type="button" onClick={() => void load()} className="underline">Thử lại</Button></div>}
-            {review && <div role="status" className="rounded-xl bg-amber-50 p-4 text-amber-900">Giao dịch cần được đối soát. Vui lòng liên hệ ban tổ chức và không chuyển thêm.</div>}
-            {processing && !review && <div role="status" className="rounded-xl bg-primary/5 p-4">Đang xử lý giao dịch. Vui lòng chờ, không chuyển thêm.</div>}
+            {(syncError || stale) && <div role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-900">Không thể cập nhật trạng thái. Kiểm tra kết nối và thử lại. <Button variant="unstyled" size="auto" type="button" onClick={() => void load()} className="underline">Thử lại</Button></div>}
+            {review && <div role="status" className="rounded-xl bg-amber-50 p-4 text-amber-900">Giao dịch cần được đối soát. Vui lòng liên hệ ban tổ chức.{!demoContext && ' Không chuyển thêm.'}</div>}
+            {processing && !review && <div role="status" className="rounded-xl bg-primary/5 p-4">Đang xử lý giao dịch. Vui lòng chờ hệ thống cập nhật.{!demoContext && ' Không chuyển thêm.'}</div>}
             {isReserved && (!validServerTime || booking.paymentState === 'UNAVAILABLE' || !booking.paymentState) && <div role="status" className="rounded-xl bg-amber-50 p-4 text-amber-900">Chưa thể xác minh thông tin thanh toán hoặc thời gian giữ vé. Vui lòng không chuyển khoản.</div>}
-            {booking.status === 'CANCELLED' && <div role="status" className="rounded-xl border border-outline-variant bg-white p-5"><h2 className="font-bold">Đơn đã kết thúc</h2><p className="mt-2 text-sm">Nếu bạn đã chuyển tiền, hãy chờ cập nhật hoặc liên hệ ban tổ chức; không chuyển thêm.</p></div>}
+            {booking.status === 'CANCELLED' && <div role="status" className="rounded-xl border border-outline-variant bg-white p-5"><h2 className="font-bold">Đơn đã kết thúc</h2>{!demoContext && <p className="mt-2 text-sm">Nếu bạn đã chuyển tiền, hãy chờ cập nhật hoặc liên hệ ban tổ chức. Không chuyển thêm.</p>}</div>}
             {booking.status === 'FAILED' && <div role="status" className="rounded-xl bg-white p-5">Không thể giữ vé cho đơn này. Vui lòng chọn lại vé.</div>}
-            {isReserved && isExpired && !review && !processing && <div role="status" className="rounded-xl bg-amber-50 p-4 text-amber-900">Đã hết thời gian giữ vé. Đang kiểm tra trạng thái với máy chủ; không chuyển khoản.</div>}
-            {mayShowPayment && <section className="rounded-2xl border border-outline-variant bg-white p-5 sm:p-6">
-              <h2 className="text-lg font-bold">Chuyển khoản bằng mã QR</h2>
+            {isReserved && isExpired && !review && !processing && <div role="status" className="rounded-xl bg-amber-50 p-4 text-amber-900">Đã hết thời gian giữ vé. Đang kiểm tra trạng thái với máy chủ.</div>}
+            {mayShowPayment && demoContext && <section className="space-y-3 rounded-2xl border border-primary/25 bg-primary/5 p-5 sm:p-6" aria-labelledby="demo-payment-heading">
+              <h2 id="demo-payment-heading" className="text-lg font-bold">Thanh toán mô phỏng</h2>
+              <p role="status" className="text-sm font-semibold">Đơn Demo. Vui lòng không chuyển tiền thật.</p>
+              {showInstructions && demo && <p className="text-sm">Tham chiếu mô phỏng <strong className="break-all">{payment.content}</strong></p>}
+              {paymentSimulatorEnabled && <p className="text-sm">Giữ trang này mở. Trong cửa sổ riêng tư khác, đăng nhập bằng tài khoản quản trị rồi mở <span className="break-all font-mono">{paymentSimulatorOrderUrl(booking.id)}</span> để chạy kịch bản. Trạng thái đơn sẽ tự cập nhật tại đây.</p>}
+              {!paymentSimulatorEnabled && <p className="text-sm">Quản trị viên thực hiện mô phỏng trong phiên riêng. Trạng thái đơn sẽ tự cập nhật tại đây.</p>}
+              {!showInstructions && <p className="text-sm">Chưa xác minh được tham chiếu mô phỏng. <Button variant="link" size="auto" type="button" onClick={() => setPaymentAttempt(value => value + 1)}>Thử lại</Button></p>}
+            </section>}
+            {mayShowPayment && !demoContext && <section className="rounded-2xl border border-outline-variant bg-white p-5 sm:p-6">
+              <h2 className="text-lg font-bold">{showInstructions ? 'Chuyển khoản bằng mã QR' : 'Thông tin thanh toán'}</h2>
               {showInstructions ? <div className="mt-4 grid gap-5 sm:grid-cols-[200px_1fr]">
                 <div>{imageError ? <p className="rounded-xl bg-surface-container-low p-4 text-sm">Không tải được ảnh QR. Dùng thông tin chuyển khoản bên cạnh.</p> : <img src={payment.qrUrl} alt="Mã QR chuyển khoản cho đơn này" onError={() => setImageError(true)} className="mx-auto w-full max-w-[200px] rounded-xl border border-outline-variant" referrerPolicy="no-referrer" />}</div>
                 <dl className="space-y-3 text-sm">
                   {([['Ngân hàng', payment.bank], ['Số tài khoản', payment.account], ['Số tiền', String(payment.amount)], ['Nội dung chuyển khoản', payment.content]] as const).map(([label, value]) => <div key={label} className="flex justify-between gap-3 border-b border-outline-variant/50 pb-2"><div><dt className="text-on-surface-variant">{label}</dt><dd className="mt-1 break-all font-semibold">{label === 'Số tiền' ? formatCurrency(Number(value)) : value}</dd></div><Button variant="unstyled" size="auto" type="button" onClick={() => void copy(value)} aria-label={`Sao chép ${label.toLowerCase()}`} className="self-center text-brand-ink underline">Sao chép</Button></div>)}
                 </dl>
-              </div> : <div role="status" className="mt-4 rounded-xl bg-surface-container-low p-4 text-sm">{paymentError || (payment && !paymentMatches) ? 'Chưa thể xác minh thông tin chuyển khoản. Vui lòng không chuyển tiền và thử lại sau.' : 'Đang tải thông tin chuyển khoản…'} {(paymentError || (payment && !paymentMatches)) && <Button variant="unstyled" size="auto" type="button" className="text-brand-ink underline" onClick={() => setPaymentAttempt(value => value + 1)}>Thử lại</Button>}</div>}
+              </div> : <div role="status" className="mt-4 rounded-xl bg-surface-container-low p-4 text-sm">{paymentError || (payment && !paymentMatches) ? 'Chưa thể xác minh thông tin thanh toán. Vui lòng thử lại sau.' : 'Đang tải thông tin thanh toán…'} {(paymentError || (payment && !paymentMatches)) && <Button variant="unstyled" size="auto" type="button" className="text-brand-ink underline" onClick={() => setPaymentAttempt(value => value + 1)}>Thử lại</Button>}</div>}
             </section>}
-            {isReserved && !isExpired && !review && !processing && !syncError && !stale && <section className="rounded-2xl border border-outline-variant bg-white p-5"><p className="text-sm text-on-surface-variant">Chỉ hủy nếu bạn chưa chuyển tiền. Nếu đã chuyển, hãy chờ cập nhật để tránh phát sinh đối soát.</p>{confirmCancel ? <div className="mt-3 flex gap-3"><Button variant="unstyled" size="auto" type="button" disabled={cancelling} onClick={() => setConfirmCancel(false)} className="rounded-lg border border-outline-variant px-4 py-2">Quay lại</Button><Button variant="unstyled" size="auto" type="button" disabled={cancelling} onClick={() => void cancel()} className="rounded-lg bg-error px-4 py-2 text-white">{cancelling ? 'Đang hủy…' : 'Xác nhận hủy đơn'}</Button></div> : <Button variant="unstyled" size="auto" type="button" onClick={() => setConfirmCancel(true)} className="mt-3 rounded-lg border border-outline-variant px-4 py-2">Hủy đơn</Button>}</section>}
+            {isReserved && !isExpired && !review && !processing && !syncError && !stale && <section className="rounded-2xl border border-outline-variant bg-white p-5"><p className="text-sm text-on-surface-variant">{demoContext ? 'Hủy đơn để giải phóng vé đang giữ.' : 'Chỉ hủy nếu bạn chưa chuyển tiền. Nếu đã chuyển, hãy chờ cập nhật để tránh phát sinh đối soát.'}</p>{confirmCancel ? <div className="mt-3 flex gap-3"><Button variant="unstyled" size="auto" type="button" disabled={cancelling} onClick={() => setConfirmCancel(false)} className="rounded-lg border border-outline-variant px-4 py-2">Quay lại</Button><Button variant="unstyled" size="auto" type="button" disabled={cancelling} onClick={() => void cancel()} className="rounded-lg bg-error px-4 py-2 text-white">{cancelling ? 'Đang hủy…' : 'Xác nhận hủy đơn'}</Button></div> : <Button variant="unstyled" size="auto" type="button" onClick={() => setConfirmCancel(true)} className="mt-3 rounded-lg border border-outline-variant px-4 py-2">Hủy đơn</Button>}</section>}
           </div>
           <aside className="rounded-2xl border border-outline-variant bg-white p-5 sm:p-6"><h2 className="text-lg font-bold">Tóm tắt đơn hàng</h2><p className="mt-3 font-semibold">{event?.title ?? 'Sự kiện'}</p>{event && <p className="mt-1 text-sm text-on-surface-variant">{formatEventDate(event.eventDate)} · {event.location}</p>}<p className="mt-3 break-all text-xs text-on-surface-variant">Mã đơn: {booking.id}</p><div className="mt-4 space-y-3 border-t border-outline-variant pt-4">{booking.items.map(item => <div key={item.id} className="flex justify-between gap-3 text-sm"><span>{event?.ticketCategories?.find(category => category.id === item.ticketCategoryId)?.name ?? `Hạng vé ${item.ticketCategoryId.slice(0, 8)}`} × {item.quantity}</span><strong>{formatCurrency(Number(item.price) * item.quantity)}</strong></div>)}</div><div className="mt-5 flex justify-between border-t border-outline-variant pt-4 font-bold"><span>Tổng cộng</span><span className="text-brand-ink">{formatCurrency(Number(booking.totalAmount))}</span></div><p className="mt-2 text-xs text-on-surface-variant">Không có phụ phí.</p></aside>
         </div>

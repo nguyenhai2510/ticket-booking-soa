@@ -16,6 +16,8 @@ public class BookingResponse {
 
 	private UUID eventId;
 
+	private String dataset;
+
 	private BigDecimal totalAmount;
 
 	private BookingStatus status;
@@ -63,6 +65,14 @@ public class BookingResponse {
 
 	public void setEventId(UUID eventId) {
 		this.eventId = eventId;
+	}
+
+	public String getDataset() {
+		return dataset;
+	}
+
+	public void setDataset(String dataset) {
+		this.dataset = dataset;
 	}
 
 	public BigDecimal getTotalAmount() {

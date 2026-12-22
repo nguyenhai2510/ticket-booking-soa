@@ -1,0 +1,17 @@
+{
+  "name": "eventpass-local-payment-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node start.mjs"
+  },
+  "dependencies": {
+    "@embedded-postgres/windows-x64": "17.12.0-beta.19",
+    "mailparser": "3.15.8",
+    "pg": "8.23.1",
+    "smtp-server": "3.23.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

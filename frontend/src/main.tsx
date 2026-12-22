@@ -21,6 +21,8 @@ import { Navigate } from 'react-router-dom'
 import { BrandProvider } from './components/BrandProvider'
 import BrandingSettings from './pages/admin/BrandingSettings'
 import Policy from './pages/Policy'
+import PaymentSimulator from './pages/admin/PaymentSimulator'
+import { paymentSimulatorEnabled } from './lib/payment-simulator'
 
 const router = createBrowserRouter([
   { path: '/privacy', element: <Policy kind="privacy" /> },
@@ -86,6 +88,7 @@ const router = createBrowserRouter([
         element: <Operations />,
       },
       { path: 'branding', element: <BrandingSettings /> },
+      ...(paymentSimulatorEnabled ? [{ path: 'payment-simulator', element: <PaymentSimulator /> }] : []),
     ],
   },
 ])

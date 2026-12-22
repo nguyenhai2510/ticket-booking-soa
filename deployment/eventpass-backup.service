@@ -1,0 +1,13 @@
+[Unit]
+Description=EventPass daily PostgreSQL backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/eventpass
+Environment=EVENTPASS_BACKUP_ROOT=/var/backups/eventpass
+UMask=0077
+ExecStart=/bin/sh scripts/daily-backup.sh
+TimeoutStartSec=1h
+TimeoutStopSec=3min

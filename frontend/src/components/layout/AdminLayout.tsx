@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { CalendarDays, ChartNoAxesColumn, Images, ReceiptText, Settings, Users } from 'lucide-react';
+import { CalendarDays, ChartNoAxesColumn, FlaskConical, Images, ReceiptText, Settings, Users } from 'lucide-react';
 import { useBrand } from '@/components/BrandProvider';
 import { brandImage } from '@/api/brandService';
+import { paymentSimulatorEnabled } from '@/lib/payment-simulator';
 
 const items = [
   { path: 'dashboard', label: 'Báo cáo', icon: ChartNoAxesColumn },
@@ -10,14 +11,15 @@ const items = [
   { path: 'sliders', label: 'Banner', icon: Images },
   { path: 'users', label: 'Người dùng', icon: Users },
   { path: 'operations', label: 'Đơn và giao dịch', icon: ReceiptText },
+  ...(paymentSimulatorEnabled ? [{ path: 'payment-simulator', label: 'Mô phỏng thanh toán', icon: FlaskConical }] : []),
   { path: 'branding', label: 'Thương hiệu', icon: Settings },
 ];
 export default function AdminLayout() {
   const brand = useBrand(); const location = useLocation(); const navigate = useNavigate();
   useEffect(() => {
-    if (!localStorage.getItem('userId')) navigate('/login', { replace: true, state: { from: location.pathname } });
+    if (!localStorage.getItem('userId')) navigate('/login', { replace: true, state: { from: location.pathname + location.search } });
     else if (localStorage.getItem('userRole') !== 'ADMIN') navigate('/', { replace: true });
-  }, [location.pathname, navigate]);
+  }, [location.pathname, location.search, navigate]);
   const title = items.find(item => location.pathname === `/admin/${item.path}`)?.label || 'Quản trị';
   return <div className="flex h-screen w-full flex-col overflow-hidden bg-background text-on-background md:flex-row">
     <aside className="z-40 flex w-full shrink-0 flex-col border-b border-outline-variant bg-surface-container-low p-2 md:h-screen md:w-64 md:border-b-0 md:border-r md:p-4">

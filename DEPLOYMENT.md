@@ -6,37 +6,7 @@ Trước khi sử dụng chức năng thương hiệu, chạy `event-service/mig
 
 ### Metadata khi chia sẻ sự kiện
 
-Chạy Node.js 22.13+ trên máy frontend. Sau khi build, chép `frontend/share-server.mjs` tới `/var/www/share-server.mjs` và `frontend/dist/` tới `/var/www/frontend/`. Tạo service systemd dưới đây, thay domain bằng origin HTTPS thật (không có đường dẫn), dùng người dùng ít quyền có thể đọc hai đường dẫn đó:
-
-```ini
-[Unit]
-Description=EventPass event sharing HTML
-After=network.target
-
-[Service]
-User=www-data
-Environment=EVENTPASS_PUBLIC_ORIGIN=https://eventpass.io.vn
-Environment=EVENTPASS_GATEWAY_ORIGIN=http://127.0.0.1:8080
-Environment=EVENTPASS_INDEX_HTML=/var/www/frontend/index.html
-Environment=EVENTPASS_SHARE_PORT=4174
-ExecStart=/usr/bin/node /var/www/share-server.mjs
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Lưu tại `/etc/systemd/system/eventpass-share.service`, chạy `sudo systemctl daemon-reload` và `sudo systemctl enable --now eventpass-share`. Share-server chỉ nghe localhost; mỗi yêu cầu `/events/<UUID>` lấy dữ liệu công khai qua Gateway và trả HTML SPA với metadata đã escape. Nó trả 404 cho bản nháp/không tồn tại, 503 nếu không truy cập được API. Không dựa vào header Host để tạo URL. Cần restart service sau mỗi lần cập nhật `dist/index.html` hoặc script, vì template được đọc lúc khởi động. Ảnh cần URL HTTPS công khai; Vite dev server và static hosting không có proxy này chỉ cung cấp metadata mặc định cho bot. Kiểm tra `curl -s https://<domain>/events/<UUID>`, URL ảnh và công cụ xem trước của nền tảng chia sẻ sau khi cấu hình HTTPS ở Sprint 12.
-
-Để kiểm thử tích hợp chỉ đọc qua Gateway của **môi trường thử có sự kiện công khai**, chạy `npm run build` trong `frontend`, sau đó trên PowerShell:
-
-```powershell
-$env:EVENTPASS_TEST_GATEWAY='http://127.0.0.1:8080'
-$env:EVENTPASS_TEST_PUBLIC_ORIGIN='http://localhost:5173'
-npm run test:share:live
-```
-
-Kiểm thử này tạo share-server tạm và đối chiếu title, tên thương hiệu, URL và HEAD của từng sự kiện trả từ API; nó không kiểm proxy Caddy hay mạng xã hội thật.
+Frontend container phục vụ HTML sự kiện có metadata qua Gateway. Cấu hình origin và Caddy theo [hướng dẫn triển khai 11.3](docs/DEPLOYMENT-11.3.md); không dùng hướng dẫn systemd share-server cũ. Kiểm thử bot/HTTPS thật tại Sprint 12.
 
 ### Thông tin liên hệ khi đặt vé · 9.1
 
@@ -103,165 +73,9 @@ Chạy `booking-service/migrations/2026-12-18-sepay-transactions.sql` trên `db_
 
 Trước khi bật phiên bản có thay đổi 8.1, sao lưu cơ sở dữ liệu; chạy `event-service/migrations/2026-12-17-ticket-limit.sql` trên `db_event` và `booking-service/migrations/2026-12-17-active-booking.sql` trên `db_booking` bằng tài khoản có quyền thay đổi schema. Nếu chỉ mục báo trùng đơn đang xử lý, đối soát từng đơn và kho trước khi chạy lại; không tự xóa đơn. Booking từ chối khởi động khi thiếu chỉ mục. Với database mới, tạo schema trước rồi chạy hai migration. Sự kiện cũ chưa có khoảng mở bán sẽ không nhận đơn đến khi quản trị cấu hình `salesStartAt` và `salesEndAt` (ISO-8601 có múi giờ, bắt đầu trước kết thúc).
 
-Tài liệu này hướng dẫn chi tiết từng bước để triển khai và cập nhật hệ thống **EventPass (Ticket Booking SOA)** trên môi trường thực tế (Production) sử dụng Tên miền riêng và chứng chỉ bảo mật SSL (HTTPS).
+## Quy trình triển khai và cập nhật
 
-## 🗺️ Sơ đồ Luồng Hoạt Động trên Production
-
-```mermaid
-flowchart TD
-    Client[Browser / Người dùng] -- HTTPS (Cổng 443) --> Caddy[Caddy Reverse Proxy & Web Server]
-    
-    Caddy -- Serve Static Files --> Frontend[React Frontend\n/var/www/frontend]
-    Caddy -- Forward /api/* --> Gateway[api-gateway\nPort 8080]
-    
-    Gateway -- Route using Eureka --> UserSvc[user-service\nPort 8081]
-    Gateway -- Route using Eureka --> EventSvc[event-service\nPort 8082]
-    Gateway -- Route using Eureka --> BookingSvc[booking-service\nPort 8083]
-    
-    UserSvc -- Read/Write --> NeonUser[(Neon DB: db_user)]
-    EventSvc -- Read/Write --> NeonEvent[(Neon DB: db_event)]
-    BookingSvc -- Read/Write --> NeonBooking[(Neon DB: db_booking)]
-    
-    UserSvc & EventSvc & BookingSvc & Gateway <--> Eureka[eureka-server\nPort 8761]
-```
-
----
-
-## 🛠️ CÁC BƯỚC THIẾT LẬP HẠ TẦNG BAN ĐẦU
-
-### Bước 1: Trỏ DNS Tên miền
-Truy cập trình quản trị DNS của tên miền (ví dụ Tenten) và cấu hình 2 bản ghi loại A:
-
-| Loại | Tên (Host) | Giá trị (Value) | Giải thích |
-| :--- | :--- | :--- | :--- |
-| **A** | `@` | `103.166.185.111` | Trỏ tên miền chính (`eventpass.io.vn`) về VPS |
-| **A** | `api` | `103.166.185.111` | Trỏ tên miền phụ (`api.eventpass.io.vn`) về VPS |
-
----
-
-### Bước 2: Cấu hình Môi trường trên VPS (Ubuntu 22.04 LTS)
-SSH vào VPS: `ssh root@103.166.185.111` và cài đặt các công cụ:
-```bash
-# 1. Cập nhật hệ thống
-sudo apt update && sudo apt upgrade -y
-
-# 2. Cài đặt Docker & Docker Compose
-sudo apt install docker.io docker-compose -y
-
-# 3. Cài đặt Caddy (Tự động cấp SSL/HTTPS miễn phí)
-sudo apt install -y debian-keyring debian-archive-keyring apt-transport-https
-curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list
-sudo apt update && sudo apt install caddy -y
-```
-
----
-
-### Bước 3: Cấu hình Caddy làm Web Server & Proxy
-1. Mở file cấu hình Caddy: `nano /etc/caddy/Caddyfile`
-2. Dán nội dung sau vào và lưu lại:
-   ```caddy
-   eventpass.io.vn {
-       # 1. Chuyển tiếp API về Gateway
-       handle /api/* {
-           reverse_proxy localhost:8080
-       }
-
-       # HTML sự kiện chứa metadata server-side; asset vẫn do file_server phục vụ.
-       handle /events/* {
-           reverse_proxy 127.0.0.1:4174
-       }
-
-       # 2. Phục vụ file tĩnh Frontend
-       handle {
-           root * /var/www/frontend
-           file_server
-           try_files {path} /index.html
-       }
-   }
-   ```
-3. Restart Caddy để tự động kích hoạt HTTPS:
-   ```bash
-   sudo systemctl restart caddy
-   ```
-
----
-
-## 🔄 HƯỚNG DẪN CẬP NHẬT CODE MỚI & REDEPLOY (QUAN TRỌNG)
-
-Khi bạn thực hiện thay đổi code ở local và muốn cập nhật lên VPS, hãy làm theo các bước dưới đây:
-
-### 1. Cập nhật Frontend (React + Vite)
-Mỗi khi có thay đổi code giao diện ở thư mục `frontend`:
-
-* **Bước 1: Biên dịch code ở máy local (Windows)**
-  Mở CMD/PowerShell tại thư mục `frontend` của dự án và chạy:
-  ```powershell
-  # Đảm bảo file .env.production chứa dòng: VITE_API_BASE_URL=/
-  npm run build
-  ```
-  Lệnh này sẽ tạo ra thư mục `frontend/dist` mới.
-
-* **Bước 2: Upload file tĩnh lên VPS**
-  Chạy lệnh sau tại thư mục `frontend` của máy local để đồng bộ file lên VPS qua SCP:
-  ```powershell
-  # Xóa các file cũ trên VPS và tải file mới lên
-  ssh root@103.166.185.111 "rm -rf /var/www/frontend/*"
-  scp -r dist/* root@103.166.185.111:/var/www/frontend/
-  ```
-
-* **Bước 3: Phân quyền thư mục trên VPS**
-  ```powershell
-  ssh root@103.166.185.111 "chmod -R 755 /var/www/frontend"
-  ```
-  *Giao diện mới sẽ hiển thị ngay lập tức khi người dùng F5 lại trang.*
-
----
-
-### 2. Cập nhật Backend (Spring Boot Microservices)
-Mỗi khi có thay đổi logic Java ở các service backend:
-
-* **Bước 1: Nén mã nguồn backend tại local (Windows)**
-  Mở CMD/PowerShell tại thư mục gốc của dự án và chạy lệnh:
-  ```powershell
-  # Nén các thư mục backend (bỏ qua frontend và git)
-  tar -czf backend.tar.gz eureka-server api-gateway user-service event-service booking-service docker-compose.prod.yml
-  ```
-
-* **Bước 2: Upload file nén lên VPS**
-  Chạy lệnh tại local:
-  ```powershell
-  scp backend.tar.gz root@103.166.185.111:/app/
-  ```
-
-* **Bước 3: Giải nén mã nguồn trên VPS**
-  Chạy lệnh tại local:
-  ```powershell
-  ssh root@103.166.185.111 "tar -xzf /app/backend.tar.gz -C /app; rm /app/backend.tar.gz"
-  ```
-
-* **Bước 4: Rebuild và khởi động lại các Container**
-  Chạy lệnh tại local để yêu cầu Docker trên VPS build lại mã nguồn Java mới và chạy:
-  ```powershell
-  ssh root@103.166.185.111 "cd /app; docker-compose -f docker-compose.prod.yml up -d --build"
-  ```
-  *Docker sẽ tự động phát hiện code Java thay đổi, chạy Maven đóng gói lại thành file .jar mới và khởi chạy lại các container tương ứng.*
-
----
-
-## 🔒 AN TOÀN & BẢO MẬT TRÊN PRODUCTION
-
-1. **Hibernate DDL-Auto:**
-   Đảm bảo cấu hình DDL-auto trong file `.env` trên VPS luôn để là `validate` hoặc `none` để tránh việc Hibernate tự động cấu trúc lại bảng gây mất mát dữ liệu:
-   ```ini
-   SPRING_JPA_HIBERNATE_DDL_AUTO=validate
-   ```
-2. **Quản lý tường lửa (UFW):**
-   Chỉ mở các cổng cần thiết ra bên ngoài:
-   ```bash
-   sudo ufw status
-   # Đảm bảo chỉ cho phép: 22 (SSH), 80 (HTTP), 443 (HTTPS), và 8761 (Eureka Dashboard - nếu cần demo)
-   ```
+Xem [hướng dẫn triển khai 11.3](docs/DEPLOYMENT-11.3.md) cho Compose, migration, HTTPS, nâng cấp, đối soát, chuyển giao và demo. Tài liệu mới thay thế hướng dẫn VPS cũ có địa chỉ cụ thể.
 
 ## Phiên đăng nhập EventPass
 
@@ -315,7 +129,11 @@ Tạo OAuth Web client với origin chính xác của frontend (local http://loc
 
 Đặt cùng EVENTPASS_INVENTORY_KEY cho Booking và Event kể cả khi chạy Maven cục bộ. Tạo một lần bằng `openssl rand -hex 32` và lưu vào kho bí mật của môi trường. Không ghi vào .env đang được Git theo dõi. Thiếu khóa hoặc khóa ngắn hơn 32 byte khiến Event từ chối mọi yêu cầu giữ/trả. Khởi động lại cả hai dịch vụ khi đổi khóa. Chỉ truyền header nội bộ trên mạng riêng được bảo vệ. Không đưa khóa vào frontend, không dùng chung với JWT.
 
-Compose production chỉ publish Eureka và ba service trên loopback. Gateway 8080 cần được đặt sau HTTPS và giới hạn truy cập tại firewall. Cấu hình EVENTPASS_GOOGLE_CLIENT_ID tùy chọn. Không mở thu tiền trước khi kiểm chứng webhook. Xem [ma trận kiểm thử](docs/TEST-PLAN.md) để chạy lại kịch bản phân quyền.
+Compose production chỉ publish frontend, Gateway, Eureka và ba service trên loopback; Caddy host cung cấp HTTPS. Cấu hình EVENTPASS_GOOGLE_CLIENT_ID tùy chọn. Không mở thu tiền trước khi kiểm chứng webhook. Xem [ma trận kiểm thử](docs/TEST-PLAN.md) để chạy lại kịch bản phân quyền.
 # Dữ liệu demo (SubSprint 10.4)
 
 Trước khi chạy phiên bản có phân loại dữ liệu, áp dụng `event-service/migrations/2026-12-20-demo-dataset.sql` cho DB Event và `booking-service/migrations/2026-12-20-demo-dataset.sql` cho DB Booking, sau các migration trước đó. Triển khai Event trước Booking để Booking nhận phân loại. Hai migration mặc định dữ liệu cũ là `REAL`, không nạp mẫu. Xem [hướng dẫn nạp và giới hạn](docs/DEMO-DATA.md); chỉ dùng môi trường tách biệt cho thanh toán giả lập.
+
+## Sao lưu và phục hồi (11.4)
+
+Xem [hướng dẫn vận hành và diễn tập T14](docs/BACKUP-RESTORE.md). Lịch mẫu dừng API trong lúc sao lưu. Chỉ bật khi đã xác nhận cửa sổ bảo trì, các tiến trình ghi và phương án đối soát thông báo đến muộn.

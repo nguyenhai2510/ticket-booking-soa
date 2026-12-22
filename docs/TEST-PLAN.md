@@ -92,3 +92,36 @@ Booking/PostgreSQL thử 55432: 89 test đạt, gồm phân quyền ADMIN/CUSTOM
 
 PostgreSQL thử 55432: bộ Event 18 test đạt, sau thay đổi cuối chạy lại 2 test Event và test seed; seed trong schema cô lập xác nhận bảy mẫu, lịch, bản nháp nghiệm thu, chạy lặp giữ nguyên thay đổi/tồn và rollback toàn bộ khi trùng mã. API Event từ chối gán nhãn qua input; API tạo đơn Booking lưu nhãn từ Event giả lập. Bộ Booking 81 test, 6 test opt-in bỏ qua, không lỗi. Hai migration chạy lặp trên DB thử; frontend lint/build đạt. Seed chỉ tạo sự kiện/hạng vé, không tạo đơn hay giao dịch giả. Chưa kiểm qua Gateway, trình duyệt, SePay thật hay tiền thật; báo cáo tách demo ở 11.1.
 
+## 11.3 · Kiểm tra triển khai 21/12/2026
+
+21/12 · **11.3 đạt mức API/tích hợp cục bộ**. Dựng sáu image từ bản sao mã trong Git index kèm Dockerfile cố định digest, dùng cache Docker và cấu hình mẫu. Đã thử lại migration PostgreSQL 15 cô lập. Stack dùng DB thử có sẵn, cổng thử loopback và Caddy với CA nội bộ. Eureka báo bốn ứng dụng UP. Kiểm tra HTTPS với Origin, SPA, JavaScript, 401, thương hiệu, sự kiện, metadata và ảnh đạt sau khi Gateway cập nhật registry. Chưa kiểm máy VPS mới, chứng chỉ công khai, tunnel, dịch vụ thật hoặc trình duyệt. Chưa phát hành phiên bản 11.3.
+
+Chạy `scripts/check-deployment-migrations.ps1` và [kiểm tra sau triển khai](DEPLOYMENT-11.3.md). Đã tái hiện HTTP 403 khi Origin không khớp, og:url cũ khi chỉ đổi proxy và HTTP 500 trong thời gian Gateway chưa tìm thấy Event. Đồng bộ hai biến origin, tạo lại container và đợi registry ổn định, sau đó kiểm tra đạt tại HTTPS localhost. Mô phỏng 503 rồi 403 xác nhận tùy chọn --wait thử lại lỗi tạm và báo lỗi quyền ngay.
+
+## 11.4 · T14 và phần phục hồi T13a ngày 21/12/2026
+
+Chạy `./scripts/check-recovery.ps1 -ImagePrefix ep113clean` theo [hướng dẫn](BACKUP-RESTORE.md). Docker network nội bộ, hai PostgreSQL 15 sạch riêng biệt, image Java 11.3, fixture giả. Không có tiền thật hoặc SMTP thật.
+
+- 8 lần sao lưu liên tiếp giữ 7 bộ mới nhất, bỏ qua thư mục không liên quan. Từ chối lock, thiếu xác nhận dừng ghi, trùng/sai nguồn và client đang kết nối. Bản hỏng, thiếu xác nhận, sai đích, DB cuối có dữ liệu và phục hồi lặp đều bị từ chối. Khi DB cuối không rỗng, chưa tạo bảng trong DB đầu.
+- So sánh dữ liệu SQL nguồn và đích gồm tài khoản, sự kiện, hạng vé, ảnh, banner, đơn, dòng đơn, vé kèm dữ liệu QR và giao dịch. Sau khi sao lưu đổi tên thương hiệu trên nguồn, đích khôi phục đúng tên cũ và chính sách, loại trừ thay đổi sau mốc.
+- Gateway trả đúng tồn 99, ảnh, logo, favicon, banner, chính sách. ADMIN thử đăng nhập, đọc đơn CONFIRMED 100.000đ, một vé và giao dịch MATCHED. Gửi lặp ID giao dịch giả qua webhook vẫn giữ nguyên giao dịch, một vé và tồn 99.
+- Lượt cuối khoảng 88 giây từ lúc tạo fixture qua 8 lần sao lưu, khôi phục, khởi động Java đến kiểm API. Bước restore hoàn thành trong cùng giây trên đồng hồ độ phân giải 1 giây. Không dùng mốc này dự báo thời gian phục hồi thật. Docker giả kiểm điều phối thành công, dump lỗi vẫn khởi động lại và từ chối stack dừng. Chưa chạy systemd thật, chưa qua 7 ngày hoặc đo khoảng mất dữ liệu thực tế. Đã dọn môi trường thử, 0 bộ vận hành được tạo.
+
+## 22–23/12 · Mô phỏng thanh toán cục bộ
+
+[Quy trình chạy và sáu tình huống](PAYMENT-SIMULATOR.md). PostgreSQL 17 Windows riêng, Java 21, Node 24. Booking chạy lượt tổng 88 ca gồm 6 bỏ qua, không lỗi. Sau khi thêm 2 ca bảo vệ, chạy lại riêng PaymentSimulatorTests đạt 5/5. Kiểm quyền, dataset, tách cấu hình, chặn liên kết sai sang REAL, thiếu/thừa, trễ bằng hạn thử, lặp và không cấp QR chuyển khoản. Frontend lint, typecheck và build cả hai chế độ đạt. Bản build tắt không chứa URL POST mô phỏng.
+
+Qua Eureka và Gateway dùng DB demo mới, đăng ký và xác minh khách qua SMTP nội bộ, giữ hai vé, sai nội dung vào REVIEW, gửi đồng thời hai lần SUCCESS và DUPLICATE chỉ khớp một giao dịch. Tải PNG khác nhau và PDF của từng vé, tồn giảm đúng hai, nhận thư cục bộ. Chrome headless hai phiên đăng nhập, tạo đơn bằng API, mở checkout 390px, ADMIN gửi thành công từ UI, checkout tự chuyển trang, gửi lại giao dịch từ UI ở 390px, không tràn ngang. Đây là kiểm tra giới hạn của simulator. Chưa chạy toàn bộ hồi quy 12.2, chưa tích hợp ngân hàng thật.
+
+## Sprint 12.1
+
+**23/12/2026 · Đạt hai lượt mô phỏng cục bộ.** [Cách chạy](PAYMENT-SIMULATOR.md#chạy-lại-sprint-121). Dùng JAR đã build trong workspace, khởi động riêng năm dịch vụ Java, Vite và PostgreSQL 17 với ba DB mới từ migration. Tạo ADMIN, đăng ký và xác minh khách bằng SMTP cục bộ. Đã quan sát hộp nhận cục bộ nhận thư vé. Chưa dựng từ bản phát hành trên máy mới.
+
+| Lượt | Sự kiện DEMO | Đơn CONFIRMED | CSV lọc theo sự kiện |
+|---|---|---|---|
+| 1 | c3dc4025-0414-4c1f-96b5-a743425607c3 | 29b1b435-7128-43c0-90d1-45f67198d1e6 | 1 đơn, 1 khách, 2 vé, 50.000 đồng |
+| 2 | 41c4154c-6a11-4a5c-a622-887b4f8de875 | 29e9c3f8-4750-4932-a02c-9b1c3b391327 | 1 đơn, 1 khách, 2 vé, 50.000 đồng |
+
+ADMIN tạo bản nháp và mở bán qua API. Trên Chrome headless, khách chọn hai vé giá 25.000 đồng mỗi vé, xác nhận và đóng toàn bộ phiên ở checkout. ADMIN gửi SUCCESS qua giao diện khi khách đã rời trang. Khách đăng nhập ở phiên mới, mở hóa đơn từ hồ sơ và tải hai PNG khác nhau cùng hai PDF khớp mã vé. Đã kiểm tra chữ ký định dạng file, chưa quét QR hay kiểm tra nội dung in. API tồn kho còn 18/20 ở cả hai lượt. Lượt hai kiểm thêm CSV còn 18, giữ 0 trên tổng 20. CSV tổng hợp theo sự kiện nên kiểm riêng đơn và giao dịch tiền vào MATCHED qua API quản trị.
+
+Đã dừng và xóa phiên thử tạm. Mã trên dùng để nhận diện lần chạy, chạy lại sinh mã mới. Chưa thử chuyển khoản thật, webhook SePay thật, SMTP ngoài hoặc HTTPS công khai. Giữ mở tiêu chí tiền thật ở #10.

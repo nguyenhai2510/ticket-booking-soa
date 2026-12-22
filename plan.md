@@ -2,7 +2,15 @@
 
 [SRD](docs/SRD.md) · [SDD](docs/SDD.md) · [Kiểm thử](docs/TEST-PLAN.md) · [Bảng tổng #3](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3)
 
-## Điểm tiếp tục ngày 18/12
+## Điểm tiếp tục ngày 23/12/2026
+
+- **Tiếp theo 12.2** · Dùng simulator để kiểm thử hồi quy với dữ liệu mới. Ghi riêng các ca cần Google, SMTP ngoài và ngân hàng thật. Đối chiếu bảng #3 và issue #9 khi cập nhật tiến độ vì cả hai còn ghi 22/29 tại thời điểm bàn giao.
+
+- 22–23/12 · Đã triển khai [Payment Simulator](docs/PAYMENT-SIMULATOR.md) theo phương án A để demo không cần đăng nhập SePay. Chỉ ADMIN và đơn DEMO, dữ liệu cô lập. Đã kiểm tra qua Gateway và hai phiên Chrome. Chưa nghiệm thu SePay/VPBank thật, giữ 6.4 và 12.1 mở. Không thay đổi số SubSprint đã đạt.
+
+- 21/12 · **11.4 đạt kiểm thử tích hợp cục bộ**. [Sao lưu và phục hồi](docs/BACKUP-RESTORE.md) gồm lịch systemd mẫu 02:00 giờ Việt Nam, dừng ghi, ba dump PostgreSQL và checksum. Diễn tập T14 cô lập giữ 7/8 bộ tăng tốc, phục hồi ba DB sạch, đối chiếu SQL và API qua Gateway đạt. Lịch thật chưa bật, chưa đo 7 ngày, chưa xác nhận mục tiêu 24 giờ trên VPS.
+
+- 21/12 · **11.3 đạt mức API/tích hợp cục bộ**. Dựng sáu image từ bản sao mã trong Git index kèm Dockerfile cố định digest, dùng cache Docker và cấu hình mẫu. Đã thử lại migration PostgreSQL 15 cô lập. Stack dùng DB thử có sẵn, cổng thử loopback và Caddy với CA nội bộ. Eureka báo bốn ứng dụng UP. Kiểm tra HTTPS với Origin, SPA, JavaScript, 401, thương hiệu, sự kiện, metadata và ảnh đạt sau khi Gateway cập nhật registry. Chưa kiểm máy VPS mới, chứng chỉ công khai, tunnel, dịch vụ thật hoặc trình duyệt. Chưa phát hành phiên bản 11.3.
 
 - 19/12 · **10.3 đạt API/tích hợp và build**: ADMIN tra cứu, lọc, xem đơn/vé/giao dịch theo trang, gửi lại email vé, hủy đơn chờ có xác nhận/lý do và xử lý đối soát; quản lý tài khoản, khóa/mở khóa và xem nhật ký. Booking/PostgreSQL thử: 89 test đạt bao gồm 5 lượt hủy ADMIN cạnh tranh webhook, thử tombstone qua HTTP tới Event thật, quyền, phân trang và bảo vệ QR; User 13 test đạt; migration chạy lặp, frontend lint/build đạt. Chưa thử luồng mới qua Gateway, browser, SMTP thật hoặc tiền thật. Xem DEPLOYMENT.md về migration bắt buộc và xử lý khoản chưa đối soát.
 
@@ -20,7 +28,7 @@
 
 - 18/12 · **8.4 đạt mức API/tích hợp giả lập**: 62 test Booking và 7 Event đạt trên PostgreSQL thử. Webhook lưu PENDING bền vững, tự phục hồi; giữ lại kho dùng ID riêng; ADMIN đối soát có nhật ký. Test Booking gọi HTTP Event thật qua adapter thử: mất phản hồi sau Event commit, instance xử lý mới khôi phục, tranh vé cuối và hai giao dịch cùng đơn. Chưa thử lại API mới xuyên Gateway, chưa thử SePay/tiền thật hay trình duyệt. Xem `docs/TEST-PLAN.md` và `DEPLOYMENT.md`.
 
-**22/29 SubSprint đạt** theo kiểm thử giai đoạn. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 4/4, Sprint 9 đạt 4/4, Sprint 10 đạt 4/4, Sprint 11 đạt 2/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Kiểm tra nhánh và trạng thái Git thực tế khi tiếp tục.
+**24/29 SubSprint đạt** theo kiểm thử giai đoạn. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 4/4, Sprint 9 đạt 4/4, Sprint 10 đạt 4/4, Sprint 11 đạt 4/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Kiểm tra nhánh và trạng thái Git thực tế khi tiếp tục.
 
 - 18/12 · **8.2 và 8.3 đạt ở mức API/tích hợp giả lập**: 37 test Booking, 6 Event, 1 Gateway; `scripts/check-sepay-83.ps1` thử webhook cạnh tranh hủy/hết hạn qua Gateway, với Event và PostgreSQL thử. Hai ca cạnh tranh lặp 10 lần mỗi ca với Event giả lập trong test Booking. Webhook lặp, khóa sai, sai tiền/tài khoản/chiều, kho trả và lỗi kho đã thử. SePay thật, quét QR và tiền thật chưa thử. [Quy trình chuyển đổi](docs/INVENTORY-UPGRADE.md) yêu cầu dừng ghi và đối soát đơn cũ trước nâng cấp.
 
@@ -34,7 +42,7 @@
 - 19/12 · 11.2: ảnh banner nội bộ ở quản trị đi qua Gateway và có ảnh thay thế; lỗi tải danh sách có thông báo/thử lại, khóa thao tác xóa trong khi gửi. Frontend lint/typecheck/build đạt; chưa kiểm giao diện trên trình duyệt.
 - 19/12 · 11.2: biểu mẫu banner nhận thứ tự 0–10000, báo lỗi URL/tiêu đề sớm; hộp thoại chung giới hạn kích thước và có cuộn cho mobile. Hai test xác thực cùng frontend lint/typecheck/build đạt; chưa kiểm hiển thị trình duyệt.
 - Hướng dẫn duyệt các màn hình 11.2 và môi trường bản sao: [docs/UI-REVIEW-11.2.md](docs/UI-REVIEW-11.2.md). Chủ dự án đã xác nhận duyệt.
-- Tiếp theo 11.3. 6.4 chờ cấu hình dịch vụ và làm rõ phí vượt. Chưa mở thu tiền.
+- 19/12 · **11.3 đang thực hiện**: Compose gồm frontend, Gateway và bốn dịch vụ bind loopback; Caddy host, cấu hình mẫu không chứa bí mật, migration fresh/upgrade và tài liệu [triển khai](docs/DEPLOYMENT-11.3.md), [API](docs/API.md). PostgreSQL thử rỗng: User 13 test, Event 20 test (1 bỏ qua), Booking 84 test (6 bỏ qua), không lỗi với Hibernate validate; test guard branding 3 ca và kiểm tra env 1 ca đạt. Script migration thử fresh, lặp upgrade, từ chối schema không rỗng và đơn đang giữ. Compose sáu container, đăng ký/đăng nhập giả, quyền, API và metadata qua Caddy HTTP/HTTPS tự ký đạt; chưa kiểm VPS, DNS, chứng chỉ công khai, tunnel hoặc dịch vụ thật. Dependency frontend đã vá; audit bản thử không cảnh báo. Chưa mở thu tiền.
 - Ngày dưới đây là mục tiêu của một người phát triển, chưa phải cam kết hoàn thành. Nếu thiếu kết nối miễn phí, tiếp tục kiểm thử tích hợp giả lập và ghi rõ phần chưa chứng minh. Không tự chuyển sang gói trả phí.
 - **Sprint 6–11 chỉ kiểm thử API và tích hợp** với dữ liệu thử. Vẫn xây dựng UI, lint và build. 6.4 kiểm tra điều kiện dịch vụ, cấu hình và kết nối kỹ thuật. Không chạy hành trình trình duyệt hay chuyển tiền thật trước Sprint 12.
 - **Sprint 12** tập trung toàn bộ kiểm thử trình duyệt, Google tương tác, kiểm tra mobile, giao dịch thật giá nhỏ và duyệt bàn giao. Chuẩn bị dữ liệu, tài khoản và thời gian sửa lỗi trước ngày này.
@@ -97,13 +105,14 @@
 
 - [x] **11.2 · Giao diện và thương hiệu (đạt theo giai đoạn)** — Chuẩn hóa component dùng chung toàn dự án theo Tailwind CSS + shadcn/ui; Radix được dùng bên dưới, thư viện bổ trợ chỉ khi cần. Giữ hướng thiết kế đã duyệt, nền sáng, hiệu ứng nhẹ và hỗ trợ giảm chuyển động. Trang chủ, khám phá, tìm kiếm/lọc, hồ sơ, quản trị và banner lưu tập trung. ADMIN xem trước mẫu thu gọn, xác nhận rồi lưu tên, logo/favicon tải lên, màu chủ đạo, liên hệ, mạng xã hội và nội dung chính sách văn bản thuần; áp dụng khi tải lại, ghi người/thời điểm sửa, dữ liệu và ảnh lưu bền vững. Ẩn thông tin trống, chính sách trống hiển thị đang cập nhật. Hoàn thiện tiếng Việt, mobile, bàn phím, focus, trạng thái tải/rỗng/lỗi, ảnh thay thế và metadata chia sẻ. Người dùng đã duyệt giao diện; nghiệm thu hành trình trình duyệt tại 12.2.
 
-- [ ] **11.3 · Triển khai và tài liệu** — Docker Compose, migration, HTTPS, cấu hình mẫu, tài liệu API, VPS, cập nhật, đối soát và chuyển tài khoản dịch vụ. Phương án dự phòng demo qua HTTPS trên máy đang bật.
+- [x] **11.3 · Triển khai và tài liệu (đạt theo giai đoạn cục bộ)** — Docker Compose, migration, HTTPS, cấu hình mẫu, tài liệu API, VPS, cập nhật, đối soát và chuyển tài khoản dịch vụ. Phương án dự phòng demo qua HTTPS trên máy đang bật. Đã kiểm thử stack, migration và HTTPS tự ký cục bộ; VPS/tên miền và dịch vụ thực tế chưa được kiểm chứng.
 
-- [ ] **11.4 · Khôi phục** — Sao lưu database và ảnh hằng ngày, giữ ít nhất 7 bản. Khôi phục thử trên môi trường sạch, kiểm tra đơn, vé, giao dịch, ảnh và cấu hình thương hiệu/chính sách. Mục tiêu mất tối đa khoảng 24 giờ dữ liệu.
+- [x] **11.4 · Khôi phục (đạt theo giai đoạn cục bộ)** — Sao lưu database và ảnh hằng ngày, giữ ít nhất 7 bản. Khôi phục thử trên môi trường sạch, kiểm tra đơn, vé, giao dịch, ảnh và cấu hình thương hiệu/chính sách. Mục tiêu mất tối đa khoảng 24 giờ dữ liệu.
 
 ## 22/12 · Sprint 12 · [Nghiệm thu và bàn giao](https://github.com/nguyenhai2510/ticket-booking-soa/issues/10)
 
 - [ ] **12.1 · Dựng lại và thử tiền thật** — Dựng môi trường sạch từ tài liệu, cấu hình admin và dịch vụ. Tạo sự kiện, thanh toán thật giá nhỏ do chủ tài khoản chọn, đóng trang sau chuyển khoản, đăng nhập lại để tải đủ vé và đối chiếu CSV.
+  - 23/12 · [Đạt hai lượt Payment Simulator](docs/TEST-PLAN.md#sprint-121) trên DB mới, đóng checkout, đăng nhập lại, tải đủ vé và đối chiếu CSV. Còn dựng từ bản phát hành trên máy mới và nghiệm thu giao dịch thật.
 
 - [ ] **12.2 · Kiểm thử hồi quy** — Kiểm thử trình duyệt desktop/mobile, bàn phím, các trạng thái giao diện, JWT, email, Google bằng tài khoản thật, quyền sở hữu, tồn kho, hết hạn, khởi động lại, thanh toán trùng/chậm/sai, đối soát và lỗi gửi mail. Ghi kết quả và lỗi còn mở.
 

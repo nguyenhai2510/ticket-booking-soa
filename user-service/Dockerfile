@@ -1,21 +1,14 @@
-# Bước 1: Build ứng dụng (Build stage)
-# Sử dụng Maven kèm Java 25 của Eclipse Temurin
-FROM maven:3.9-eclipse-temurin-25 AS build
+FROM maven:3.9.6-eclipse-temurin-17-alpine@sha256:ffddac7b04101358048f872fba9d978b2a1f9647955d158c1e565233cb95577d AS build
 WORKDIR /app
 COPY pom.xml .
+RUN mvn dependency:go-offline
 COPY src ./src
-# Build ra file .jar và bỏ qua bước test để quá trình deploy nhanh hơn
 RUN mvn clean package -DskipTests
 
-# Bước 2: Chạy ứng dụng (Run stage)
-# Sử dụng JRE 25 bản Alpine siêu nhẹ để tối ưu dung lượng và RAM trên Render
-FROM eclipse-temurin:25-jre-alpine
+FROM eclipse-temurin:17-jre-alpine@sha256:2b4113ae80e31f103b284dd3bc3e008add670cf8555417b5b289fa1128f2f0a3
 WORKDIR /app
-# Copy file .jar đã build từ stage trước sang
 COPY --from=build /app/target/*.jar app.jar
-
-# Expose port mặc định của Spring Boot
-EXPOSE 8080
-
-# Lệnh khởi chạy ứng dụng
+RUN addgroup -S spring && adduser -S spring -G spring
+USER spring:spring
+EXPOSE 8081
 ENTRYPOINT ["java", "-jar", "app.jar"]

@@ -34,6 +34,10 @@ class BrandingIntegrationTests {
 	@Autowired
 	JdbcTemplate db;
 
+	@Autowired
+	@org.springframework.beans.factory.annotation.Qualifier("verifyInventoryLedger")
+	org.springframework.boot.ApplicationRunner schemaGuard;
+
 	@MockitoBean(name = "userSessions")
 	RestTemplate users;
 
@@ -94,6 +98,14 @@ class BrandingIntegrationTests {
 		mvc.perform(get("/api/events/branding/images/favicon")).andExpect(status().isOk());
 		mvc.perform(multipart(HttpMethod.PUT, "/api/events/admin/branding").file(settings(version, true, "Stale"))
 			.header("Authorization", "Bearer admin")).andExpect(status().isConflict());
+	}
+
+	@Test
+	void schemaGuardRequiresBrandingSingleton() throws Exception {
+		db.update("DELETE FROM site_branding WHERE id=1");
+		var error = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+				() -> schemaGuard.run(null));
+		assertEquals("Missing default site branding row", error.getMessage());
 	}
 
 	@Test

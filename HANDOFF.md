@@ -2,7 +2,8 @@
 
 ## 1. Thông tin bàn giao
 
-- Cập nhật 19/12/2026. 11.1 và 11.2 đạt theo giai đoạn; người dùng đã duyệt giao diện 11.2. Kiểm tra nhánh, commit, trạng thái Git và issue #9/#3 khi bắt đầu phiên mới. 6.4 vẫn còn mở; chưa nghiệm thu hành trình trình duyệt hay tiền thật.
+- 23/12/2026 · EventPass đạt 24/29 theo tiêu chí từng giai đoạn. [Sprint 12.1](docs/TEST-PLAN.md#sprint-121) đạt hai lượt Payment Simulator. Chưa nghiệm thu thu tiền thật. Ưu tiên 12.2 ở phiên tiếp theo.
+- Trước khi làm tiếp, kiểm tra lại main và [#3](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3), [#9](https://github.com/nguyenhai2510/ticket-booking-soa/issues/9), [#10](https://github.com/nguyenhai2510/ticket-booking-soa/issues/10). Các issue còn mở. #3 và #9 ghi 22/29 khi kiểm tra, khác [plan.md](plan.md).
 
 ## 2. Cách bắt đầu phiên mới
 
@@ -13,10 +14,15 @@
 ## 3. Trạng thái dự án
 
 - EventPass là dự án outsourcing cho một ban tổ chức nhiều sự kiện, mục tiêu 22/12/2026, một người phát triển, ưu tiên 0 đồng. Phạm vi từ mở bán đến nhận QR vé và báo cáo, bàn giao để người nhận tự triển khai.
-- **22/29 SubSprint đạt theo giai đoạn:** Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 4/4, Sprint 11: 2/4. 6.4 còn cấu hình dịch vụ và làm rõ phí vượt SePay. API/tích hợp giả lập không đồng nghĩa nghiệm thu tiền thật hay hành trình trình duyệt.
+- **24/29 SubSprint đạt theo giai đoạn:** Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 4/4, Sprint 11: 4/4. 6.4 còn cấu hình dịch vụ và làm rõ phí vượt SePay. API/tích hợp giả lập không đồng nghĩa nghiệm thu tiền thật hay hành trình trình duyệt.
 
 ## 4. Công việc đã thực hiện
 
+- 22–23/12 · [Payment Simulator](docs/PAYMENT-SIMULATOR.md) theo yêu cầu chạy demo khi chưa đăng nhập SePay. ADMIN mô phỏng sáu kịch bản cho đơn DEMO, dùng chung xử lý giao dịch và phát vé. Profile payment-demo và cờ bật riêng, chặn cấu hình thanh toán thật. Có trình khởi chạy Windows x64 dùng PostgreSQL, SMTP và tài khoản tạm riêng, không phụ thuộc Docker.
+
+- 21/12 · **11.4 đạt kiểm thử tích hợp cục bộ**. [Sao lưu và phục hồi](docs/BACKUP-RESTORE.md) gồm lịch systemd mẫu 02:00 giờ Việt Nam, dừng ghi, ba dump PostgreSQL và checksum. Diễn tập T14 cô lập giữ 7/8 bộ tăng tốc, phục hồi ba DB sạch, đối chiếu SQL và API qua Gateway đạt. Lịch thật chưa bật, chưa đo 7 ngày, chưa xác nhận mục tiêu 24 giờ trên VPS.
+
+- **11.3 đạt cục bộ:** Compose có frontend Node phục vụ SPA/metadata, Gateway và các backend; tất cả cổng host bind loopback, Caddy host định tuyến. Có file cấu hình ví dụ, script migration fresh/upgrade, bảng nền cho DB trống, guard branding, tài liệu [triển khai](docs/DEPLOYMENT-11.3.md), [API](docs/API.md), hướng dẫn VPS, đối soát, chuyển giao, demo tunnel. `.env` cũ đang được Git theo dõi: không đưa bí mật vào đó; cấu hình thật dùng file bị bỏ qua và `--env-file` rõ ràng. Dependency frontend đã cập nhật trên lockfile, bảo toàn ba thay đổi có sẵn của người dùng trong workspace.
 - **11.1 đạt API/tích hợp theo giai đoạn:** dashboard và CSV tách REAL/DEMO/ACCEPTANCE, lọc sự kiện/ngày, đếm một lần đơn CONFIRMED có tiền vào MATCHED, xếp hạng, tồn theo hạng, vé giữ và khoản chờ. Kho lấy từ API Event; khoản chưa liên kết hiển thị riêng toàn hệ thống. CSV tạo lại theo cùng bộ lọc; dữ liệu thay đổi giữa hai lượt có thể làm kết quả khác. Tồn và vé giữ là ảnh chụp hiện tại, không có giao dịch phân tán giữa Event và Booking. Xem `docs/SDD.md`.
 - **11.2 đạt theo giai đoạn, người dùng đã duyệt giao diện:** Event có migration thương hiệu/banner; ADMIN xem trước, xác nhận, sửa theo phiên bản và tải ảnh; lưu nhật ký mỗi lần, trang công khai lấy cấu hình/chính sách/banner từ API. Bổ sung theme, favicon, logo, giảm chuyển động, menu quản trị mobile, policy và ảnh thay thế; các trang chuyển button, input, select, textarea sang component dùng chung. `frontend/share-server.mjs` trả HTML có metadata sự kiện cho bot không chạy JavaScript; cần cấu hình Node/Caddy trong `DEPLOYMENT.md`, chưa chạy trên môi trường triển khai. Migration `event-service/migrations/2026-12-21-branding.sql` mới chạy trên DB thử và bản sao preview; banner cũ localStorage không tự chuyển.
 - Bổ sung bộ lọc đủ sáu danh mục đồng bộ biểu mẫu tạo sự kiện, hỗ trợ nhãn/dấu danh mục cũ và từ khóa; `npm run test:categories` có 2 test logic đạt, frontend lint/typecheck/build đạt. Chưa kiểm tương tác trên trình duyệt.
@@ -45,6 +51,14 @@
 
 ## 5. Kiểm thử và nghiệm thu
 
+- 12.1 · [Hai lượt mô phỏng](docs/TEST-PLAN.md#sprint-121) đạt từ tạo sự kiện qua API đến đặt vé trên Chrome, đóng trang, xác nhận khi khách vắng mặt, đăng nhập lại, tải PNG/PDF và đối chiếu CSV. Đã dừng phiên 14173 và PostgreSQL 55437. Phiên demo cũ 4173 vẫn trả HTTP 200. #3 và #10 còn mở, chưa cập nhật nội dung issue.
+- Simulator · Đạt 5/5 test chuyên biệt, lint/typecheck/build hai chế độ, đăng nhập qua Gateway, giữ vé bằng API, kiểm tra giao dịch trùng, tải PNG/PDF, SMTP cục bộ, hai phiên Chrome kiểm tra từ checkout tới trang thành công. Chi tiết trong docs/TEST-PLAN.md. Chưa nghiệm thu giao dịch thật hoặc toàn bộ Sprint 12.
+
+- 11.4 · Docker nội bộ, PostgreSQL 15 nguồn/đích riêng và image ep113clean. Từ chối sai DB, client đang kết nối, khóa, bộ hỏng và đích có dữ liệu. Phục hồi đủ đơn, giao dịch, vé, kho, tài khoản, ảnh, banner và chính sách. Gửi lại ID giả qua Gateway giữ nguyên một giao dịch, một vé và tồn 99. Diễn tập khoảng 88 giây gồm cả 8 lần sao lưu và khởi động dịch vụ. Điều phối dừng/chạy lại chỉ thử với Docker giả. Đã dọn container và volume thử, không lưu bản sao vận hành.
+
+- 21/12 · **11.3 đạt mức API/tích hợp cục bộ**. Dựng sáu image từ bản sao mã trong Git index kèm Dockerfile cố định digest, dùng cache Docker và cấu hình mẫu. Đã thử lại migration PostgreSQL 15 cô lập. Stack dùng DB thử có sẵn, cổng thử loopback và Caddy với CA nội bộ. Eureka báo bốn ứng dụng UP. Kiểm tra HTTPS với Origin, SPA, JavaScript, 401, thương hiệu, sự kiện, metadata và ảnh đạt sau khi Gateway cập nhật registry. Chưa kiểm máy VPS mới, chứng chỉ công khai, tunnel, dịch vụ thật hoặc trình duyệt. Chưa phát hành phiên bản 11.3.
+
+- 11.3: Trên PostgreSQL thử rỗng, migration fresh/upgrade chạy, fresh từ chối schema không rỗng, upgrade từ chối đơn còn giữ và bảo toàn đơn; User 13 test, Event 20 test (1 bỏ qua), Booking 84 test (6 bỏ qua) đạt với Hibernate validate, test branding guard 3 ca và cấu hình env 1 ca đạt. Frontend container build, lint/typecheck, test logic và phục vụ SPA/metadata đạt; `npm audit` trên lockfile thử báo 0 cảnh báo. Stack Compose 6 container dùng DB thử, đăng ký/đăng nhập giả, API công khai/quyền, metadata, Caddy HTTP và HTTPS tự ký đạt. Caddyfile production/demo đã kiểm tra cấu hình; chưa xác minh VPS, DNS, chứng chỉ công khai, tunnel, SMTP/Google/SePay thật hoặc phục hồi.
 - 11.1: 83 test Booking không lỗi, 6 ca liên dịch vụ opt-in bỏ qua; sau thay đổi cuối kiểm thử báo cáo PostgreSQL/MockMvc và Feign với Event HTTP giả lập đều đạt, frontend lint/build đạt. Kiểm đơn ba vé/350.000, giao dịch lặp, quyền, bộ lọc, phân loại, tồn, CSV và tên chứa công thức. Chưa kiểm Event thật qua Eureka, toàn luồng Gateway, browser hay tiền thật. Container `eventpass-test-postgres` đã khởi động cho bài thử.
 - 11.2: Event 20 test không lỗi, 1 bỏ qua sau sửa audit; migration thử chạy lặp. Lần cuối frontend lint, typecheck, build, 8 test logic và 5 test HTTP share-server đạt, kiểm HTML Vite build không chạy JS, metadata escape, ảnh, bản nháp, lỗi API. Kiểm phân quyền, ảnh/logo/favicon, phiên bản cũ, xác nhận, nhật ký và CRUD banner. Test `npm run test:share:live` chỉ đọc qua Gateway/Event/PostgreSQL preview đối chiếu title, tên thương hiệu, URL, HEAD của 6 sự kiện và 404 đạt; hướng dẫn trong DEPLOYMENT.md. Người dùng đã duyệt giao diện; chưa nghiệm thu hành trình browser/mobile, Caddy/HTTPS hay khôi phục.
 
@@ -62,25 +76,25 @@
 - 9.2: 59 test Booking chạy, 3 test liên dịch vụ opt-in bỏ qua; MockMvc/PostgreSQL kiểm quyền QR, số tiền/nội dung, hạn giữ, trạng thái, hủy/hết hạn, danh sách chủ đơn và gate mặc định. Migration chỉ mục thử mới/chạy lặp, Compose config, frontend build/lint đạt. Chưa thử browser, quét QR, API 9.2 xuyên Gateway hoặc SePay/tiền thật. `tsc` riêng còn lỗi đã có ở các phần khác.
 - 9.1: 55 test Booking chạy, 3 test liên dịch vụ opt-in bỏ qua; test MockMvc/PostgreSQL mới và migration thử trên schema mới chạy lặp đạt. Frontend build/lint đạt. Typecheck độc lập báo lỗi đã có ở cấu hình và các phần khác; chưa thử UI trên trình duyệt hoặc API 9.1 xuyên Gateway. Checkout và QR thanh toán vẫn ở 9.2.
 - PostgreSQL thử 55432, Java 21, Maven 3.9.14: **62 test Booking, 7 Event** đạt. MockMvc kiểm các giao dịch, quyền ADMIN, đồng thời và nhật ký. Booking test gọi HTTP Event thật thông qua adapter kiểm thử: mất phản hồi sau Event commit, instance xử lý mới phục hồi, 5 lượt tranh vé cuối, 5 lượt hai khoản cùng đơn; 5 lượt ADMIN tranh duyệt. Migration kiểm trên schema thử mới, chạy lặp, rồi rollback.
-- Chưa thử API mới qua Gateway hoặc restart tiến trình thật; Event được gọi qua adapter thử thay vì Feign/Eureka. Chưa thử SePay thật, quét QR, tiền thật, SMTP/Google tương tác hay trình duyệt. Sprint 12 dành cho các nghiệm thu đó. Không mở thu tiền thật trước khi hoàn thiện phát vé và nghiệm thu.
+- Ghi nhận ở lần thử Sprint 8 trước đây, chưa thử API mới qua Gateway hoặc restart tiến trình thật, Event được gọi qua adapter thử thay vì Feign/Eureka. Chưa thử SePay thật, quét QR, tiền thật, SMTP/Google tương tác hay trình duyệt. Sprint 12 dành cho các nghiệm thu đó. Không mở thu tiền thật trước khi hoàn thiện phát vé và nghiệm thu.
 
 ## 6. Công việc còn dở và rủi ro
 
-- 6.4: SePay Free/VPBank đã được người dùng xác nhận liên kết, chưa rõ phí vượt; OAuth, SMTP, HTTPS và lưu ảnh chưa được cấu hình/nghiệm thu. Email vé mặc định tắt đến khi cấu hình SMTP. Không mở QR tiền thật trước nghiệm thu.
+- 6.4: SePay Free/VPBank đã được người dùng xác nhận liên kết, chưa rõ phí vượt; OAuth, SMTP ngoài và HTTPS công khai chưa nghiệm thu. Ảnh lưu trong Event DB đã thử phục hồi. Cần xác minh VPBank VA và trường subAccount trước khi thu tiền. Email vé mặc định tắt đến khi cấu hình SMTP. Không mở QR tiền thật trước nghiệm thu.
 - Thời gian SePay không có múi giờ được diễn giải theo Asia/Ho_Chi_Minh ở độ chính xác giây; giây trùng hạn chuyển REVIEW. Cần xác minh với tài khoản nhà cung cấp thật ở Sprint 12.
 - Chuyển sang sổ kho phải dừng ghi, đối soát các đơn cũ trước migration; không tạo chứng cứ giữ kho giả. Xem [quy trình](docs/INVENTORY-UPGRADE.md).
 
 ## 7. Bước tiếp theo đề xuất
 
-1. Đề xuất 11.3 khi người dùng yêu cầu tiếp tục. Kiểm thử hành trình trình duyệt tại Sprint 12, kiểm metadata sau cấu hình Caddy/HTTPS, khôi phục thương hiệu ở 11.4.
-2. Chuẩn bị dữ liệu, tài khoản dịch vụ và lịch khôi phục/kiểm thử thực tế cho Sprint 12; không tự dùng dịch vụ trả phí.
+1. Chạy [12.2](plan.md) với [môi trường thử riêng](docs/PAYMENT-SIMULATOR.md#chạy-lại-sprint-121). Ghi bằng chứng desktop/mobile, bàn phím, quyền, kho, hết hạn, khởi động lại, đối soát và lỗi email. Tách ca chưa chạy vì cần tài khoản dịch vụ.
+2. Khi chủ tài khoản sẵn sàng, hoàn tất 6.4, xác minh hình thức liên kết VPBank, cấu hình SePay, OAuth, SMTP và HTTPS. Dựng từ bản phát hành trên máy mới, thử khoản nhỏ do chủ tài khoản chọn và đối chiếu vé, email, CSV trước khi đóng 12.1.
+3. Sau hồi quy, thực hiện 12.3 và 12.4 theo kế hoạch. Chưa đóng #3 khi chưa có duyệt bàn giao.
 
 ## 8. Trạng thái workspace và môi trường
 
-- Nhánh `codex/sprint-11-report` đã push các thay đổi 11.1–11.2, chưa gộp `main`; kiểm tra Git và issue sau khi tiếp tục. Thay đổi có sẵn `frontend/package-lock.json` và `docs/SPEC-DRIVEN-DEVELOPMENT.md` cần được giữ nguyên.
-- Bản sao preview database trong container dev được tạo ở phiên chạy localhost; dữ liệu gốc được giữ nguyên. Trạng thái các tiến trình localhost cần kiểm tra lại. Hai thay đổi có sẵn `frontend/package-lock.json` và `docs/SPEC-DRIVEN-DEVELOPMENT.md` không thuộc 11.1, bảo toàn khi commit.
-- `eventpass-test-postgres` trên 127.0.0.1:55432 và `ticket-booking-postgres-dev` trên 5432 là môi trường phát triển. Maven cache từng dùng tại `booking-service/target/maven-cache`, có thể mất sau clean. Hai migration phân loại mới chỉ chạy trên DB thử; seed chỉ chạy trong schema thử cô lập, chưa nạp vào DB vận hành.
-- 19/12 khoảng 13:02: đã bật preview tại `http://localhost:5173`, frontend/Gateway và bốn dịch vụ dùng các DB bản sao `eventpass_preview_*`, không dùng DB gốc. Migration thương hiệu đã áp dụng lên `eventpass_preview_event`; API thương hiệu và danh sách 6 sự kiện qua Gateway trả 200, CORS localhost 5173 đạt. QR checkout tắt; không nghiệm thu tiền thật. Các tiến trình có thể dừng sau phiên, cần kiểm tra lại; log và script tạm ở `booking-service/target/`. Cấu hình/ảnh thay đổi tại preview chỉ nằm trong bản sao, không chuyển tự động sang môi trường bàn giao.
+- Mốc trước khi đồng bộ là codex/sprint-11-report tại 6d37fec và origin/main tại 3210a50. Gói cập nhật main gồm 11.3, 11.4, simulator và kiểm thử 12.1. Xác minh bằng git fetch origin và git log -1 origin/main. Trạng thái issue theo mục 1.
+- Giữ ngoài commit bản nháp docs/SPEC-DRIVEN-DEVELOPMENT.md và ba dòng devOptional trong frontend/package-lock.json có sẵn ở working tree. Phần lockfile đã stage cho 11.3 đi cùng bản triển khai.
+- Phiên demo thường trên 127.0.0.1:4173 trả HTTP 200 trước bàn giao. Kiểm tra lại trước khi dùng. Phiên nghiệm thu 14173 đã dừng, DB thử 55437 đã xóa. Không dừng phiên demo thường nếu còn cần dữ liệu. Không đưa tệp tài khoản tạm vào Git.
 
 ## 9. Quyết định và tài liệu quan trọng
 

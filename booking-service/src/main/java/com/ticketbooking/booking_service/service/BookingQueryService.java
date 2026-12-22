@@ -19,13 +19,15 @@ public class BookingQueryService {
 	private final BookingExpiryService bookingExpiryService;
 	private final JdbcTemplate db;
 	private final String webhookKey;
+	private final SepayPaymentService payments;
 
 	public BookingQueryService(BookingRepository bookingRepository, BookingExpiryService bookingExpiryService,
-			JdbcTemplate db, @Value("${eventpass.sepay.api-key:}") String webhookKey) {
+			JdbcTemplate db, @Value("${eventpass.sepay.api-key:}") String webhookKey, SepayPaymentService payments) {
 		this.bookingRepository = bookingRepository;
 		this.bookingExpiryService = bookingExpiryService;
 		this.db = db;
 		this.webhookKey = webhookKey;
+		this.payments = payments;
 	}
 
 	@Transactional
@@ -35,14 +37,16 @@ public class BookingQueryService {
 			.map(BookingMapper::toResponse)
 			.orElseThrow(() -> new BookingNotFoundException(bookingId));
 		boolean confirmed = response.getStatus() == com.ticketbooking.booking_service.entity.BookingStatus.CONFIRMED;
-		if (webhookKey.isBlank()) response.setPaymentState(confirmed ? "CONFIRMED" : "UNAVAILABLE");
+		boolean demo = payments.simulatorAvailable(response.getDataset());
+		if (webhookKey.isBlank() && !demo) response.setPaymentState(confirmed ? "CONFIRMED" : "UNAVAILABLE");
 		else {
 			String state = db.queryForObject("""
-					SELECT CASE WHEN EXISTS (SELECT 1 FROM sepay_transactions WHERE booking_id=? AND transfer_type='in' AND outcome='REVIEW') THEN 'REVIEW'
-					 WHEN EXISTS (SELECT 1 FROM sepay_transactions WHERE booking_id=? AND transfer_type='in' AND outcome IN ('PENDING','PENDING_ADMIN')) THEN 'PROCESSING'
-					 WHEN EXISTS (SELECT 1 FROM sepay_transactions WHERE booking_id=? AND transfer_type='in' AND outcome='MATCHED') THEN 'MATCHED'
+					SELECT CASE WHEN bool_or(outcome='REVIEW') THEN 'REVIEW'
+					 WHEN bool_or(outcome IN ('PENDING','PENDING_ADMIN')) THEN 'PROCESSING'
+					 WHEN bool_or(outcome='MATCHED') THEN 'MATCHED'
 					 ELSE 'WAITING' END
-					""", String.class, bookingId, bookingId, bookingId);
+					FROM sepay_transactions WHERE booking_id=? AND transfer_type='in' AND (provider_id < 0)=?
+					""", String.class, bookingId, demo);
 			if ("MATCHED".equals(state)) state = confirmed ? "CONFIRMED" : "PROCESSING";
 			else if (confirmed && "WAITING".equals(state)) state = "CONFIRMED";
 			response.setPaymentState(state);

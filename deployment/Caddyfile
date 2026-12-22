@@ -1,0 +1,9 @@
+# Set EVENTPASS_DOMAIN to a DNS name pointing at this machine. Caddy runs on the host.
+{$EVENTPASS_DOMAIN} {
+    handle /api/* {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle {
+        reverse_proxy 127.0.0.1:4173
+    }
+}

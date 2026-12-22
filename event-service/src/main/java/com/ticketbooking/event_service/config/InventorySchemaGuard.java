@@ -28,6 +28,12 @@ public class InventorySchemaGuard {
 					"SELECT count(*) FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='events' AND column_name IN ('dataset','demo_seed_key')",
 					Integer.class) != 2)
 				throw new IllegalStateException("Missing event migration 2026-12-20-demo-dataset.sql");
+			if (jdbc.queryForObject("SELECT to_regclass('site_branding')::text", String.class) == null
+					|| jdbc.queryForObject("SELECT to_regclass('site_branding_audit')::text", String.class) == null
+					|| jdbc.queryForObject("SELECT to_regclass('site_banners')::text", String.class) == null)
+				throw new IllegalStateException("Missing event migration 2026-12-21-branding.sql");
+			if (jdbc.queryForObject("SELECT count(*) FROM site_branding WHERE id=1", Integer.class) != 1)
+				throw new IllegalStateException("Missing default site branding row");
 		};
 	}
 

@@ -19,6 +19,7 @@ export interface Booking {
   id: string;
   userId: string;
   eventId: string;
+  dataset?: 'REAL' | 'DEMO' | 'ACCEPTANCE';
   totalAmount: number;
   status: BookingStatus;
   bookingTime?: string;

@@ -5,6 +5,10 @@ import com.ticketbooking.booking_service.client.UserServiceClient;
 import com.ticketbooking.booking_service.entity.BookingStatus;
 import com.ticketbooking.booking_service.repository.BookingRepository;
 import com.ticketbooking.booking_service.saga.InventoryRequestMapper;
+import com.ticketbooking.booking_service.service.SepayPaymentService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -32,13 +36,16 @@ public class AdminOperationsController {
 
 	private final EventInventoryClient inventory;
 
+	private final SepayPaymentService payments;
+
 	public AdminOperationsController(UserServiceClient users, JdbcTemplate db, BookingRepository bookings,
-			EventInventoryClient inventory) {
+			EventInventoryClient inventory, SepayPaymentService payments) {
 		this.users = users;
 		this.db = db;
 		this.named = new NamedParameterJdbcTemplate(db);
 		this.bookings = bookings;
 		this.inventory = inventory;
+		this.payments = payments;
 	}
 
 	private UUID admin(String authorization) {
@@ -53,6 +60,21 @@ public class AdminOperationsController {
 	}
 
 	public record Page(List<Map<String, Object>> items, int page, boolean hasNext) {
+	}
+
+	public record SimulationRequest(
+			@NotBlank @Pattern(regexp = "(?i)[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}") String bookingId,
+			@NotBlank @Pattern(regexp = "SUCCESS|UNDERPAY|OVERPAY|WRONG_CONTENT|DUPLICATE|LATE") String scenario) {
+	}
+
+	@PostMapping("/payment-simulator")
+	public ResponseEntity<SepayPaymentService.SimulationResult> simulatePayment(
+			@RequestHeader(value = "Authorization", required = false) String authorization,
+			@Valid @RequestBody(required = false) SimulationRequest request) {
+		admin(authorization);
+		if (request == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+		return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
+				payments.receive(UUID.fromString(request.bookingId()), SepayPaymentService.Scenario.valueOf(request.scenario())));
 	}
 
 	/** Initial revenue summary: a confirmed booking contributes once, even when

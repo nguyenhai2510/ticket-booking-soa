@@ -1,0 +1,6 @@
+# Local deployment settings may contain credentials. The legacy .env is already tracked;
+# use the explicitly selected, ignored file documented in DEPLOYMENT.md instead.
+.env.production.local
+.env.migration.local
+.env.demo.local
+.pgpass.migration

@@ -1,11 +1,22 @@
-version: '3.8'
-
 services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${EVENTPASS_GOOGLE_CLIENT_ID:-}
+    ports:
+      - "127.0.0.1:4173:4173"
+    environment:
+      EVENTPASS_PUBLIC_ORIGIN: ${EVENTPASS_WEB_URL:?Set frontend public URL}
+      EVENTPASS_GATEWAY_ORIGIN: http://api-gateway:8080
+    depends_on:
+      - api-gateway
+    restart: unless-stopped
+
   eureka-server:
     build:
       context: ./eureka-server
       dockerfile: Dockerfile
-    container_name: eureka-server
     ports:
       - "127.0.0.1:8761:8761"
     environment:
@@ -28,13 +39,12 @@ services:
     build:
       context: ./api-gateway
       dockerfile: Dockerfile
-    container_name: api-gateway
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       - PORT=8080
       - EUREKA_SERVER_URL=http://eureka-server:8761/eureka/
-      - APP_CORS_ALLOWED_ORIGINS=${APP_CORS_ALLOWED_ORIGINS}
+      - APP_CORS_ALLOWED_ORIGINS=${APP_CORS_ALLOWED_ORIGINS:?Set frontend origin}
       - JAVA_TOOL_OPTIONS=-Xmx350m -XX:+UseG1GC
     deploy:
       resources:
@@ -49,7 +59,6 @@ services:
     build:
       context: ./user-service
       dockerfile: Dockerfile
-    container_name: user-service
     ports:
       - "127.0.0.1:8081:8081"
     environment:
@@ -67,10 +76,11 @@ services:
       - EVENTPASS_ADMIN_USERNAME=${EVENTPASS_ADMIN_USERNAME:-}
       - EVENTPASS_ADMIN_EMAIL=${EVENTPASS_ADMIN_EMAIL:-}
       - EVENTPASS_ADMIN_PASSWORD=${EVENTPASS_ADMIN_PASSWORD:-}
-      - SPRING_DATASOURCE_URL=${USER_DB_URL}
-      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
-      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_DATASOURCE_URL=${USER_DB_URL:?Set User JDBC URL}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME:?Set DB username}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:?Set DB password}
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=validate
+      - SPRING_JPA_SHOW_SQL=false
       - EUREKA_SERVER_URL=http://eureka-server:8761/eureka/
       - JAVA_TOOL_OPTIONS=-Xmx350m -XX:+UseG1GC
     deploy:
@@ -86,16 +96,16 @@ services:
     build:
       context: ./event-service
       dockerfile: Dockerfile
-    container_name: event-service
     ports:
       - "127.0.0.1:8082:8082"
     environment:
       - PORT=8082
       - EVENTPASS_INVENTORY_KEY=${EVENTPASS_INVENTORY_KEY:?Set shared random inventory key}
-      - SPRING_DATASOURCE_URL=${EVENT_DB_URL}
-      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
-      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_DATASOURCE_URL=${EVENT_DB_URL:?Set Event JDBC URL}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME:?Set DB username}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:?Set DB password}
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=validate
+      - SPRING_JPA_SHOW_SQL=false
       - EUREKA_SERVER_URL=http://eureka-server:8761/eureka/
       - JAVA_TOOL_OPTIONS=-Xmx350m -XX:+UseG1GC
     deploy:
@@ -111,7 +121,6 @@ services:
     build:
       context: ./booking-service
       dockerfile: Dockerfile
-    container_name: booking-service
     ports:
       - "127.0.0.1:8083:8083"
     environment:
@@ -130,10 +139,11 @@ services:
       - SMTP_PASSWORD=${SMTP_PASSWORD:-}
       - SMTP_AUTH=${SMTP_AUTH:-true}
       - SMTP_TLS=${SMTP_TLS:-true}
-      - SPRING_DATASOURCE_URL=${BOOKING_DB_URL}
-      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
-      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_DATASOURCE_URL=${BOOKING_DB_URL:?Set Booking JDBC URL}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME:?Set DB username}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:?Set DB password}
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=validate
+      - SPRING_JPA_SHOW_SQL=false
       - EUREKA_SERVER_URL=http://eureka-server:8761/eureka/
       - JAVA_TOOL_OPTIONS=-Xmx350m -XX:+UseG1GC
     deploy:

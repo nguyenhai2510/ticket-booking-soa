@@ -143,7 +143,12 @@ Booking xác nhận đơn, tạo từng vé duy nhất và ghi hàng đợi emai
 ## 6. Triển khai và phục hồi · R12–R13
 
 - Khởi động PostgreSQL, Eureka, User/Event/Booking rồi Gateway và Web. Kiểm tra đăng ký dịch vụ, truy vấn sự kiện qua Gateway và mở trực tiếp liên kết email. Chỉ công khai giao diện và API cần thiết qua HTTPS. Rà soát cổng Compose, CORS, API nội bộ và quyền quản trị trước khi mở mạng.
+- 11.3: Compose gồm frontend Node phục vụ SPA và metadata, Gateway, Eureka, User, Event, Booking; các cổng host bind loopback và Caddy host định tuyến HTTPS. PostgreSQL bên ngoài gồm ba database. `scripts/migrate-deployment.sh` phân biệt database rỗng và nâng cấp, chặn khi còn đơn đang xử lý; schema ứng dụng được Hibernate kiểm tra với `validate`, không tự cập nhật. Hướng dẫn và giới hạn tại [DEPLOYMENT-11.3.md](DEPLOYMENT-11.3.md); API tại [API.md](API.md). Chưa coi chứng chỉ tự ký cục bộ là bằng chứng HTTPS công khai.
 - Cấu hình riêng từng môi trường cho DB, khóa JWT, admin ban đầu, URL web, SMTP, Google, kho ảnh và webhook. Xem [hướng dẫn triển khai hiện có](../DEPLOYMENT.md). Không ghi token, OTP, mật khẩu hay dữ liệu ngân hàng vào issue, mã nguồn và bằng chứng test.
 - Tách môi trường thử và thật. Kiểm tra gói miễn phí trước khi kết nối. Demo HTTPS tạm thời cần máy chủ đang chạy. Không coi đường hầm demo là bằng chứng VPS vận hành ổn định.
 - Sao lưu cùng mốc ba DB và ảnh hằng ngày, giữ ít nhất bảy bản. Khi phục hồi, dừng ghi, dựng sạch, phục hồi đúng bộ, đối chiếu giao dịch, kho, đơn, QR và ảnh trước khi bật lại xử lý. Kiểm tra thông báo lặp sau phục hồi. Ghi mốc dữ liệu mất và thời gian phục hồi đo được.
 - Bản phát hành cần phiên bản, migration, cấu hình mẫu không có bí mật, hướng dẫn cập nhật/quay lui, API, chuyển quyền dịch vụ và bằng chứng theo [kế hoạch kiểm thử](TEST-PLAN.md).
+
+### 11.4 · Mốc dữ liệu và khôi phục
+
+[Quy trình 11.4](BACKUP-RESTORE.md) yêu cầu dừng toàn bộ writer trong cửa sổ bảo trì, kiểm tra client trước và sau khi dump. Ba DB độc lập không có snapshot phân tán. Lịch systemd mẫu dừng Gateway rồi các dịch vụ ghi và thử chạy lại kể cả khi dump lỗi. Bộ UTC chứa ba archive và SHA256SUMS, công bố bằng đổi tên trong cùng filesystem, giữ 7 bộ mới nhất đã kiểm tra. Chỉ phục hồi vào ba đích sạch riêng, từng DB một transaction. Sau đó đối chiếu dữ liệu và các giao dịch trong khoảng thời gian chưa được sao lưu.

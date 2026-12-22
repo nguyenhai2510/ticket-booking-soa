@@ -18,6 +18,7 @@ public final class BookingMapper {
 		response.setId(booking.getId());
 		response.setUserId(booking.getUserId());
 		response.setEventId(booking.getEventId());
+		response.setDataset(booking.getDataset());
 		response.setTotalAmount(booking.getTotalAmount());
 		response.setStatus(booking.getStatus());
 		response.setBookingTime(booking.getBookingTime());

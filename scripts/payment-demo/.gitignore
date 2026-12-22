@@ -1,0 +1,6 @@
+node_modules/
+accounts.local.txt
+stop.local
+
+acceptance.accounts.local.txt
+acceptance.stop.local

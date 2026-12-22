@@ -2,9 +2,13 @@
 
 Hệ thống bán vé cho **một ban tổ chức quản lý nhiều sự kiện**, được xây dựng để người nhận bàn giao tự triển khai và vận hành. Mục tiêu bàn giao ngày 22/12/2026, một người phát triển, ưu tiên chi phí dịch vụ 0 đồng.
 
-> **Tiến độ ngày 19/12/2026** · 22/29 SubSprint đạt ở giai đoạn kiểm thử: Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 4/4 và Sprint 11: 2/4. Giao diện 11.2 đã được người dùng duyệt; Sprint 6 còn cấu hình kết nối bên ngoài. Xem [kế hoạch](plan.md) và [bảng GitHub](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3).
+> **Tiến độ ngày 23/12/2026** · 24/29 SubSprint đạt ở giai đoạn kiểm thử: Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 4/4 và Sprint 11: 4/4. Giao diện 11.2 đã được người dùng duyệt; 11.3–11.4 đạt kiểm thử triển khai và phục hồi cục bộ, chờ kiểm tra hạ tầng công khai và lịch sao lưu thật. Sprint 6 còn cấu hình kết nối bên ngoài. Xem [kế hoạch](plan.md) và [bảng GitHub](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3).
 >
-> Chưa mở thu tiền thật. SePay, đối soát và phát vé QR đã được kiểm thử giả lập; SMTP thật, hành trình trên trình duyệt và giao dịch thật chờ Sprint 12. Dashboard và CSV đã kiểm thử API/tích hợp; nghiệm thu giao diện còn ở Sprint 12.
+> Chưa mở thu tiền thật. SePay, đối soát và phát vé QR đã được kiểm thử giả lập; [Hành trình 12.1 trên Chrome](docs/TEST-PLAN.md#sprint-121) đạt hai lượt mô phỏng. SMTP thật và giao dịch thật còn chờ nghiệm thu. Dashboard và CSV đã kiểm thử API/tích hợp; nghiệm thu giao diện còn ở Sprint 12.
+
+## Demo thanh toán không cần SePay
+
+[Hướng dẫn chạy Payment Simulator](docs/PAYMENT-SIMULATOR.md) trên Windows x64. Hai phiên khách và ADMIN có thể thử thanh toán, đối soát, phát vé và email cục bộ. Dữ liệu tạm được tách khỏi DB phát triển. Không dùng để thu tiền. Xem [cách chạy lại 12.1](docs/PAYMENT-SIMULATOR.md#chạy-lại-sprint-121) và [bằng chứng đối soát](docs/TEST-PLAN.md#sprint-121).
 
 ## Hành trình mục tiêu
 
@@ -33,7 +37,7 @@ Giao dịch hợp lệ được xác nhận độc lập với trình duyệt. C
 | Tạo sự kiện, vòng đời, điều chỉnh kho và thông báo thay đổi qua hàng đợi | Nghiệm thu thay đổi và email thật tại Sprint 12 |
 | [Dữ liệu sự kiện demo có đánh dấu, nạp lại an toàn](docs/DEMO-DATA.md); báo cáo tách dataset | Nghiệm thu dữ liệu demo và báo cáo trên trình duyệt |
 | Tra cứu đơn/vé/giao dịch, đối soát, dashboard và xuất CSV | Nghiệm thu vận hành và xuất CSV trên trình duyệt |
-| Cấu hình thương hiệu, chính sách và banner lưu tập trung; HTML metadata sự kiện; người dùng đã duyệt giao diện | Cấu hình Node/Caddy cho metadata và kiểm tra HTTPS, nghiệm thu hành trình trên trình duyệt |
+| Cấu hình thương hiệu, chính sách và banner lưu tập trung; HTML metadata sự kiện; người dùng đã duyệt giao diện | Kiểm tra metadata và HTTPS công khai, nghiệm thu hành trình trên trình duyệt |
 
 Chủ tài khoản đã xác nhận SePay Free và liên kết VPBank. Cần làm rõ phí vượt hạn mức và hoàn tất cấu hình dịch vụ. Xem [kiểm tra kết nối](docs/EXTERNAL-SERVICES.md).
 
@@ -86,7 +90,7 @@ Cổng mặc định của frontend là 5173, Gateway 8080 và Eureka 8761.
 
 ## Kiểm thử và tài liệu
 
-Chạy `.\mvnw.cmd test` trong module backend, với PostgreSQL thử khi cần. Frontend dùng `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:categories`, `npm run test:brand`, `npm run test:metadata`, `npm run test:banner` và `npm run test:share`. Sprint 6–11 kiểm thử API và tích hợp với dữ liệu thử. Kiểm thử trình duyệt, Google tương tác và giao dịch thật giá nhỏ thuộc Sprint 12.
+Chạy `.\mvnw.cmd test` trong module backend, với PostgreSQL thử khi cần. Frontend dùng `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:categories`, `npm run test:brand`, `npm run test:metadata`, `npm run test:banner`, `npm run test:share` và `npm run test:serve`. Kiểm tra sau triển khai bằng `node scripts/check-deployment.mjs https://tickets.example.org --wait` với tên miền thực tế. Kiểm tra migration cô lập bằng `./scripts/check-deployment-migrations.ps1` trên Windows với Docker. Sprint 6–11 kiểm thử API và tích hợp với dữ liệu thử. Kiểm thử trình duyệt, Google tương tác và giao dịch thật giá nhỏ thuộc Sprint 12.
 
 | Tài liệu | Nội dung |
 |---|---|
@@ -94,4 +98,6 @@ Chạy `.\mvnw.cmd test` trong module backend, với PostgreSQL thử khi cần.
 | [Thiết kế hệ thống](docs/SDD.md) | Kiến trúc, dữ liệu và hợp đồng |
 | [Kế hoạch](plan.md) | Sprint, SubSprint và tiến độ |
 | [Kiểm thử](docs/TEST-PLAN.md) | Ca kiểm thử và bằng chứng |
-| [Triển khai](DEPLOYMENT.md) | Cấu hình và vận hành |
+| [Triển khai](DEPLOYMENT.md), [Compose và migration](docs/DEPLOYMENT-11.3.md) | Cấu hình, HTTPS và vận hành |
+| [Sao lưu và phục hồi](docs/BACKUP-RESTORE.md) | Lịch hằng ngày, giữ 7 bộ và diễn tập trên DB sạch |
+| [API](docs/API.md) | Đường dẫn và quyền truy cập qua Gateway |

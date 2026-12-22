@@ -9,6 +9,7 @@ const plain = (value, max) => String(value || '').replace(/<[^>]*>/g, ' ').repla
 function imageUrl(value, origin) {
   if (!value || typeof value !== 'string') return null
   if (/^\/api\/events\/images\/[0-9a-f-]{36}$/i.test(value)) return `${origin}${value}`
+  if (value === '/demo-poster.svg') return `${origin}${value}`
   try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password ? url.href : null } catch { return null }
 }
 
