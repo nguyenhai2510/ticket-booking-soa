@@ -92,7 +92,7 @@
 
 ## 8. Trạng thái workspace và môi trường
 
-- Mốc trước khi đồng bộ là codex/sprint-11-report tại 6d37fec và origin/main tại 3210a50. Gói cập nhật main gồm 11.3, 11.4, simulator và kiểm thử 12.1. Xác minh bằng git fetch origin và git log -1 origin/main. Trạng thái issue theo mục 1.
+- Đã đẩy [479ab96](https://github.com/nguyenhai2510/ticket-booking-soa/commit/479ab968e499dd247f8b0dca40c7abafb876d08f) lên main và kiểm tra mã commit trực tiếp trên GitHub. Mốc này gồm 11.3, 11.4, simulator và kiểm thử 12.1, kế thừa 13 commit từ nhánh codex/sprint-11-report. Chưa sửa nội dung issue hoặc tạo bản phát hành.
 - Giữ ngoài commit bản nháp docs/SPEC-DRIVEN-DEVELOPMENT.md và ba dòng devOptional trong frontend/package-lock.json có sẵn ở working tree. Phần lockfile đã stage cho 11.3 đi cùng bản triển khai.
 - Phiên demo thường trên 127.0.0.1:4173 trả HTTP 200 trước bàn giao. Kiểm tra lại trước khi dùng. Phiên nghiệm thu 14173 đã dừng, DB thử 55437 đã xóa. Không dừng phiên demo thường nếu còn cần dữ liệu. Không đưa tệp tài khoản tạm vào Git.
 
