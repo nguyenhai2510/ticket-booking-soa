@@ -4,7 +4,7 @@
 
 ## Điểm tiếp tục ngày 23/12/2026
 
-- **Tiếp theo 12.2** · Dùng simulator để kiểm thử hồi quy với dữ liệu mới. Ghi riêng các ca cần Google, SMTP ngoài và ngân hàng thật. Đối chiếu bảng #3 và issue #9 khi cập nhật tiến độ vì cả hai còn ghi 22/29 tại thời điểm bàn giao.
+- **Tiếp theo 12.2** · Dùng simulator để kiểm thử hồi quy với dữ liệu mới. Ghi riêng các ca cần Google, SMTP ngoài và ngân hàng thật. Đã đối chiếu GitHub ngày 23/12. Bảng #3 ghi 24/29, #9 đóng với 4/4 theo giai đoạn, #10 đang thực hiện với 0/4 đạt đầy đủ.
 
 - 22–23/12 · Đã triển khai [Payment Simulator](docs/PAYMENT-SIMULATOR.md) theo phương án A để demo không cần đăng nhập SePay. Chỉ ADMIN và đơn DEMO, dữ liệu cô lập. Đã kiểm tra qua Gateway và hai phiên Chrome. Chưa nghiệm thu SePay/VPBank thật, giữ 6.4 và 12.1 mở. Không thay đổi số SubSprint đã đạt.
 

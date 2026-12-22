@@ -3,7 +3,7 @@
 ## 1. Thông tin bàn giao
 
 - 23/12/2026 · EventPass đạt 24/29 theo tiêu chí từng giai đoạn. [Sprint 12.1](docs/TEST-PLAN.md#sprint-121) đạt hai lượt Payment Simulator. Chưa nghiệm thu thu tiền thật. Ưu tiên 12.2 ở phiên tiếp theo.
-- Trước khi làm tiếp, kiểm tra lại main và [#3](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3), [#9](https://github.com/nguyenhai2510/ticket-booking-soa/issues/9), [#10](https://github.com/nguyenhai2510/ticket-booking-soa/issues/10). Các issue còn mở. #3 và #9 ghi 22/29 khi kiểm tra, khác [plan.md](plan.md).
+- Trước khi làm tiếp, kiểm tra lại main và [#3](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3), [#9](https://github.com/nguyenhai2510/ticket-booking-soa/issues/9), [#10](https://github.com/nguyenhai2510/ticket-booking-soa/issues/10). Đã đồng bộ và đọc lại cả ba issue ngày 23/12. #3 mở với 24/29, #9 đã đóng với 4/4 theo giai đoạn, #10 mở với 0/4 đạt đầy đủ.
 
 ## 2. Cách bắt đầu phiên mới
 
@@ -51,7 +51,7 @@
 
 ## 5. Kiểm thử và nghiệm thu
 
-- 12.1 · [Hai lượt mô phỏng](docs/TEST-PLAN.md#sprint-121) đạt từ tạo sự kiện qua API đến đặt vé trên Chrome, đóng trang, xác nhận khi khách vắng mặt, đăng nhập lại, tải PNG/PDF và đối chiếu CSV. Đã dừng phiên 14173 và PostgreSQL 55437. Phiên demo cũ 4173 vẫn trả HTTP 200. #3 và #10 còn mở, chưa cập nhật nội dung issue.
+- 12.1 · [Hai lượt mô phỏng](docs/TEST-PLAN.md#sprint-121) đạt từ tạo sự kiện qua API đến đặt vé trên Chrome, đóng trang, xác nhận khi khách vắng mặt, đăng nhập lại, tải PNG/PDF và đối chiếu CSV. Đã dừng phiên 14173 và PostgreSQL 55437. Phiên demo cũ 4173 vẫn trả HTTP 200. #3 và #10 còn mở, đã ghi kết quả mô phỏng.
 - Simulator · Đạt 5/5 test chuyên biệt, lint/typecheck/build hai chế độ, đăng nhập qua Gateway, giữ vé bằng API, kiểm tra giao dịch trùng, tải PNG/PDF, SMTP cục bộ, hai phiên Chrome kiểm tra từ checkout tới trang thành công. Chi tiết trong docs/TEST-PLAN.md. Chưa nghiệm thu giao dịch thật hoặc toàn bộ Sprint 12.
 
 - 11.4 · Docker nội bộ, PostgreSQL 15 nguồn/đích riêng và image ep113clean. Từ chối sai DB, client đang kết nối, khóa, bộ hỏng và đích có dữ liệu. Phục hồi đủ đơn, giao dịch, vé, kho, tài khoản, ảnh, banner và chính sách. Gửi lại ID giả qua Gateway giữ nguyên một giao dịch, một vé và tồn 99. Diễn tập khoảng 88 giây gồm cả 8 lần sao lưu và khởi động dịch vụ. Điều phối dừng/chạy lại chỉ thử với Docker giả. Đã dọn container và volume thử, không lưu bản sao vận hành.
@@ -92,7 +92,7 @@
 
 ## 8. Trạng thái workspace và môi trường
 
-- Đã đẩy [479ab96](https://github.com/nguyenhai2510/ticket-booking-soa/commit/479ab968e499dd247f8b0dca40c7abafb876d08f) lên main và kiểm tra mã commit trực tiếp trên GitHub. Mốc này gồm 11.3, 11.4, simulator và kiểm thử 12.1, kế thừa 13 commit từ nhánh codex/sprint-11-report. Chưa sửa nội dung issue hoặc tạo bản phát hành.
+- Đã đẩy [479ab96](https://github.com/nguyenhai2510/ticket-booking-soa/commit/479ab968e499dd247f8b0dca40c7abafb876d08f) lên main và kiểm tra mã commit trực tiếp trên GitHub. Mốc này gồm 11.3, 11.4, simulator và kiểm thử 12.1, kế thừa 13 commit từ nhánh codex/sprint-11-report. Đã đồng bộ tiến độ issue sau khi đẩy mã. Chưa tạo bản phát hành.
 - Giữ ngoài commit bản nháp docs/SPEC-DRIVEN-DEVELOPMENT.md và ba dòng devOptional trong frontend/package-lock.json có sẵn ở working tree. Phần lockfile đã stage cho 11.3 đi cùng bản triển khai.
 - Phiên demo thường trên 127.0.0.1:4173 trả HTTP 200 trước bàn giao. Kiểm tra lại trước khi dùng. Phiên nghiệm thu 14173 đã dừng, DB thử 55437 đã xóa. Không dừng phiên demo thường nếu còn cần dữ liệu. Không đưa tệp tài khoản tạm vào Git.
 
