@@ -2,8 +2,9 @@
 
 ## 1. Thông tin bàn giao
 
-- 23/12/2026 · EventPass đạt 24/29 theo tiêu chí từng giai đoạn. [Sprint 12.1](docs/TEST-PLAN.md#sprint-121) đạt hai lượt Payment Simulator. Chưa nghiệm thu thu tiền thật. Ưu tiên 12.2 ở phiên tiếp theo.
-- Trước khi làm tiếp, kiểm tra lại main và [#3](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3), [#9](https://github.com/nguyenhai2510/ticket-booking-soa/issues/9), [#10](https://github.com/nguyenhai2510/ticket-booking-soa/issues/10). Đã đồng bộ và đọc lại cả ba issue ngày 23/12. #3 mở với 24/29, #9 đã đóng với 4/4 theo giai đoạn, #10 mở với 0/4 đạt đầy đủ.
+- 24/12/2026 · Kết thúc phiên trên main. [Mốc mã và tài liệu 3df6fb0](https://github.com/nguyenhai2510/ticket-booking-soa/commit/3df6fb0e5134d843cb5ddee177630870975ef08e) gồm hồi quy, đo tải, biểu tượng cục bộ và bộ đóng gói. Chủ dự án đã duyệt 12.3 cục bộ. Tiến độ **25/29**, Sprint 12 đạt **1/4**. [12.4](docs/BAN-GIAO.md) chờ người nhận và chủ dự án nghiệm thu. Chưa mở thu tiền thật.
+- Gói thử `releases/EventPass-v1.0.0-rc.1.zip` và tệp SHA-256 chỉ ở máy cục bộ. SHA-256 của gói đã thử là `cb0e45c30773a9cd63171ae669951c37ca751d468a753520377aaefa873a602f`. Gói được tạo trước khi cập nhật tài liệu cuối phiên và có ba thuộc tính devOptional cục bộ. Khi đóng gói lại dùng checksum mới. Chưa tạo Git tag hoặc GitHub Release.
+- Khi tiếp quản, đối chiếu HEAD với origin/main và kiểm tra #3, #10 theo [plan.md](plan.md). Mốc trước khi đẩy là a05157c. #9 đã đóng theo giai đoạn. Giữ #3 và #10 mở đến khi đủ tiêu chí.
 
 ## 2. Cách bắt đầu phiên mới
 
@@ -14,9 +15,13 @@
 ## 3. Trạng thái dự án
 
 - EventPass là dự án outsourcing cho một ban tổ chức nhiều sự kiện, mục tiêu 22/12/2026, một người phát triển, ưu tiên 0 đồng. Phạm vi từ mở bán đến nhận QR vé và báo cáo, bàn giao để người nhận tự triển khai.
-- **24/29 SubSprint đạt theo giai đoạn:** Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 4/4, Sprint 11: 4/4. 6.4 còn cấu hình dịch vụ và làm rõ phí vượt SePay. API/tích hợp giả lập không đồng nghĩa nghiệm thu tiền thật hay hành trình trình duyệt.
+- **25/29 SubSprint đạt theo giai đoạn:** Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 4/4, Sprint 11: 4/4, Sprint 12: 1/4. 6.4 còn cấu hình dịch vụ và làm rõ phí vượt SePay. API/tích hợp giả lập không đồng nghĩa nghiệm thu tiền thật hay hành trình trình duyệt.
 
 ## 4. Công việc đã thực hiện
+
+- 12.4 · scripts/package-source.ps1 tạo ZIP kèm SHA-256 từ mã trong workspace theo danh sách tệp. Đã đối chiếu 372 tệp, loại .env, tài khoản, bản nháp riêng và đầu ra build. Dựng lại từ ZIP thử trong thư mục mới trên cùng máy, 5 JAR, frontend build/lint/typecheck, 15 test frontend, Chrome acceptance, regression-api và regression-ui đạt. ZIP cuối chỉ khác ba tệp tài liệu. Chưa chạy trên máy người nhận.
+
+- 23/12 · Thêm [bộ hồi quy 12.2](docs/PAYMENT-SIMULATOR.md#hồi-quy-sprint-122) cho tài khoản, quyền, đối soát, vòng đời đơn và Chrome, kèm 11 ảnh trong docs/evidence/12.2.
 
 - 22–23/12 · [Payment Simulator](docs/PAYMENT-SIMULATOR.md) theo yêu cầu chạy demo khi chưa đăng nhập SePay. ADMIN mô phỏng sáu kịch bản cho đơn DEMO, dùng chung xử lý giao dịch và phát vé. Profile payment-demo và cờ bật riêng, chặn cấu hình thanh toán thật. Có trình khởi chạy Windows x64 dùng PostgreSQL, SMTP và tài khoản tạm riêng, không phụ thuộc Docker.
 
@@ -50,6 +55,10 @@
 - Commit 10.2 `78a5d1f`, 10.3 `6384700` và 10.4 `8f41b8e` đã gộp vào `main` bằng fast-forward; đối chiếu issue #3, #8 cùng Git để biết trạng thái đồng bộ mới nhất.
 
 ## 5. Kiểm thử và nghiệm thu
+
+- 23/12 · Đã sửa biểu tượng bằng Material Symbols cục bộ. Build, lint, typecheck, kiểm tra MIME và Chrome chặn kết nối ngoài đạt. [12.3](docs/TEST-PLAN.md#sprint-123) đạt 100/100 xem và giữ, p95 lần lượt 239,41 và 1.822,79 ms. 100 vé, tồn 4.900. T07 không bán vượt và không giữ dở đơn hai hạng.
+
+- 12.2 · 133 test Maven đạt, không bỏ qua. Hai lượt API và UI trên DB mới đạt. Khởi động lại Booking giữ nguyên hạn, sau 5 phút trả kho, tiền muộn vào REVIEW. SMTP 451 rồi ADMIN gửi lại không phát thêm vé. Chrome xác minh và khôi phục qua thư cục bộ, từ chối JWT cũ. Chạy lại 12.1 đạt. Xem [phạm vi và lỗi mở](docs/TEST-PLAN.md#sprint-122).
 
 - 12.1 · [Hai lượt mô phỏng](docs/TEST-PLAN.md#sprint-121) đạt từ tạo sự kiện qua API đến đặt vé trên Chrome, đóng trang, xác nhận khi khách vắng mặt, đăng nhập lại, tải PNG/PDF và đối chiếu CSV. Đã dừng phiên 14173 và PostgreSQL 55437. Phiên demo cũ 4173 vẫn trả HTTP 200. #3 và #10 còn mở, đã ghi kết quả mô phỏng.
 - Simulator · Đạt 5/5 test chuyên biệt, lint/typecheck/build hai chế độ, đăng nhập qua Gateway, giữ vé bằng API, kiểm tra giao dịch trùng, tải PNG/PDF, SMTP cục bộ, hai phiên Chrome kiểm tra từ checkout tới trang thành công. Chi tiết trong docs/TEST-PLAN.md. Chưa nghiệm thu giao dịch thật hoặc toàn bộ Sprint 12.
@@ -86,15 +95,15 @@
 
 ## 7. Bước tiếp theo đề xuất
 
-1. Chạy [12.2](plan.md) với [môi trường thử riêng](docs/PAYMENT-SIMULATOR.md#chạy-lại-sprint-121). Ghi bằng chứng desktop/mobile, bàn phím, quyền, kho, hết hạn, khởi động lại, đối soát và lỗi email. Tách ca chưa chạy vì cần tài khoản dịch vụ.
+1. Bên nhận kiểm tra checksum, dựng lại gói trên máy mới và thực hiện danh sách kiểm tra trong docs/BAN-GIAO.md. Còn Google tương tác, hộp thư ngoài và các ca chưa chạy lại của 12.2.
 2. Khi chủ tài khoản sẵn sàng, hoàn tất 6.4, xác minh hình thức liên kết VPBank, cấu hình SePay, OAuth, SMTP và HTTPS. Dựng từ bản phát hành trên máy mới, thử khoản nhỏ do chủ tài khoản chọn và đối chiếu vé, email, CSV trước khi đóng 12.1.
-3. Sau hồi quy, thực hiện 12.3 và 12.4 theo kế hoạch. Chưa đóng #3 khi chưa có duyệt bàn giao.
+3. Ghi quyết định nghiệm thu T18 của chủ dự án và phạm vi còn hoãn. Chưa đóng #3 khi chưa có duyệt bàn giao.
 
 ## 8. Trạng thái workspace và môi trường
 
-- Đã đẩy [479ab96](https://github.com/nguyenhai2510/ticket-booking-soa/commit/479ab968e499dd247f8b0dca40c7abafb876d08f) lên main và kiểm tra mã commit trực tiếp trên GitHub. Mốc này gồm 11.3, 11.4, simulator và kiểm thử 12.1, kế thừa 13 commit từ nhánh codex/sprint-11-report. Đã đồng bộ tiến độ issue sau khi đẩy mã. Chưa tạo bản phát hành.
-- Giữ ngoài commit bản nháp docs/SPEC-DRIVEN-DEVELOPMENT.md và ba dòng devOptional trong frontend/package-lock.json có sẵn ở working tree. Phần lockfile đã stage cho 11.3 đi cùng bản triển khai.
-- Phiên demo thường trên 127.0.0.1:4173 trả HTTP 200 trước bàn giao. Kiểm tra lại trước khi dùng. Phiên nghiệm thu 14173 đã dừng, DB thử 55437 đã xóa. Không dừng phiên demo thường nếu còn cần dữ liệu. Không đưa tệp tài khoản tạm vào Git.
+- 00:19 ngày 24/12 · Demo thường tại http://127.0.0.1:4173/ trả HTTP 200. Trước đó xác minh hai vai trò đăng nhập được, 6 sự kiện DEMO và một sự kiện đang mở bán. Giữ phiên chạy để người dùng trải nghiệm. Kiểm tra lại trước khi dùng, không dừng nếu còn cần dữ liệu tạm. Xem [hướng dẫn](docs/PAYMENT-SIMULATOR.md). Các phiên nghiệm thu 14173 và DB thử 55432, 55437 đã dừng.
+- Người dùng đã dừng yêu cầu thay giao diện bằng dữ liệu thật để kết thúc phiên. Chưa nhập dữ liệu sự kiện thật. Chỉ tiếp tục khi có yêu cầu mới và nguồn dữ liệu phù hợp.
+- Giữ riêng bản nháp docs/SPEC-DRIVEN-DEVELOPMENT.md và ba thay đổi devOptional trong frontend/package-lock.json. Phần thêm material-symbols đã vào 3df6fb0. Đã xuất riêng frontend từ Git index, npm ci, build và typecheck đạt. Không đưa tài khoản tạm, tệp môi trường thật hay ZIP lên Git.
 
 ## 9. Quyết định và tài liệu quan trọng
 
