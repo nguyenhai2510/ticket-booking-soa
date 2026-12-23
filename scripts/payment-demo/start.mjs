@@ -174,17 +174,22 @@ async function main() {
     const res = await fetch(gateway + 'users/' + path, {method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)})
     if (!res.ok) throw new Error(path + ' HTTP ' + res.status)
   }
-  const email = 'simbuyer@example.test'
   await waitUntil(() => ready(gateway + 'events/branding'))
-  await post('register', { username: 'simbuyer', email, password: buyerPassword })
-  await waitUntil(() => mail.has(email), 30)
-  const token = mail.get(email).match(/#token=([^\s]+)/)?.[1]
-  if (!token) throw new Error('Verification email missing token')
-  await post('verify-email', { token })
+  async function registerBuyer(username, password) {
+    const email = username + '@example.test'
+    await post('register', { username, email, password })
+    await waitUntil(() => mail.has(email), 30)
+    const token = mail.get(email).match(/#token=([^\s]+)/)?.[1]
+    if (!token) throw new Error('Verification email missing token')
+    await post('verify-email', { token })
+    return username + ' ' + password
+  }
+  const accounts = ['simadmin ' + adminPassword, await registerBuyer('simbuyer', buyerPassword)]
+  if (acceptance) accounts.push(await registerBuyer('simother', secret()))
   start('frontend', process.execPath, [vite, '--host', host, '--strictPort', '--port', String(webPort)],
     { VITE_API_BASE_URL: apiOrigin, VITE_PAYMENT_SIMULATOR: 'true', VITE_GOOGLE_CLIENT_ID: '' }, join(root, 'frontend'))
   await waitUntil(() => ready(origin))
-  writeFileSync(credentials, 'simadmin ' + adminPassword + '\nsimbuyer ' + buyerPassword + '\n', { mode: 0o600 })
+  writeFileSync(credentials, accounts.join('\n') + '\n', { mode: 0o600 })
   console.log('Demo ready', origin, 'Local credentials:', credentials)
 }
 process.on('SIGINT', () => shutdown(0))

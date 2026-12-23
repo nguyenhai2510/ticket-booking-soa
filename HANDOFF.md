@@ -2,7 +2,7 @@
 
 ## 1. Thông tin bàn giao
 
-- 23/12/2026 · EventPass đạt 24/29 theo tiêu chí từng giai đoạn. [Sprint 12.1](docs/TEST-PLAN.md#sprint-121) đạt hai lượt Payment Simulator. Chưa nghiệm thu thu tiền thật. Ưu tiên 12.2 ở phiên tiếp theo.
+- 23/12/2026 · EventPass đạt 24/29 theo tiêu chí từng giai đoạn. [Sprint 12.1](docs/TEST-PLAN.md#sprint-121) đạt hai lượt Payment Simulator. Chưa nghiệm thu thu tiền thật. Đã chuẩn bị hồi quy 12.2 trên nhánh codex/sprint-12-2-payment-regression, chưa có kết quả chạy tích hợp mới.
 - Trước khi làm tiếp, kiểm tra lại main và [#3](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3), [#9](https://github.com/nguyenhai2510/ticket-booking-soa/issues/9), [#10](https://github.com/nguyenhai2510/ticket-booking-soa/issues/10). Đã đồng bộ và đọc lại cả ba issue ngày 23/12. #3 mở với 24/29, #9 đã đóng với 4/4 theo giai đoạn, #10 mở với 0/4 đạt đầy đủ.
 
 ## 2. Cách bắt đầu phiên mới
@@ -51,6 +51,8 @@
 
 ## 5. Kiểm thử và nghiệm thu
 
+- 23/12 · 12.2 bổ sung kịch bản [hồi quy](docs/PAYMENT-SIMULATOR.md#hồi-quy-sprint-122) qua Gateway và Chrome. Thử riêng hàm kiểm tra hết hạn bằng phản hồi giả, phát hiện cả bốn lỗi mô phỏng về tồn kho, số vé, giao dịch trễ và số tiền. Chưa chạy Node, Chrome, Gateway hoặc PostgreSQL của phiên này do Windows lỗi CreateProcessWithLogonW 3. Chưa nghiệm thu 12.2.
+
 - 12.1 · [Hai lượt mô phỏng](docs/TEST-PLAN.md#sprint-121) đạt từ tạo sự kiện qua API đến đặt vé trên Chrome, đóng trang, xác nhận khi khách vắng mặt, đăng nhập lại, tải PNG/PDF và đối chiếu CSV. Đã dừng phiên 14173 và PostgreSQL 55437. Phiên demo cũ 4173 vẫn trả HTTP 200. #3 và #10 còn mở, đã ghi kết quả mô phỏng.
 - Simulator · Đạt 5/5 test chuyên biệt, lint/typecheck/build hai chế độ, đăng nhập qua Gateway, giữ vé bằng API, kiểm tra giao dịch trùng, tải PNG/PDF, SMTP cục bộ, hai phiên Chrome kiểm tra từ checkout tới trang thành công. Chi tiết trong docs/TEST-PLAN.md. Chưa nghiệm thu giao dịch thật hoặc toàn bộ Sprint 12.
 
@@ -91,6 +93,8 @@
 3. Sau hồi quy, thực hiện 12.3 và 12.4 theo kế hoạch. Chưa đóng #3 khi chưa có duyệt bàn giao.
 
 ## 8. Trạng thái workspace và môi trường
+
+- 23/12 · Đã đối chiếu GitHub main a05157c và #3, #9, #10. Bộ kiểm thử 12.2 trên nhánh GitHub riêng codex/sprint-12-2-payment-regression, chưa nhập main hoặc cập nhật issue. Chưa xác minh được nhánh, HEAD, thay đổi local hay các cổng đang chạy. Thông tin local dưới đây thuộc lần bàn giao trước.
 
 - Đã đẩy [479ab96](https://github.com/nguyenhai2510/ticket-booking-soa/commit/479ab968e499dd247f8b0dca40c7abafb876d08f) lên main và kiểm tra mã commit trực tiếp trên GitHub. Mốc này gồm 11.3, 11.4, simulator và kiểm thử 12.1, kế thừa 13 commit từ nhánh codex/sprint-11-report. Đã đồng bộ tiến độ issue sau khi đẩy mã. Chưa tạo bản phát hành.
 - Giữ ngoài commit bản nháp docs/SPEC-DRIVEN-DEVELOPMENT.md và ba dòng devOptional trong frontend/package-lock.json có sẵn ở working tree. Phần lockfile đã stage cho 11.3 đi cùng bản triển khai.

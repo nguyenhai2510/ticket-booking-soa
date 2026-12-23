@@ -4,6 +4,7 @@ import { chromium } from 'playwright-core'
 import { createEvent } from './create-event.mjs'
 import { verifyCsv } from './verify-csv.mjs'
 
+const regression = process.argv.includes('--regression')
 const web = 'http://127.0.0.1:14173'
 const api = 'http://127.0.0.1:18080/api/'
 const [admin, buyer] = readFileSync(new URL('acceptance.accounts.local.txt', import.meta.url), 'utf8')
@@ -12,8 +13,11 @@ const [admin, buyer] = readFileSync(new URL('acceptance.accounts.local.txt', imp
     return { username, password }
   })
 
-async function login(browser, account) {
-  const page = await browser.newPage({ serviceWorkers: 'block' })
+async function login(browser, account, mobile = false) {
+  const page = await browser.newPage({
+    serviceWorkers: 'block',
+    ...(mobile && { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }),
+  })
   await page.route('**/*', route => {
     const url = route.request().url()
     return url.startsWith(web + '/') || url.startsWith(api) ? route.continue() : route.abort()
@@ -26,6 +30,37 @@ async function login(browser, account) {
   await page.locator('button[type=submit]').click()
   await page.waitForURL(web + '/')
   return { page, user: await (await response).json() }
+}
+
+async function checkMobile(browser, event) {
+  const { page } = await login(browser, buyer, true)
+  async function checkWidth() {
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+      'Horizontal overflow at 390px')
+  }
+  try {
+    await page.goto(web + '/events/' + event.id)
+    await page.getByRole('button', { name: /Tăng số vé/ }).first().tap()
+    await checkWidth()
+    await page.getByRole('button', { name: 'Tiếp tục' }).first().tap()
+    await page.locator('input[autocomplete=name]').waitFor()
+    await checkWidth()
+    console.log('PASS mobile touch and layout on event and contact screens')
+  } finally {
+    await page.context().close()
+  }
+}
+
+async function openWithKeyboard(page, button) {
+  await button.waitFor()
+  for (let i = 0; i < 100; i++) {
+    await page.keyboard.press('Tab')
+    if (await button.evaluate(el => el === document.activeElement)) {
+      await page.keyboard.press('Enter')
+      return
+    }
+  }
+  assert.fail('Order details unreachable by Tab')
 }
 
 async function downloadTickets(page) {
@@ -61,6 +96,7 @@ try {
   assert.equal(user.role, 'ADMIN')
   const event = await createEvent(user.token)
   console.log('PASS published DEMO', event.id)
+  if (regression) await checkMobile(browser, event)
   const { page, user: customer } = await login(browser, buyer)
   await page.goto(web + '/events/' + event.id)
   const plus = page.getByRole('button', { name: /Tăng số vé/ }).first()
@@ -88,7 +124,9 @@ try {
   await profile.goto(web + '/profile')
   const card = profile.locator('div.group').filter({ hasText: event.title })
   await card.getByText('Đã thanh toán', { exact: true }).waitFor()
-  await card.getByRole('button', { name: /Chi tiết hoá đơn/ }).click()
+  const detail = card.getByRole('button', { name: /Chi tiết hoá đơn/ })
+  if (regression) await openWithKeyboard(profile, detail)
+  else await detail.click()
   await profile.waitForURL(web + '/bookings/' + order.id + '/success')
   await downloadTickets(profile)
   console.log('PASS fresh login, profile, two distinct PNGs and both PDFs')

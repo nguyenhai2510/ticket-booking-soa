@@ -86,3 +86,18 @@ New-Item -ItemType File scripts/payment-demo/acceptance.stop.local
 ~~~
 
 Các cổng cần trống gồm 14173, 18080–18083, 18761, 11025 và 55437. Trình khởi chạy đặt mặc định DEMO cho sự kiện tạo mới trong cơ sở dữ liệu tạm của cả hai chế độ từ lần khởi động tiếp theo. Mặc định của migration triển khai vẫn là REAL.
+
+## Hồi quy Sprint 12.2
+
+Khởi động phiên mới bằng `node scripts/payment-demo/start.mjs --acceptance` như trên. Phiên này tạo thêm một khách thử đã xác minh để kiểm tra quyền sở hữu. Chờ **Demo ready**, sau đó chạy lần lượt từ thư mục gốc. Hai lệnh dùng chung khách mua và mỗi lần chỉ được giữ một đơn.
+
+~~~powershell
+node scripts/payment-demo/acceptance.mjs --regression
+if ($LASTEXITCODE) { throw "Browser regression failed" }
+node scripts/payment-demo/check.mjs --acceptance
+if ($LASTEXITCODE) { throw "Gateway regression failed" }
+~~~
+
+- Chrome mô phỏng cảm ứng 390 × 844 trên trang sự kiện và nhập liên hệ. Trên desktop, khách mua hai vé, đóng checkout, đăng nhập lại sau thanh toán và mở chi tiết bằng Tab, Enter. Kiểm tra tệp vé, tồn kho và CSV.
+- Gateway tạo sự kiện DEMO khác có 20 vé. Kiểm tra JWT, khách khác không thể đọc hoặc hủy đơn, gửi sai nội dung, gửi đúng đồng thời và gửi trùng. Đơn thứ hai nhận khoản thiếu và thừa, sau đó chờ hết hạn thật khoảng 5 phút (giới hạn chờ 7 phút). Giao dịch trễ phải vào REVIEW, tồn cuối là 18 và đơn hết hạn có 0 vé.
+- Ghi lại mã thoát, thời điểm và các dòng PASS, tránh lưu dữ liệu đăng nhập hoặc vé. Dừng phiên nghiệm thu theo hướng dẫn 12.1. Các lệnh này chưa bao phủ toàn bộ T15, khởi động lại, lỗi mail và dịch vụ ngoài.
