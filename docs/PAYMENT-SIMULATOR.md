@@ -89,6 +89,12 @@ Các cổng cần trống gồm 14173, 18080–18083, 18761, 11025 và 55437. Tr
 
 ## Hồi quy Sprint 12.2
 
+### Chạy tự động trên Windows x64
+
+Dùng bản sao riêng của nhánh kiểm thử vì `npm ci` thay thế các gói đã cài. Cần Git, Chrome, JDK 17 hoặc 21, Node.js 22.13+ và các cổng nghiệm thu còn trống. Trong PowerShell tại thư mục gốc của bản sao, chạy `node scripts/payment-demo/regression.mjs`. Lệnh đóng gói năm dịch vụ (bỏ qua unit test), cài phụ thuộc và chạy hai bộ kiểm thử tuần tự. Khi đã có đủ JAR và phụ thuộc, dùng `node scripts/payment-demo/start.mjs --run-tests` để chạy lại. Chế độ này luôn dùng phiên nghiệm thu riêng và tự dừng khi xong. Giới hạn mỗi bộ là 12 phút. Mã thoát khác 0 nghĩa là chưa đạt. Không chia sẻ tệp tài khoản hoặc log thô.
+
+### Chạy thủ công từng bước
+
 Khởi động phiên mới bằng `node scripts/payment-demo/start.mjs --acceptance` như trên. Phiên này tạo thêm một khách thử đã xác minh để kiểm tra quyền sở hữu. Chờ **Demo ready**, sau đó chạy lần lượt từ thư mục gốc. Hai lệnh dùng chung khách mua và mỗi lần chỉ được giữ một đơn.
 
 ~~~powershell

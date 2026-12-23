@@ -51,7 +51,7 @@
 
 ## 5. Kiểm thử và nghiệm thu
 
-- 23/12 · 12.2 bổ sung kịch bản [hồi quy](docs/PAYMENT-SIMULATOR.md#hồi-quy-sprint-122) qua Gateway và Chrome. Thử riêng hàm kiểm tra hết hạn bằng phản hồi giả, phát hiện cả bốn lỗi mô phỏng về tồn kho, số vé, giao dịch trễ và số tiền. Chưa chạy Node, Chrome, Gateway hoặc PostgreSQL của phiên này do Windows lỗi CreateProcessWithLogonW 3. Chưa nghiệm thu 12.2.
+- 23/12 · 12.2 bổ sung kịch bản [hồi quy](docs/PAYMENT-SIMULATOR.md#hồi-quy-sprint-122) qua Gateway và Chrome. Thử riêng hàm kiểm tra hết hạn bằng phản hồi giả, phát hiện cả bốn lỗi mô phỏng về tồn kho, số vé, giao dịch trễ và số tiền. Chưa chạy Node, Chrome, Gateway hoặc PostgreSQL của phiên này do Windows lỗi CreateProcessWithLogonW 3. Mở lại ứng dụng vẫn gặp lỗi 3 trước khi PowerShell thực thi, sau đó mất kết nối máy Windows. Đã bổ sung lệnh chạy riêng trên Windows `node scripts/payment-demo/regression.mjs` trong bản sao sạch của nhánh kiểm thử. Đã thử thứ tự chạy và dừng khi lỗi bằng tiến trình giả trong bộ nhớ. Chưa chạy lệnh này trên máy thật, chưa nghiệm thu 12.2.
 
 - 12.1 · [Hai lượt mô phỏng](docs/TEST-PLAN.md#sprint-121) đạt từ tạo sự kiện qua API đến đặt vé trên Chrome, đóng trang, xác nhận khi khách vắng mặt, đăng nhập lại, tải PNG/PDF và đối chiếu CSV. Đã dừng phiên 14173 và PostgreSQL 55437. Phiên demo cũ 4173 vẫn trả HTTP 200. #3 và #10 còn mở, đã ghi kết quả mô phỏng.
 - Simulator · Đạt 5/5 test chuyên biệt, lint/typecheck/build hai chế độ, đăng nhập qua Gateway, giữ vé bằng API, kiểm tra giao dịch trùng, tải PNG/PDF, SMTP cục bộ, hai phiên Chrome kiểm tra từ checkout tới trang thành công. Chi tiết trong docs/TEST-PLAN.md. Chưa nghiệm thu giao dịch thật hoặc toàn bộ Sprint 12.

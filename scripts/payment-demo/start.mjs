@@ -15,7 +15,8 @@ const root = resolve(here, '../..')
 const work = mkdtempSync(join(tmpdir(), 'eventpass-payment-'))
 const bin = join(here, 'node_modules/@embedded-postgres/windows-x64/native/bin')
 const host = '127.0.0.1'
-const acceptance = process.argv.includes('--acceptance')
+const runTests = process.argv.includes('--run-tests')
+const acceptance = runTests || process.argv.includes('--acceptance')
 const port = acceptance ? 55437 : 55438
 const offset = acceptance ? 10000 : 0
 const ports = [8761, 8081, 8082, 8083, 8080].map(p => p + offset)
@@ -98,6 +99,19 @@ async function waitUntil(check, seconds = 180) {
   } while (Date.now() < end)
   throw new Error('Timed out waiting for demo service')
 }
+async function runSuite(script, flag) {
+  await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [join(here, script), flag], {
+      cwd: root, env, windowsHide: true, stdio: 'inherit', timeout: 12 * 60_000,
+    })
+    children.push(child)
+    child.once('error', reject)
+    child.once('exit', (code, signal) => {
+      if (code === 0) resolve()
+      else reject(new Error(script + ' stopped: ' + (signal ?? code)))
+    })
+  })
+}
 async function main() {
   // Oracle's Windows PATH shim spawns a second process. Own the actual JVM
   // so stopping the demo also releases its ports and file handles.
@@ -129,7 +143,7 @@ async function main() {
   smtp.listen(smtpPort, host)
   if (existsSync(stop)) unlinkSync(stop)
   ownsSession = true
-  setInterval(() => { if (existsSync(stop)) shutdown(0) }, 1000)
+  setInterval(() => { if (existsSync(stop)) shutdown(runTests ? 1 : 0) }, 1000)
   const common = {
     SERVER_ADDRESS: host, EUREKA_SERVER_URL: discovery + 'eureka/', SMTP_PORT: String(smtpPort),
     EUREKA_INSTANCE_IP_ADDRESS: host, EUREKA_INSTANCE_PREFER_IP_ADDRESS: 'true',
@@ -191,8 +205,13 @@ async function main() {
   await waitUntil(() => ready(origin))
   writeFileSync(credentials, accounts.join('\n') + '\n', { mode: 0o600 })
   console.log('Demo ready', origin, 'Local credentials:', credentials)
+  if (runTests) {
+    await runSuite('acceptance.mjs', '--regression')
+    await runSuite('check.mjs', '--acceptance')
+    await shutdown(0)
+  }
 }
-process.on('SIGINT', () => shutdown(0))
-process.on('SIGTERM', () => shutdown(0))
+process.on('SIGINT', () => shutdown(runTests ? 1 : 0))
+process.on('SIGTERM', () => shutdown(runTests ? 1 : 0))
 smtp.on('error', () => shutdown(1, 'SMTP'))
 main().catch(error => shutdown(1, error.message))
