@@ -2,9 +2,10 @@
 
 [SRD](docs/SRD.md) · [SDD](docs/SDD.md) · [Kiểm thử](docs/TEST-PLAN.md) · [Bảng tổng #3](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3)
 
-## Điểm tiếp tục ngày 23/12/2026
+## Điểm tiếp tục ngày 24/12/2026
 
-- **Tiếp theo 12.2** · Dùng simulator để kiểm thử hồi quy với dữ liệu mới. Ghi riêng các ca cần Google, SMTP ngoài và ngân hàng thật. Đã đối chiếu GitHub ngày 23/12. Bảng #3 ghi 24/29, #9 đóng với 4/4 theo giai đoạn, #10 đang thực hiện với 0/4 đạt đầy đủ.
+- **12.4 chờ nghiệm thu cuối** · [Hồ sơ v1.0.0-rc.1](docs/BAN-GIAO.md). Chủ dự án đã duyệt [12.3 cục bộ](docs/TEST-PLAN.md#sprint-123). Sprint 12 đạt 1/4. Còn 6.4, 12.1, 12.2 và 12.4. Tiếp theo, kiểm tra trên máy nhận và hoàn tất các dịch vụ ngoài trước khi mở thu tiền thật.
+- 24/12 · Phiên chạy thử dùng dữ liệu DEMO. Chưa chuyển sang dữ liệu sự kiện thật. [12.2](docs/TEST-PLAN.md#sprint-122) đã sửa biểu tượng khi mất Google Fonts, còn Google Login và hộp thư ngoài.
 
 - 22–23/12 · Đã triển khai [Payment Simulator](docs/PAYMENT-SIMULATOR.md) theo phương án A để demo không cần đăng nhập SePay. Chỉ ADMIN và đơn DEMO, dữ liệu cô lập. Đã kiểm tra qua Gateway và hai phiên Chrome. Chưa nghiệm thu SePay/VPBank thật, giữ 6.4 và 12.1 mở. Không thay đổi số SubSprint đã đạt.
 
@@ -28,7 +29,7 @@
 
 - 18/12 · **8.4 đạt mức API/tích hợp giả lập**: 62 test Booking và 7 Event đạt trên PostgreSQL thử. Webhook lưu PENDING bền vững, tự phục hồi; giữ lại kho dùng ID riêng; ADMIN đối soát có nhật ký. Test Booking gọi HTTP Event thật qua adapter thử: mất phản hồi sau Event commit, instance xử lý mới khôi phục, tranh vé cuối và hai giao dịch cùng đơn. Chưa thử lại API mới xuyên Gateway, chưa thử SePay/tiền thật hay trình duyệt. Xem `docs/TEST-PLAN.md` và `DEPLOYMENT.md`.
 
-**24/29 SubSprint đạt** theo kiểm thử giai đoạn. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 4/4, Sprint 9 đạt 4/4, Sprint 10 đạt 4/4, Sprint 11 đạt 4/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Kiểm tra nhánh và trạng thái Git thực tế khi tiếp tục.
+**25/29 SubSprint đạt** theo kiểm thử giai đoạn. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 4/4, Sprint 9 đạt 4/4, Sprint 10 đạt 4/4, Sprint 11 đạt 4/4, Sprint 12 đạt 1/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Kiểm tra nhánh và trạng thái Git thực tế khi tiếp tục.
 
 - 18/12 · **8.2 và 8.3 đạt ở mức API/tích hợp giả lập**: 37 test Booking, 6 Event, 1 Gateway; `scripts/check-sepay-83.ps1` thử webhook cạnh tranh hủy/hết hạn qua Gateway, với Event và PostgreSQL thử. Hai ca cạnh tranh lặp 10 lần mỗi ca với Event giả lập trong test Booking. Webhook lặp, khóa sai, sai tiền/tài khoản/chiều, kho trả và lỗi kho đã thử. SePay thật, quét QR và tiền thật chưa thử. [Quy trình chuyển đổi](docs/INVENTORY-UPGRADE.md) yêu cầu dừng ghi và đối soát đơn cũ trước nâng cấp.
 
@@ -115,10 +116,13 @@
   - 23/12 · [Đạt hai lượt Payment Simulator](docs/TEST-PLAN.md#sprint-121) trên DB mới, đóng checkout, đăng nhập lại, tải đủ vé và đối chiếu CSV. Còn dựng từ bản phát hành trên máy mới và nghiệm thu giao dịch thật.
 
 - [ ] **12.2 · Kiểm thử hồi quy** — Kiểm thử trình duyệt desktop/mobile, bàn phím, các trạng thái giao diện, JWT, email, Google bằng tài khoản thật, quyền sở hữu, tồn kho, hết hạn, khởi động lại, thanh toán trùng/chậm/sai, đối soát và lỗi gửi mail. Ghi kết quả và lỗi còn mở.
+  - 23/12 · main tại a05157c + thay đổi cục bộ. [133 test Maven đạt và 11 ảnh Chrome](docs/TEST-PLAN.md#sprint-122). Đã kiểm tra quyền, đối soát, khởi động lại Booking, hết hạn 5 phút, SMTP lỗi và gửi lại. Mobile mô phỏng. Đã đóng gói Material Symbols cục bộ và kiểm tra lại khi chặn Google Fonts. Giữ mở đến khi xác minh các ca còn lại.
 
-- [ ] **12.3 · Đo tải** — Sự kiện 5.000 vé, 100 người đồng thời xem và đặt vé. Ghi cấu hình máy, thời gian phản hồi và tỷ lệ lỗi. Kiểm tra lại 20 yêu cầu cho 10 vé cuối. Dùng dữ liệu thử cho tải.
+- [x] **12.3 · Đo tải** — Sự kiện 5.000 vé, 100 người đồng thời xem và đặt vé. Ghi cấu hình máy, thời gian phản hồi và tỷ lệ lỗi. Kiểm tra lại 20 yêu cầu cho 10 vé cuối. Dùng dữ liệu thử cho tải.
+  - 23/12 · [Đã đo trên main tại a05157c + thay đổi cục bộ](docs/TEST-PLAN.md#sprint-123). p95 xem 239,41 ms, giữ 1.822,79 ms. Không có lỗi ngoài dự kiến, 100 vé khác nhau, tồn 4.900. T07 giữ 10/20, trả đủ kho. Chủ dự án duyệt kết quả đo tải cục bộ R13 ngày 23/12/2026.
 
 - [ ] **12.4 · Bàn giao** — Có mã nguồn gắn phiên bản, tài liệu, bằng chứng test và khôi phục, danh sách giới hạn còn lại. Chủ dự án duyệt kết quả trước khi đóng đợt.
+  - 23/12 · [Bản v1.0.0-rc.1](docs/BAN-GIAO.md) dùng Payment Simulator. [Đối chiếu T18](docs/TEST-PLAN.md#sprint-124). Còn 6.4, 12.1, 12.2 và duyệt bàn giao cuối.
 
 ## Quy trình cập nhật cho người và AI tiếp quản
 

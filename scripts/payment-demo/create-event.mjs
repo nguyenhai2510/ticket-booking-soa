@@ -4,7 +4,6 @@ import { randomUUID } from 'node:crypto'
 const gateway = 'http://127.0.0.1:18080/api/'
 const seededDemoEvent = '10400000-0000-4000-8000-000000000003'
 const uuidPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
-const capacity = 20
 const price = 25000
 const hour = 60 * 60 * 1000
 
@@ -29,7 +28,7 @@ async function request(path, { method = 'GET', token, body, expected = 200 } = {
   return response.json()
 }
 
-export async function createEvent(adminToken) {
+export async function createEvent(adminToken, capacity = 20) {
   assert.ok(typeof adminToken === 'string' && adminToken.trim(), 'A simulator admin token is required')
   const token = adminToken
   const seed = await request('events/admin/' + seededDemoEvent, { token })

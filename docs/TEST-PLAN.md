@@ -125,3 +125,53 @@ Qua Eureka và Gateway dùng DB demo mới, đăng ký và xác minh khách qua 
 ADMIN tạo bản nháp và mở bán qua API. Trên Chrome headless, khách chọn hai vé giá 25.000 đồng mỗi vé, xác nhận và đóng toàn bộ phiên ở checkout. ADMIN gửi SUCCESS qua giao diện khi khách đã rời trang. Khách đăng nhập ở phiên mới, mở hóa đơn từ hồ sơ và tải hai PNG khác nhau cùng hai PDF khớp mã vé. Đã kiểm tra chữ ký định dạng file, chưa quét QR hay kiểm tra nội dung in. API tồn kho còn 18/20 ở cả hai lượt. Lượt hai kiểm thêm CSV còn 18, giữ 0 trên tổng 20. CSV tổng hợp theo sự kiện nên kiểm riêng đơn và giao dịch tiền vào MATCHED qua API quản trị.
 
 Đã dừng và xóa phiên thử tạm. Mã trên dùng để nhận diện lần chạy, chạy lại sinh mã mới. Chưa thử chuyển khoản thật, webhook SePay thật, SMTP ngoài hoặc HTTPS công khai. Giữ mở tiêu chí tiền thật ở #10.
+
+## Sprint 12.2
+
+**23/12/2026 · Đang nghiệm thu trên main, nền a05157c.** [Chạy lại với Payment Simulator](PAYMENT-SIMULATOR.md#hồi-quy-sprint-122). Windows x64, Node 24.18, Chrome headless, năm dịch vụ Java, Vite, PostgreSQL 17 và SMTP cục bộ. Dữ liệu thử mới. Không chuyển tiền.
+
+| Phạm vi | Bằng chứng và kết quả |
+|---|---|
+| API và tích hợp | Maven chạy trên ba DB thử tách biệt ở 55432, Hibernate validate. User 13, Event 21, Booking 98, Gateway 1. Tổng 133 đạt, không bỏ qua. Bật cả kiểm thử seed và liên dịch vụ. Các bài liên dịch vụ dùng adapter HTTP tới Event ở 8082. Có ca tiền đúng hạn báo muộn phải giữ lại kho, tranh vé cuối, lỗi kết nối và phục hồi. Google dùng JWKS thử. |
+| T05, T09–T11, T13 qua Gateway | Thiếu JWT hoặc JWT sai trả 401. Khách khác không đọc, hủy, tải PNG/PDF của chủ đơn. Khách không tự xác nhận hoặc đối soát được. Sai nội dung, thiếu và thừa tiền vào REVIEW. Duyệt thiếu tiền bị từ chối, xử lý bên ngoài có nhật ký. Gửi SUCCESS đồng thời rồi DUPLICATE vẫn một khoản khớp, hai vé, tồn 18/20. Sự kiện thứ hai liên kết và duyệt khoản đúng tiền, một vé, tồn 19/20. Duyệt lặp trả 409. Cả hai CSV khớp. |
+| T15 desktop 1440 × 900 | [Đăng nhập](evidence/12.2/desktop-login.png), [đăng ký](evidence/12.2/desktop-register.png), [tìm và lọc](evidence/12.2/desktop-home-filter.png), [chi tiết](evidence/12.2/desktop-event.png). Kiểm tra Tab, Space, Enter, tìm theo tên và địa điểm. Giả lập [đang tải](evidence/12.2/desktop-home-loading.png), [rỗng](evidence/12.2/desktop-home-empty.png), [503](evidence/12.2/desktop-home-error.png), thử lại về dữ liệu thật của phiên thử. ADMIN [tạo và xuất bản qua 5 bước](evidence/12.2/admin-wizard-preview.png), thử lỗi biểu mẫu, thêm và xóa [banner có ảnh thay thế](evidence/12.2/desktop-public-banner.png). |
+| T15 mobile | Chrome mô phỏng Pixel 7. Kiểm tra chặn trang quản trị, hồ sơ, [chọn hai vé](evidence/12.2/mobile-ticket-selection.png), [xác nhận 50.000 đồng](evidence/12.2/mobile-confirmation.png), giữ focus khi Tab và đóng bằng Escape. Đã che trường cá nhân. Dừng trước POST đơn, chưa chạy trên điện thoại vật lý. |
+| T08, T10, T11 trên tiến trình thật | Giữ hai vé, tồn từ 20 xuống 18. Dừng cưỡng bức và chạy lại JVM Booking, đọc lại đúng hạn cũ. Sau 5 phút đơn CANCELLED, tồn 20. LATE vào REVIEW, đơn không mở lại. Đơn mới trả đủ tiền, SMTP từ chối 451, khách vẫn xem được hai vé. ADMIN yêu cầu gửi lại thành công qua SMTP cục bộ, giữ hai ID vé và tồn 18. |
+| T02, T03, T05, T15 | Trên phiên DB mới thứ hai, Chrome đăng ký, mở liên kết xác minh rồi yêu cầu và mở liên kết đặt lại mật khẩu qua SMTP cục bộ. Sau khi đặt lại, JWT cũ và mật khẩu cũ trả 401, đăng nhập mới trả 200. |
+| Chạy lại | Hai lượt API và UI đạt trên hai phiên dữ liệu khác nhau. Chạy lại 12.1 trên phiên thứ hai, đơn `c70822e5-6347-4988-8156-1d550048cada` đóng checkout, đăng nhập mới, tải hai PNG và hai PDF. CSV một đơn MATCHED, hai vé, 50.000 đồng. |
+
+**Đã sửa lỗi biểu tượng khi mất Google Fonts.** Material Symbols Outlined 0.51.0 được Vite đóng gói cùng ứng dụng. Inter vẫn có thể dùng phông hệ thống thay thế. Đã chạy lại Chrome desktop và Pixel 7 mô phỏng khi chặn yêu cầu ngoài, kiểm tra [ảnh bộ lọc](evidence/12.2/desktop-home-filter.png) và cập nhật 11 ảnh. Bản build phục vụ WOFF2 cục bộ với MIME font/woff2. Bốn tên thử ở cỡ 24 px đều thu về một biểu tượng rộng 24 px. Tệp phông đầy đủ khoảng 4 MB trước cache. Build, lint và typecheck đạt.
+
+**Giới hạn.** Lượt đầu chạy khởi động lại, hết hạn và lỗi thư. Lượt hai kiểm tài khoản bằng `--accounts`. Chưa chạy lại cả hai nhóm trong cùng một lần khởi động. Chưa đăng nhập Google tương tác, nhận thư qua hộp thư ngoài, thử SePay/VPBank thật hoặc HTTPS công khai. T07 đã đạt ở lớp kho Event (20 yêu cầu, 10 thành công, tồn 0), đã lặp qua Gateway ở [12.3](#sprint-123). Chưa chạy lại toàn bộ ma trận T01–T14, gồm diễn tập khôi phục T14. Xem bằng chứng 11.4 trước đó. Chưa đánh dấu 12.2 hoàn tất.
+
+## Sprint 12.3
+
+**23/12/2026 · Chủ dự án đã duyệt phép đo cục bộ R13.** Nhánh main tại a05157c và thay đổi cục bộ. [Số liệu JSON](evidence/12.3/load.json) · [Cách chạy lại](PAYMENT-SIMULATOR.md#đo-tải-sprint-123).
+
+Máy Windows x64, Intel Core i5-12450H 8 nhân 12 luồng, RAM khả dụng cho hệ điều hành 15,73 GiB. Node 24.18.0 phát yêu cầu HTTP trên cùng máy với Gateway, Eureka, User, Event, Booking (Java 21.0.11, tối đa 320 MiB heap mỗi JVM), PostgreSQL 17 và SMTP cục bộ. Một lượt trên DB mới, đường truyền loopback. Thời lượng 4.955,33 ms gồm tạo hai sự kiện và các bước đối chiếu. Không tính khởi động, đăng ký, xác minh, đăng nhập.
+
+| Bước | Lượt / đồng thời | p50 (ms) | p95 (ms) | p99 (ms) | Cao nhất (ms) | Kết quả |
+|---|---:|---:|---:|---:|---:|---|
+| Xem sự kiện 5.000 vé | 100 / 100 | 171,26 | 239,41 | 242,25 | 244,17 | 100 HTTP 200 |
+| Giữ một vé mỗi người | 100 / 100 | 1.351,80 | 1.822,79 | 1.848,77 | 1.861,09 | 100 HTTP 201 |
+| Thanh toán mô phỏng | 100 / 5 | 43,63 | 71,71 | 131,60 | 131,87 | 100 MATCHED |
+| Xem vé theo chủ đơn | 100 / 5 | 22,48 | 51,81 | 125,08 | 146,60 | 100 ID vé khác nhau |
+| Tranh 10 vé cuối | 20 / 20 | 138,91 | 183,03 | 183,36 | 183,36 | 10 HTTP 201, 10 HTTP 400 do kho |
+| Hủy 10 đơn thắng | 10 / 5 | 45,80 | 54,67 | 54,67 | 54,67 | 10 CANCELLED |
+
+- Từng bước trong JSON có 0% lỗi hệ thống và lỗi ngoài dự kiến. Tổng 434 yêu cầu đo gồm 4 lần đọc kho, 424 thành công và 10 từ chối đúng dự kiến. Hai đợt xem và đặt chạy kế tiếp nhau. Kho sự kiện chính còn 4.900 sau giữ và sau thanh toán.
+- T07 qua Gateway trên sự kiện riêng. 8 yêu cầu bị chặn khi Booking kiểm tra tồn, 2 bị từ chối lúc giữ kho. Tồn từ 10 về 0 rồi về 10 sau hủy. Kiểm tra bổ sung ngoài JSON trên sự kiện DEMO 02e03ce7-e498-4eb7-b7d3-efce4ae11ce0 có 10 vé A và 1 vé B. Đặt 1 A cùng 2 B trả 400 vì thiếu B, tồn vẫn 10 A và 1 B. Không giữ dở.
+- Chỉ đo các đợt API ngắn, chưa đo tải kéo dài, trình duyệt đồng thời, VPS hay ngân hàng. R13 chưa quy định ngưỡng độ trễ. Phạm vi phê duyệt chỉ gồm số liệu cục bộ ở trên.
+
+## Sprint 12.4
+
+**23/12/2026 · T18 đã chuẩn bị gói v1.0.0-rc.1, chờ người nhận và chủ dự án duyệt.** Xem [hồ sơ và danh sách kiểm tra](BAN-GIAO.md). Nền main a05157c kèm thay đổi cục bộ của 12.2–12.4. Phiên bản trong VERSION và SHA-256 của ZIP xác định bản bàn giao. Không có Git tag hay bản phát hành công khai cho phiên bản này.
+
+| Nội dung | Kết quả tại máy bên giao |
+|---|---|
+| Dựng từ mã giải nén | Windows x64, JDK 21.0.11, Node 24.18.0. Dùng Maven Wrapper với bộ nhớ đệm cục bộ, package bỏ qua test để tạo cả 5 JAR. Cài lại frontend và simulator bằng npm ci. Build, lint, typecheck, 15/15 test frontend đạt. Vite cảnh báo gói JavaScript lớn hơn 500 kB. |
+| Hành trình trên Chrome | PostgreSQL 17 mới, Gateway 18080, Vite 14173. Sự kiện DEMO 4d0f42eb-08f3-45e3-8a4f-2ef2e76ad624, đơn d4560523-a681-4837-bb15-4c673f7ec96e. Đóng checkout trước khi ADMIN mô phỏng, đăng nhập mới, tải 2 PNG khác nhau và 2 PDF. SMTP cục bộ nhận thư. CSV 1 đơn MATCHED, 2 vé, 50.000 đồng, tồn 18/20. |
+| Hồi quy trên cùng bản dựng | regression-api và regression-ui đạt qua Gateway và Chrome. Kiểm JWT, chủ đơn, thiếu/thừa/sai nội dung, duyệt và phát lại, tồn, CSV, tạo sự kiện 5 bước, bộ lọc, banner, bàn phím, mobile mô phỏng. |
+| Bằng chứng đã có | [12.2](#sprint-122) có 133 test Maven cùng ảnh Chrome. [12.3](#sprint-123) đã được chủ dự án duyệt cục bộ. Xem T14 ngày 21/12 ở trên và [quy trình phục hồi](BACKUP-RESTORE.md). Không chạy lại tải hoặc khôi phục trong lần đóng gói này. |
+
+Bản thử được giải nén vào thư mục mới trên cùng máy phát triển. Sau khi thử, cập nhật tài liệu và đối chiếu nội dung các tệp ngoài tài liệu giữa hai ZIP. Chưa thử trên máy người nhận. Còn 6.4, 12.1 và 12.2 với dịch vụ ngoài, giao dịch thật, hạ tầng và các bước duyệt trong hồ sơ. Chưa đủ căn cứ đóng T18 hoặc mở bán thật.

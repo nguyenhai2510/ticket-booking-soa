@@ -86,3 +86,55 @@ New-Item -ItemType File scripts/payment-demo/acceptance.stop.local
 ~~~
 
 Các cổng cần trống gồm 14173, 18080–18083, 18761, 11025 và 55437. Trình khởi chạy đặt mặc định DEMO cho sự kiện tạo mới trong cơ sở dữ liệu tạm của cả hai chế độ từ lần khởi động tiếp theo. Mặc định của migration triển khai vẫn là REAL.
+
+## Hồi quy Sprint 12.2
+
+Dùng cùng điều kiện như [12.1](#chạy-lại-sprint-121). Dừng phiên nghiệm thu cũ trước khi chạy. Không cần dừng demo thường. Từ thư mục gốc, chạy trong cửa sổ thứ nhất và để mở.
+
+~~~powershell
+node scripts/payment-demo/start.mjs --acceptance --regression
+~~~
+
+Trình khởi chạy đăng ký hai khách đã xác minh và một ADMIN trên DB tạm. Chrome dùng tài khoản riêng để xác minh và đặt lại mật khẩu qua thư cục bộ. Sau đó chương trình tạo đơn, khởi động lại riêng Booking, chờ hết hạn 5 phút theo giờ máy chủ, thử tiền muộn rồi từ chối thư vé bằng mã SMTP 451 và thử gửi lại. Để chỉ chạy phần tài khoản trên phiên mới, thay `--regression` bằng `--accounts`.
+
+Chờ **Demo ready**. Từ cửa sổ thứ hai, chạy từng lệnh và kiểm tra mã thoát 0 của từng lệnh. Hai bài đầu cũng có thể chạy song song từ hai cửa sổ riêng sau dòng **PASS restart**. Khi đó chờ **Demo ready** trước bài 12.1 để tránh dùng cùng khách đang giữ đơn.
+
+~~~powershell
+node scripts/payment-demo/regression-api.mjs
+node scripts/payment-demo/regression-ui.mjs
+node scripts/payment-demo/acceptance.mjs
+~~~
+
+- API dùng khách thứ hai, kiểm quyền chéo, tiền sai, thiếu, thừa, lặp, duyệt thủ công, lịch sử, vé, tồn và CSV. Dữ liệu mới được tạo cho mỗi lượt.
+- UI dùng Chrome desktop và mô phỏng Pixel 7. Chỉ cho phép kết nối đến giao diện và API cục bộ. Trang chủ dùng phản hồi giả cho tải, rỗng và HTTP 503, sau đó thử lại với Gateway thật. Mobile dừng trước khi gửi đơn. Ảnh lưu trong thư mục tạm được in khi chạy. Kiểm tra ảnh trước khi chia sẻ.
+- Mỗi lần chạy có thêm dữ liệu DEMO. Không sửa đơn, gửi thư hay thao tác với tài khoản thử trong lúc kiểm tra. Lỗi làm bài kiểm tra dừng. Khi cần chạy lại toàn bộ, dừng phiên và khởi động phiên mới.
+
+Dừng từ thư mục gốc sau khi hoàn tất để xóa DB và tài khoản tạm.
+
+~~~powershell
+New-Item -ItemType File scripts/payment-demo/acceptance.stop.local
+~~~
+
+Xem [kết quả và giới hạn](TEST-PLAN.md#sprint-122).
+
+## Đo tải Sprint 12.3
+
+Chuẩn bị như [12.1](#chạy-lại-sprint-121). Dừng phiên nghiệm thu trước nếu còn chạy. Từ gốc dự án, dùng PowerShell trên Windows x64.
+
+~~~powershell
+node scripts/payment-demo/start.mjs --acceptance --load
+~~~
+
+Chờ dòng JSON chứa tên bài đo và các trường `scenarios`, `failures`, `passed`. Chỉ coi lượt đo đạt khi `passed` bằng `true`. Lỗi thiết lập có thể xảy ra trước khi có JSON. Khi đã thấy **Demo ready**, dừng từ cửa sổ thứ hai bằng lệnh sau.
+
+~~~powershell
+New-Item -ItemType File scripts/payment-demo/acceptance.stop.local
+~~~
+
+Mỗi lượt dùng cụm DB tạm mới. Trình chạy tạo và xác minh 100 USER riêng qua SMTP cục bộ theo nhóm 5, đăng nhập trước khi đo. Không ghi thông tin đăng nhập của nhóm tải ra đĩa. Dùng Gateway loopback 18080, tài khoản và sự kiện DEMO. Không chạy chung với bài hồi quy, không thao tác thủ công trong lúc đo.
+
+1. Mở bán 5.000 vé cùng hạng. Gửi đồng thời 100 GET chi tiết, đợi tất cả phản hồi rồi gửi đồng thời 100 POST giữ, mỗi người một vé. Đối chiếu 100 đơn khác nhau và tồn 4.900.
+2. Gửi SUCCESS qua Payment Simulator, kiểm tra từng chủ đơn có một vé, đủ 100 mã vé khác nhau và tồn vẫn 4.900. Hai bước kiểm chứng này giới hạn 5 yêu cầu đồng thời.
+3. Tạo sự kiện riêng có 10 vé. Gửi 20 yêu cầu giữ đồng thời, đòi hỏi đúng 10 đơn và 10 từ chối do kho, tồn 0. Hủy các đơn thắng và kiểm tra tồn trở về 10.
+
+Thời gian tính từ lúc gọi fetch tới khi đọc hết phản hồi, giới hạn 20 giây mỗi yêu cầu, không tự thử lại. Phân vị tính theo thứ hạng làm tròn lên trên toàn bộ phản hồi từng bước. Chỉ tách lỗi 400 liên quan kho ở bài tranh vé, kiểm tra thêm số đơn và tồn. Lỗi mạng, hết thời gian và 5xx là lỗi hệ thống. Mã khác ngoài dự kiến hoặc nội dung sai cũng tính vào tỷ lệ lỗi. Tổng thời lượng gồm tạo sự kiện và đối chiếu, loại trừ khởi động và chuẩn bị người dùng. Xem [kết quả](TEST-PLAN.md#sprint-123).

@@ -1,0 +1,260 @@
+{
+  "test": "Sprint 12.3 local Payment Simulator",
+  "machine": {
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "parallelism": 12,
+    "memoryBytes": 16893206528
+  },
+  "node": "v24.18.0",
+  "requestTimeoutMs": 20000,
+  "scenarios": {
+    "load": {
+      "capacity": 5000,
+      "phases": {
+        "view": {
+          "requests": 100,
+          "concurrency": 100,
+          "elapsedMs": 252.99,
+          "latencyMs": {
+            "p50": 171.26,
+            "p95": 239.41,
+            "p99": 242.25,
+            "max": 244.17
+          },
+          "http": {
+            "200": 100
+          },
+          "passed": 100,
+          "expectedStockRejections": 0,
+          "unexpectedErrors": 0,
+          "systemErrors": 0,
+          "errorsByKind": {},
+          "stockRejections": {},
+          "errorRatePercent": 0
+        },
+        "reserve": {
+          "requests": 100,
+          "concurrency": 100,
+          "elapsedMs": 1875.76,
+          "latencyMs": {
+            "p50": 1351.8,
+            "p95": 1822.79,
+            "p99": 1848.77,
+            "max": 1861.09
+          },
+          "http": {
+            "201": 100
+          },
+          "passed": 100,
+          "expectedStockRejections": 0,
+          "unexpectedErrors": 0,
+          "systemErrors": 0,
+          "errorsByKind": {},
+          "stockRejections": {},
+          "errorRatePercent": 0
+        },
+        "stockAfterReserve": {
+          "requests": 1,
+          "concurrency": 1,
+          "elapsedMs": 22.84,
+          "latencyMs": {
+            "p50": 22.76,
+            "p95": 22.76,
+            "p99": 22.76,
+            "max": 22.76
+          },
+          "http": {
+            "200": 1
+          },
+          "passed": 1,
+          "expectedStockRejections": 0,
+          "unexpectedErrors": 0,
+          "systemErrors": 0,
+          "errorsByKind": {},
+          "stockRejections": {},
+          "errorRatePercent": 0,
+          "inventory": {
+            "expected": 4900,
+            "observed": 4900
+          }
+        },
+        "simulatePayment": {
+          "requests": 100,
+          "concurrency": 5,
+          "elapsedMs": 999.46,
+          "latencyMs": {
+            "p50": 43.63,
+            "p95": 71.71,
+            "p99": 131.6,
+            "max": 131.87
+          },
+          "http": {
+            "200": 100
+          },
+          "passed": 100,
+          "expectedStockRejections": 0,
+          "unexpectedErrors": 0,
+          "systemErrors": 0,
+          "errorsByKind": {},
+          "stockRejections": {},
+          "errorRatePercent": 0
+        },
+        "verifyTickets": {
+          "requests": 100,
+          "concurrency": 5,
+          "elapsedMs": 586.76,
+          "latencyMs": {
+            "p50": 22.48,
+            "p95": 51.81,
+            "p99": 125.08,
+            "max": 146.6
+          },
+          "http": {
+            "200": 100
+          },
+          "passed": 100,
+          "expectedStockRejections": 0,
+          "unexpectedErrors": 0,
+          "systemErrors": 0,
+          "errorsByKind": {},
+          "stockRejections": {},
+          "errorRatePercent": 0
+        },
+        "stockAfterPayment": {
+          "requests": 1,
+          "concurrency": 1,
+          "elapsedMs": 25.39,
+          "latencyMs": {
+            "p50": 25.35,
+            "p95": 25.35,
+            "p99": 25.35,
+            "max": 25.35
+          },
+          "http": {
+            "200": 1
+          },
+          "passed": 1,
+          "expectedStockRejections": 0,
+          "unexpectedErrors": 0,
+          "systemErrors": 0,
+          "errorsByKind": {},
+          "stockRejections": {},
+          "errorRatePercent": 0,
+          "inventory": {
+            "expected": 4900,
+            "observed": 4900
+          }
+        }
+      },
+      "failures": [],
+      "verifiedDistinctTickets": 100
+    },
+    "T07": {
+      "capacity": 10,
+      "phases": {
+        "reserve": {
+          "requests": 20,
+          "concurrency": 20,
+          "elapsedMs": 186.57,
+          "latencyMs": {
+            "p50": 138.91,
+            "p95": 183.03,
+            "p99": 183.36,
+            "max": 183.36
+          },
+          "http": {
+            "201": 10,
+            "400": 10
+          },
+          "passed": 10,
+          "expectedStockRejections": 10,
+          "unexpectedErrors": 0,
+          "systemErrors": 0,
+          "errorsByKind": {},
+          "stockRejections": {
+            "bookingPrecheck": 8,
+            "inventoryReservation": 2
+          },
+          "errorRatePercent": 0
+        },
+        "stockAtSellout": {
+          "requests": 1,
+          "concurrency": 1,
+          "elapsedMs": 13.42,
+          "latencyMs": {
+            "p50": 13.38,
+            "p95": 13.38,
+            "p99": 13.38,
+            "max": 13.38
+          },
+          "http": {
+            "200": 1
+          },
+          "passed": 1,
+          "expectedStockRejections": 0,
+          "unexpectedErrors": 0,
+          "systemErrors": 0,
+          "errorsByKind": {},
+          "stockRejections": {},
+          "errorRatePercent": 0,
+          "inventory": {
+            "expected": 0,
+            "observed": 0
+          }
+        },
+        "cancel": {
+          "requests": 10,
+          "concurrency": 5,
+          "elapsedMs": 102.08,
+          "latencyMs": {
+            "p50": 45.8,
+            "p95": 54.67,
+            "p99": 54.67,
+            "max": 54.67
+          },
+          "http": {
+            "200": 10
+          },
+          "passed": 10,
+          "expectedStockRejections": 0,
+          "unexpectedErrors": 0,
+          "systemErrors": 0,
+          "errorsByKind": {},
+          "stockRejections": {},
+          "errorRatePercent": 0
+        },
+        "stockAfterCancellation": {
+          "requests": 1,
+          "concurrency": 1,
+          "elapsedMs": 7.03,
+          "latencyMs": {
+            "p50": 6.99,
+            "p95": 6.99,
+            "p99": 6.99,
+            "max": 6.99
+          },
+          "http": {
+            "200": 1
+          },
+          "passed": 1,
+          "expectedStockRejections": 0,
+          "unexpectedErrors": 0,
+          "systemErrors": 0,
+          "errorsByKind": {},
+          "stockRejections": {},
+          "errorRatePercent": 0,
+          "inventory": {
+            "expected": 10,
+            "observed": 10
+          }
+        }
+      },
+      "failures": []
+    }
+  },
+  "failures": [],
+  "elapsedMs": 4955.33,
+  "passed": true
+}

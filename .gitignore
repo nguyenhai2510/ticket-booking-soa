@@ -4,3 +4,6 @@
 .env.migration.local
 .env.demo.local
 .pgpass.migration
+
+# Local source delivery archives
+/releases/

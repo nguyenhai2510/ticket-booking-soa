@@ -2,7 +2,7 @@
 
 Trang xem trước: [http://localhost:5173](http://localhost:5173). Môi trường này chạy trên máy phát triển và dùng các cơ sở dữ liệu bản sao `eventpass_preview_*`. Tại thời điểm chuẩn bị có sáu sự kiện công khai và một tài khoản ADMIN chưa khóa. Đăng nhập bằng tài khoản ADMIN đã có trong dữ liệu bản sao; mật khẩu được giữ như khi bản sao được tạo. Không ghi mật khẩu vào tài liệu hoặc phản hồi.
 
-Các thay đổi thương hiệu, banner và dữ liệu thử chỉ lưu trong bản sao preview, không tự chuyển sang môi trường bàn giao. Tính năng cấp QR thanh toán được tắt trong preview. Nếu các địa chỉ bên dưới không mở được, tiến trình cục bộ có thể đã dừng; xem trạng thái và hướng dẫn tại [HANDOFF](../HANDOFF.md).
+Các thay đổi thương hiệu, banner và dữ liệu thử chỉ lưu trong bản sao preview, không tự chuyển sang môi trường bàn giao. Tính năng cấp QR thanh toán được tắt trong preview. Nếu các địa chỉ bên dưới không mở được, tiến trình cục bộ có thể đã dừng. Để dựng phiên thử riêng, xem [Payment Simulator](PAYMENT-SIMULATOR.md).
 
 ## Các màn hình cần duyệt
 

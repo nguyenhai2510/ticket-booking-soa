@@ -16,6 +16,7 @@ const work = mkdtempSync(join(tmpdir(), 'eventpass-payment-'))
 const bin = join(here, 'node_modules/@embedded-postgres/windows-x64/native/bin')
 const host = '127.0.0.1'
 const acceptance = process.argv.includes('--acceptance')
+const regression = acceptance && process.argv.includes('--regression')
 const port = acceptance ? 55437 : 55438
 const offset = acceptance ? 10000 : 0
 const ports = [8761, 8081, 8082, 8083, 8080].map(p => p + offset)
@@ -28,18 +29,27 @@ const prefix = acceptance ? 'acceptance.' : ''
 const services = ['eureka-server', 'user-service', 'event-service', 'booking-service', 'api-gateway']
 const stop = join(here, prefix + 'stop.local')
 const credentials = join(here, prefix + 'accounts.local.txt')
-const children = []
+const children = new Set()
 const secret = () => randomBytes(24).toString('hex')
 const dbPassword = secret(), adminPassword = secret(), buyerPassword = secret()
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
   /^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|USERPROFILE|APPDATA|LOCALAPPDATA|TEMP|TMP|JAVA_HOME|HOMEDRIVE|HOMEPATH)$/i.test(key)))
 const mail = new Map()
+let rejectTicket = false
+const delivery = { failed: false, received: false }
 const smtp = new SMTPServer({
   disabledCommands: ['AUTH', 'STARTTLS'], disableReverseLookup: true, size: 1048576,
   onData(stream, session, done) {
     simpleParser(stream).then(message => {
       // Capture mail locally. Never forward it or log its contents.
       const recipient = session.envelope.rcptTo[0].address
+      if (regression && recipient === 'simbuyer@example.test' && message.text?.includes('/bookings/')) {
+        if (rejectTicket) {
+          delivery.failed = true
+          return done(Object.assign(new Error('Simulated temporary failure'), { responseCode: 451 }))
+        }
+        delivery.received = true
+      }
       mail.set(recipient, message.text ?? '')
       if (message.text?.includes('/bookings/')) console.log('Demo ticket email received locally')
       done()
@@ -54,15 +64,16 @@ function start(name, executable, args, settings, cwd = work) {
   const log = openSync(join(work, name + '.log'), 'w')
   const child = spawn(executable, args, { cwd, env: { ...env, ...settings }, windowsHide: true, stdio: ['ignore', log, log] })
   closeSync(log)
-  children.push(child)
+  children.add(child)
   child.once('error', () => shutdown(1, name))
-  child.once('exit', () => { if (!closing) shutdown(1, name) })
+  child.once('exit', () => { if (!closing && children.has(child)) shutdown(1, name) })
+  return child
 }
 async function shutdown(code, failure) {
   if (closing) return
   closing = true
   if (failure) console.error('Demo stopped:', failure, 'Logs:', work)
-  await Promise.all(children.map(child => new Promise(done => {
+  await Promise.all([...children].map(child => new Promise(done => {
     if (!child.pid || child.exitCode !== null || child.signalCode !== null) return done()
     child.once('exit', done)
     if (!child.kill()) done()
@@ -139,6 +150,7 @@ async function main() {
   }
   const gateway = apiOrigin + '/api/'
   const ready = url => fetch(url, {signal: AbortSignal.timeout(3000)}).then(r => r.ok).catch(() => false)
+  let restartBooking
   for (const [index, service] of services.entries()) {
     const options = { ...common, PORT: String(ports[index]), SPRING_DATASOURCE_URL: 'jdbc:postgresql://' + host + ':' + port + '/sim_' + service.split('-')[0] }
     if (service === 'user-service') Object.assign(options, {
@@ -149,7 +161,16 @@ async function main() {
       SPRING_PROFILES_ACTIVE: 'payment-demo', EVENTPASS_SIMULATOR_ENABLED: 'true',
       EVENTPASS_CHECKOUT_ENABLED: 'false', EVENTPASS_TICKET_MAIL_ENABLED: 'true',
     })
-    start(service, join(javaHome, 'bin/java.exe'), ['-Xmx320m', '-jar', jars[index]], options)
+    const launch = () => start(service, join(javaHome, 'bin/java.exe'), ['-Xmx320m', '-jar', jars[index]], options)
+    const child = launch()
+    if (regression && service === 'booking-service') restartBooking = async () => {
+      await new Promise((done, fail) => {
+        children.delete(child)
+        child.once('exit', done)
+        if (!child.kill()) fail(new Error('Booking restart failed'))
+      })
+      launch()
+    }
     if (!index) await waitUntil(() => ready(discovery))
   }
   await waitUntil(() => ready(gateway + 'events'))
@@ -174,17 +195,51 @@ async function main() {
     const res = await fetch(gateway + 'users/' + path, {method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)})
     if (!res.ok) throw new Error(path + ' HTTP ' + res.status)
   }
-  const email = 'simbuyer@example.test'
   await waitUntil(() => ready(gateway + 'events/branding'))
-  await post('register', { username: 'simbuyer', email, password: buyerPassword })
-  await waitUntil(() => mail.has(email), 30)
-  const token = mail.get(email).match(/#token=([^\s]+)/)?.[1]
-  if (!token) throw new Error('Verification email missing token')
-  await post('verify-email', { token })
+  async function register(username, password) {
+    const email = username + '@example.test'
+    await post('register', { username, email, password })
+    await waitUntil(() => mail.has(email), 30)
+    const token = mail.get(email).match(/#token=([^\s]+)/)?.[1]
+    if (!token) throw new Error('Verification email missing token')
+    await post('verify-email', { token })
+  }
+  await register('simbuyer', buyerPassword)
+  const otherPassword = secret()
+  if (acceptance) await register('simother', otherPassword)
   start('frontend', process.execPath, [vite, '--host', host, '--strictPort', '--port', String(webPort)],
     { VITE_API_BASE_URL: apiOrigin, VITE_PAYMENT_SIMULATOR: 'true', VITE_GOOGLE_CLIENT_ID: '' }, join(root, 'frontend'))
   await waitUntil(() => ready(origin))
-  writeFileSync(credentials, 'simadmin ' + adminPassword + '\nsimbuyer ' + buyerPassword + '\n', { mode: 0o600 })
+  writeFileSync(credentials, 'simadmin ' + adminPassword + '\nsimbuyer ' + buyerPassword + '\n' + (acceptance ? 'simother ' + otherPassword + '\n' : ''), { mode: 0o600 })
+  if (acceptance && (regression || process.argv.includes('--accounts'))) {
+    const { checkAccount } = await import('./regression-account.mjs')
+    await checkAccount(mail, waitUntil)
+  }
+  if (regression) {
+    const { runRegression } = await import('./regression-lifecycle.mjs')
+    await runRegression({ restartBooking, delivery, setFailure: value => { rejectTicket = value } })
+  }
+  if (acceptance && process.argv.includes('--load')) {
+    const { runLoad } = await import('./load.mjs')
+    const login = async (username, password) => {
+      const res = await fetch(gateway + 'users/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }), redirect: 'error', signal: AbortSignal.timeout(15000),
+      })
+      if (!res.ok) throw new Error('Load login HTTP ' + res.status)
+      return res.json()
+    }
+    const buyers = []
+    for (let batch = 0; batch < 20; batch++) {
+      buyers.push(...await Promise.all(Array.from({ length: 5 }, async (_, i) => {
+        const username = 'simload' + (batch * 5 + i)
+        const password = secret()
+        await register(username, password)
+        return login(username, password)
+      })))
+    }
+    await runLoad(await login('simadmin', adminPassword), buyers)
+  }
   console.log('Demo ready', origin, 'Local credentials:', credentials)
 }
 process.on('SIGINT', () => shutdown(0))
