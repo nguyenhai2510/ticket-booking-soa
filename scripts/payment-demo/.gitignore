@@ -4,3 +4,6 @@ stop.local
 
 acceptance.accounts.local.txt
 acceptance.stop.local
+
+public.accounts.local.txt
+public.stop.local

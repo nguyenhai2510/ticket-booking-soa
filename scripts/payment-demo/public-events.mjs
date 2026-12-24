@@ -66,9 +66,10 @@ export async function seedCatalog(client) {
   }
 }
 
-export async function populate(ids, register, secret, adminPassword, buyerPassword) {
+export async function populate(gateway, ids, register, secret, adminPassword, buyerPassword) {
+  assert.ok(['http://127.0.0.1:8080/api/', 'http://127.0.0.1:18080/api/'].includes(gateway))
   async function api(path, token, body, expected = 200) {
-    const res = await fetch('http://127.0.0.1:8080/api/' + path, {
+    const res = await fetch(gateway + path, {
       method: body ? 'POST' : 'GET', redirect: 'error', signal: AbortSignal.timeout(20000),
       headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
       body: JSON.stringify(body),

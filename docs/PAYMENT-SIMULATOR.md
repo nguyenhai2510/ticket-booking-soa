@@ -4,6 +4,8 @@ Chỉ dùng dữ liệu giả trên máy cá nhân. Bản trình diễn Windows 
 
 ## Danh mục sự kiện công khai năm 2027
 
+Trên bản sao riêng của nhánh demo, nhấp đúp `Run-EventPass-Demo.cmd` tại thư mục gốc. Cần Windows x64, JDK 17 hoặc 21, Node 22.13+ và mạng để tải thư viện. Trình chạy dựng năm JAR, cài các gói npm từ lockfile nếu thiếu, rồi mở http://127.0.0.1:14173 khi dữ liệu sẵn sàng. Dùng `scripts/payment-demo/public.accounts.local.txt` để đăng nhập. Để cửa sổ chạy trong khi trải nghiệm. Ctrl+C kết thúc phiên. Không chạy đồng thời với --acceptance vì dùng chung cổng. Phiên thường 4173 có thể chạy song song.
+
 Sau khi chuẩn bị JAR và dependencies theo mục Khởi chạy lại, chạy riêng từ thư mục gốc trên Windows x64.
 
 ```powershell

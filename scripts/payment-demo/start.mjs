@@ -19,15 +19,17 @@ const acceptance = process.argv.includes('--acceptance')
 const publicDemo = process.argv.includes('--public-events')
 if (publicDemo && acceptance) throw new Error('Use --public-events separately from --acceptance')
 const regression = acceptance && process.argv.includes('--regression')
-const port = acceptance ? 55437 : 55438
-const offset = acceptance ? 10000 : 0
+const parallel = publicDemo && process.argv.includes('--parallel')
+const alternatePorts = acceptance || parallel
+const port = alternatePorts ? 55437 : 55438
+const offset = alternatePorts ? 10000 : 0
 const ports = [8761, 8081, 8082, 8083, 8080].map(p => p + offset)
 const webPort = 4173 + offset
 const smtpPort = 1025 + offset
 const origin = 'http://127.0.0.1:' + webPort
 const apiOrigin = 'http://127.0.0.1:' + ports[4]
 const discovery = 'http://127.0.0.1:' + ports[0] + '/'
-const prefix = acceptance ? 'acceptance.' : ''
+const prefix = parallel ? 'public.' : acceptance ? 'acceptance.' : ''
 const services = ['eureka-server', 'user-service', 'event-service', 'booking-service', 'api-gateway']
 const stop = join(here, prefix + 'stop.local')
 const credentials = join(here, prefix + 'accounts.local.txt')
@@ -216,7 +218,7 @@ async function main() {
   await register('simbuyer', buyerPassword)
   if (publicDemo) {
     const { populate } = await import('./public-events.mjs')
-    await populate(catalogIds, register, secret, adminPassword, buyerPassword)
+    await populate(gateway, catalogIds, register, secret, adminPassword, buyerPassword)
   }
   const otherPassword = secret()
   if (acceptance) await register('simother', otherPassword)
@@ -254,6 +256,10 @@ async function main() {
     await runLoad(await login('simadmin', adminPassword), buyers)
   }
   console.log('Demo ready', origin, 'Local credentials:', credentials)
+  if (parallel && process.argv.includes('--open')) {
+    spawn('explorer.exe', [origin + '/'], { env, windowsHide: true, stdio: 'ignore' })
+      .on('error', () => console.log('Open manually:', origin)).unref()
+  }
 }
 process.on('SIGINT', () => shutdown(0))
 process.on('SIGTERM', () => shutdown(0))
