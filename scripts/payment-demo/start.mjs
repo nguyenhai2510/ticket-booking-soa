@@ -16,6 +16,8 @@ const work = mkdtempSync(join(tmpdir(), 'eventpass-payment-'))
 const bin = join(here, 'node_modules/@embedded-postgres/windows-x64/native/bin')
 const host = '127.0.0.1'
 const acceptance = process.argv.includes('--acceptance')
+const publicDemo = process.argv.includes('--public-events')
+if (publicDemo && acceptance) throw new Error('Use --public-events separately from --acceptance')
 const regression = acceptance && process.argv.includes('--regression')
 const port = acceptance ? 55437 : 55438
 const offset = acceptance ? 10000 : 0
@@ -95,7 +97,7 @@ async function init() {
     await sql('postgres', 'CREATE DATABASE ' + database)
     const files = migrations.find(line => line.startsWith('for file in ' + service + '-service/')).split(';')[0].split(' ').slice(3)
     if (service !== 'user') files.unshift('deployment/bootstrap/' + service + '-base.sql')
-    if (service === 'event') files.push('event-service/demo/seed.sql')
+    if (service === 'event' && !publicDemo) files.push('event-service/demo/seed.sql')
     for (const file of files) await sql(database, readFileSync(join(root, file), 'utf8'))
     // Only the disposable database created above may default new events to DEMO.
     if (service === 'event') await sql(database, "ALTER TABLE events ALTER COLUMN dataset SET DEFAULT 'DEMO'")
@@ -137,6 +139,13 @@ async function main() {
   postgres('pg_ctl', ['-D', 'data', '-l', 'postgres.log', '-o', '-h ' + host + ' -p ' + port, '-w', 'start'])
   started = true
   await init()
+  let catalogIds
+  if (publicDemo) {
+    const { seedCatalog } = await import('./public-events.mjs')
+    const client = new pg.Client({ host, port, user: 'postgres', password: dbPassword, database: 'sim_event' })
+    await client.connect()
+    try { catalogIds = await seedCatalog(client) } finally { await client.end() }
+  }
   smtp.listen(smtpPort, host)
   if (existsSync(stop)) unlinkSync(stop)
   ownsSession = true
@@ -205,6 +214,10 @@ async function main() {
     await post('verify-email', { token })
   }
   await register('simbuyer', buyerPassword)
+  if (publicDemo) {
+    const { populate } = await import('./public-events.mjs')
+    await populate(catalogIds, register, secret, adminPassword, buyerPassword)
+  }
   const otherPassword = secret()
   if (acceptance) await register('simother', otherPassword)
   start('frontend', process.execPath, [vite, '--host', host, '--strictPort', '--port', String(webPort)],

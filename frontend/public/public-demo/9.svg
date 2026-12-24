@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+<rect width="1200" height="675" fill="#0e3b50"/>
+<g fill="none" stroke="#99e9ce" stroke-width="6" transform="translate(997 317)">
+<ellipse rx="100" ry="280" transform="rotate(108)"/>
+<ellipse rx="109" ry="275" transform="rotate(121)"/>
+<ellipse rx="118" ry="270" transform="rotate(134)"/>
+<ellipse rx="127" ry="265" transform="rotate(147)"/>
+<ellipse rx="136" ry="260" transform="rotate(160)"/>
+<ellipse rx="145" ry="255" transform="rotate(173)"/>
+<ellipse rx="154" ry="250" transform="rotate(186)"/>
+<ellipse rx="163" ry="245" transform="rotate(199)"/>
+<ellipse rx="172" ry="240" transform="rotate(212)"/>
+<ellipse rx="181" ry="235" transform="rotate(225)"/>
+<ellipse rx="190" ry="230" transform="rotate(238)"/>
+<ellipse rx="199" ry="225" transform="rotate(251)"/>
+<ellipse rx="208" ry="220" transform="rotate(264)"/>
+<ellipse rx="217" ry="215" transform="rotate(277)"/>
+<ellipse rx="226" ry="210" transform="rotate(290)"/>
+<ellipse rx="235" ry="205" transform="rotate(303)"/>
+<ellipse rx="244" ry="200" transform="rotate(316)"/>
+<ellipse rx="253" ry="195" transform="rotate(329)"/>
+<ellipse rx="262" ry="190" transform="rotate(342)"/>
+<ellipse rx="271" ry="185" transform="rotate(355)"/>
+</g>
+<g font-family="Arial,sans-serif" fill="#99e9ce" font-weight="bold">
+<text x="65" y="98" font-size="30" letter-spacing="4">EVENTPASS  /  DEMO</text>
+<text x="60" y="300" font-size="70" fill="white">Vietnam Mountain</text>
+<text x="65" y="392" font-size="76">Marathon</text>
+<path d="M65 478H620" stroke="#99e9ce" stroke-width="2"/>
+<text x="65" y="550" font-size="40">23.09.2027</text>
+<text x="65" y="607" font-size="28" fill="white">Sa Pa, Lào Cai</text>
+</g></svg>

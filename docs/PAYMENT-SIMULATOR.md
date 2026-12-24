@@ -2,6 +2,29 @@
 
 Chỉ dùng dữ liệu giả trên máy cá nhân. Bản trình diễn Windows x64 dùng PostgreSQL 17 riêng, hai tài khoản tạm và hộp nhận SMTP cục bộ. Không đăng nhập SePay, không mở tunnel, không chuyển tiền. QR tải về sau xác nhận là QR của vé thử.
 
+## Danh mục sự kiện công khai năm 2027
+
+Sau khi chuẩn bị JAR và dependencies theo mục Khởi chạy lại, chạy riêng từ thư mục gốc trên Windows x64.
+
+```powershell
+node scripts/payment-demo/start.mjs --public-events
+```
+
+Dùng cổng 4173 của demo thường. Nếu phiên cũ còn chạy, hãy lưu kết quả cần giữ trước khi tự dừng phiên đó. Mỗi lần chạy tạo DB tạm mới. Không dùng chung với --acceptance. Không nhập dữ liệu cá nhân hay chuyển khoản. Dùng simbuyer và simadmin trong accounts.local.txt sau khi thấy Demo ready. Vào trang chủ để chọn sự kiện thay vì dùng liên kết ID cố định của bộ mẫu thường. Lọc DEMO trên dashboard và kiểm tra các khoản thiếu tiền ở mục đối soát.
+
+Chế độ này thay bộ mẫu trong phiên mới. Tên, địa điểm và ngày dựa trên lịch công khai tham khảo ngày 24/12/2026. Giờ thi đấu và lễ trao giải là giả định. Các đơn vị tổ chức độc lập với EventPass. Poster minh họa, tài khoản, giá, kho, chính sách, lịch bán và toàn bộ giao dịch đều là dữ liệu thử. Mỗi sự kiện có 350 chỗ ở ba hạng. Chỉ tạo đơn cho sự kiện còn mở bán, dừng bán một giờ trước giờ bắt đầu. Thời gian tính theo máy chủ. Nếu cả 10 sự kiện đang bán, kỳ vọng 10 khách, 30 đơn, 26 thanh toán khớp, 48 vé, 26.280.000 đồng mô phỏng và 4 khoản thiếu. Đơn chưa thanh toán đủ có thể hết hạn sau 5 phút. Dữ liệu mất khi kết thúc phiên.
+
+- [Xuân Thì – Nguyễn Đình Tuấn Dũng](https://ticketbox.vn/hba-nguyen-dinh-tuan-dung-26977) · 12/02/2027 · Hà Nội · SOL8 Live Stage
+- [Vietnam Trail Marathon](https://vietnamtrailseries.com/trail-marathon/) · 16/01/2027 · Mộc Châu, Sơn La
+- [HawaExpo 2027](https://secc.com.vn/events) · 03/03/2027 · SECC, TP. Hồ Chí Minh
+- [Ra Giêng cho cưới hôn?](https://ticketbox.vn/ra-gieng-vung-tau-san-khau-moi-26944) · 01/01/2027 · Vũng Tàu
+- [The 41st Golden Disc Awards](https://ticketbox.vn/the-41st-golden-disc-awards-26900) · 09/01/2027 · VEC, Đông Anh, Hà Nội
+- [HortEx Vietnam 2027](https://secc.com.vn/events) · 17/03/2027 · SECC, TP. Hồ Chí Minh
+- [Food & Hospitality Vietnam](https://secc.com.vn/events) · 24/03/2027 · SECC, TP. Hồ Chí Minh
+- [IRONMAN 70.3 Đà Nẵng](https://www.ironman.com/races/im703-danang/register) · 09/05/2027 · Đà Nẵng
+- [Petfair Vietnam 2027](https://secc.com.vn/events) · 23/06/2027 · SECC, TP. Hồ Chí Minh
+- [Vietnam Mountain Marathon](https://vietnamtrailseries.com/mountain-marathon/) · 23/09/2027 · Sa Pa, Lào Cai
+
 ## Trình diễn trong hai cửa sổ
 
 1. Khi terminal báo `Demo ready`, mở `scripts/payment-demo/accounts.local.txt` trên máy này. Mỗi dòng gồm tên đăng nhập và mật khẩu sinh cho phiên. Không chụp màn hình file này hay thêm nó vào Git.
