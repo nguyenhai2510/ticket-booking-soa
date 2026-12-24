@@ -4,7 +4,7 @@
 
 ## Phạm vi bàn giao
 
-**Bản dùng để nghiệm thu Payment Simulator.** Chủ dự án đã duyệt kết quả đo tải cục bộ 12.3. Tiến độ là 25/29 SubSprint. Bàn giao cuối còn chờ duyệt. Chưa mở thu tiền thật.
+**Bản dùng để nghiệm thu Payment Simulator.** Chủ dự án đã duyệt kết quả đo tải cục bộ 12.3 và chốt đạt 6.4 bằng phương án QR thanh toán tĩnh VPBank (0 đồng). Tiến độ là 26/29 SubSprint. Bàn giao cuối còn chờ duyệt. Chưa mở thu tiền thật.
 
 Đặt `EventPass-v1.0.0-rc.2.zip` và `EventPass-v1.0.0-rc.2.zip.sha256` trong cùng thư mục. Mở PowerShell tại đó và chạy các lệnh sau. Chọn thư mục đích mới để tránh dùng lại bản dựng cũ.
 

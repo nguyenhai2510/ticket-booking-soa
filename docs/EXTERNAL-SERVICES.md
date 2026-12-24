@@ -12,3 +12,9 @@ Windows localhost, nhánh codex/sprint-7-auth. Chỉ kiểm tra cấu hình và 
 | Ảnh | MVP lưu URL. Có tài nguyên frontend/public, chưa có kho upload bền vững. | 10.1 dùng thư mục trên volume máy triển khai, kiểm tra ghi, đọc sau restart và sao lưu cùng DB ở 11.4. |
 
 Để đóng 6.4, ghi ngày, trạng thái xác nhận của chủ tài khoản và kết quả cấu hình từng mục còn thiếu vào #4. Không đưa OTP, thông tin nhận tiền, khóa hay nội dung thư vào bằng chứng. Kiểm thử tiền thật thuộc 12.1.
+
+## Cập nhật chốt 6.4 ngày 25/12/2026
+
+- Chủ dự án xác nhận phương án **mã QR thanh toán tĩnh VPBank** (nạp ảnh QR cục bộ tạo VietQR theo đơn kèm ADMIN xác nhận thủ công, chi phí 0 đồng, không cần SePay/webhook, triển khai tại `029d1f6`) là đạt yêu cầu kết nối thanh toán của SubSprint 6.4.
+- Lưu ảnh sự kiện/thương hiệu đã lưu bền vững trong PostgreSQL (10.1, 11.2) và kiểm thử sao lưu/phục hồi (11.4).
+- Các dịch vụ tùy chọn theo môi trường triển khai (Google OAuth, SMTP ngoài, HTTPS công khai trên VPS) được chuyển cho bên nhận cấu hình theo [DEPLOYMENT.md](../DEPLOYMENT.md) và kiểm chứng khi cần ở 12.1–12.2. Đóng SubSprint 6.4 và Sprint 6 (#4).

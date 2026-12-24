@@ -2,7 +2,7 @@
 
 Hệ thống bán vé cho **một ban tổ chức quản lý nhiều sự kiện**, được xây dựng để người nhận bàn giao tự triển khai và vận hành. Mục tiêu bàn giao ngày 22/12/2026, một người phát triển, ưu tiên chi phí dịch vụ 0 đồng.
 
-> **Tiến độ ngày 24/12/2026** · 25/29 SubSprint đạt ở giai đoạn kiểm thử: Sprint 6: 3/4, Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 4/4, Sprint 11: 4/4 và Sprint 12: 1/4. Giao diện 11.2 đã được người dùng duyệt; 11.3–11.4 đạt kiểm thử triển khai và phục hồi cục bộ, chờ kiểm tra hạ tầng công khai và lịch sao lưu thật. Sprint 6 còn cấu hình kết nối bên ngoài. Xem [kế hoạch](plan.md) và [bảng GitHub](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3).
+> **Tiến độ ngày 25/12/2026** · 26/29 SubSprint đạt ở giai đoạn kiểm thử: Sprint 6: 4/4 (chốt 6.4 bằng phương án mã QR thanh toán tĩnh VPBank 0 đồng), Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 4/4, Sprint 11: 4/4 và Sprint 12: 1/4. Giao diện 11.2 đã được người dùng duyệt; 11.3–11.4 đạt kiểm thử triển khai và phục hồi cục bộ, chờ kiểm tra hạ tầng công khai và lịch sao lưu thật. Xem [kế hoạch](plan.md) và [bảng GitHub](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3).
 >
 > Chưa mở thu tiền thật. SePay, đối soát và phát vé QR đã được kiểm thử giả lập; [Hành trình 12.1 trên Chrome](docs/TEST-PLAN.md#sprint-121) đạt hai lượt mô phỏng. SMTP thật và giao dịch thật còn chờ nghiệm thu. [Hồi quy 12.2](docs/TEST-PLAN.md#sprint-122) đã chạy trên Chrome desktop, mobile mô phỏng và Payment Simulator. Đã sửa biểu tượng khi mất Google Fonts. Còn kiểm tra Google Login và hộp thư ngoài. [Đo tải 12.3](docs/TEST-PLAN.md#sprint-123) với 100 người dùng và 5.000 vé đã được chủ dự án duyệt ở mức cục bộ.
 

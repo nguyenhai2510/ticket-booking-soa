@@ -4,7 +4,7 @@
 
 ## Điểm tiếp tục ngày 24/12/2026
 
-- **12.4 chờ nghiệm thu cuối** · [Hồ sơ v1.0.0-rc.2](docs/BAN-GIAO.md). Chủ dự án đã duyệt [12.3 cục bộ](docs/TEST-PLAN.md#sprint-123). Sprint 12 đạt 1/4. Còn 6.4, 12.1, 12.2 và 12.4. Tiếp theo, kiểm tra gói `v1.0.0-rc.2` trên máy nhận và hoàn tất các dịch vụ ngoài trước khi mở thu tiền thật.
+- **12.4 chờ nghiệm thu cuối** · [Hồ sơ v1.0.0-rc.2](docs/BAN-GIAO.md). Chủ dự án đã duyệt [12.3 cục bộ](docs/TEST-PLAN.md#sprint-123) và chốt đạt **6.4** (25/12) bằng phương án mã QR thanh toán tĩnh VPBank 0 đồng. Tổng đạt **26/29 SubSprint** (Sprint 6 hoàn thành 4/4, Sprint 12 đạt 1/4). Còn **12.1, 12.2 và 12.4**. Tiếp theo, kiểm tra gói `v1.0.0-rc.2` trên máy nhận và hoàn tất các bước nghiệm thu còn lại trước khi đóng T18.
 - 24/12 · Đã đóng gói và kiểm thử giải nén sạch `v1.0.0-rc.2` (gồm [showcase](docs/PAYMENT-SIMULATOR.md#trải-nghiệm-sự-kiện-có-thật) 7 sự kiện và VietQR động theo đơn kèm ADMIN xác nhận thủ công): 5 JAR backend, 17/17 kiểm thử frontend và `--acceptance` trên Chrome đạt `PASS stock and CSV`. Xem [bằng chứng rc.2](docs/TEST-PLAN.md#đóng-gói-và-kiểm-thử-v100-rc2-ngày-24122026). Chưa thử ứng dụng ngân hàng hoặc đối soát tiền thật. [12.2](docs/TEST-PLAN.md#sprint-122) đã sửa biểu tượng khi mất Google Fonts, còn Google Login và hộp thư ngoài.
 
 - 22–23/12 · Đã triển khai [Payment Simulator](docs/PAYMENT-SIMULATOR.md) theo phương án A để demo không cần đăng nhập SePay. Chỉ ADMIN và đơn DEMO, dữ liệu cô lập. Đã kiểm tra qua Gateway và hai phiên Chrome. Chưa nghiệm thu SePay/VPBank thật, giữ 6.4 và 12.1 mở. Không thay đổi số SubSprint đã đạt.
@@ -29,7 +29,7 @@
 
 - 18/12 · **8.4 đạt mức API/tích hợp giả lập**: 62 test Booking và 7 Event đạt trên PostgreSQL thử. Webhook lưu PENDING bền vững, tự phục hồi; giữ lại kho dùng ID riêng; ADMIN đối soát có nhật ký. Test Booking gọi HTTP Event thật qua adapter thử: mất phản hồi sau Event commit, instance xử lý mới khôi phục, tranh vé cuối và hai giao dịch cùng đơn. Chưa thử lại API mới xuyên Gateway, chưa thử SePay/tiền thật hay trình duyệt. Xem `docs/TEST-PLAN.md` và `DEPLOYMENT.md`.
 
-**25/29 SubSprint đạt** theo kiểm thử giai đoạn. Sprint 6 đạt 3/4, Sprint 7 đạt 5/5, Sprint 8 đạt 4/4, Sprint 9 đạt 4/4, Sprint 10 đạt 4/4, Sprint 11 đạt 4/4, Sprint 12 đạt 1/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Kiểm tra nhánh và trạng thái Git thực tế khi tiếp tục.
+**26/29 SubSprint đạt** theo kiểm thử giai đoạn. Sprint 6 đạt 4/4, Sprint 7 đạt 5/5, Sprint 8 đạt 4/4, Sprint 9 đạt 4/4, Sprint 10 đạt 4/4, Sprint 11 đạt 4/4, Sprint 12 đạt 1/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Kiểm tra nhánh và trạng thái Git thực tế khi tiếp tục.
 
 - 18/12 · **8.2 và 8.3 đạt ở mức API/tích hợp giả lập**: 37 test Booking, 6 Event, 1 Gateway; `scripts/check-sepay-83.ps1` thử webhook cạnh tranh hủy/hết hạn qua Gateway, với Event và PostgreSQL thử. Hai ca cạnh tranh lặp 10 lần mỗi ca với Event giả lập trong test Booking. Webhook lặp, khóa sai, sai tiền/tài khoản/chiều, kho trả và lỗi kho đã thử. SePay thật, quét QR và tiền thật chưa thử. [Quy trình chuyển đổi](docs/INVENTORY-UPGRADE.md) yêu cầu dừng ghi và đối soát đơn cũ trước nâng cấp.
 
@@ -56,7 +56,7 @@
 
 - [x] **6.3 · Kiểm tra hệ thống qua gateway** — Khởi chạy Eureka, ba service và gateway. Ghi lại kết quả gọi danh sách sự kiện qua 8080 và các dịch vụ đăng ký thành công. 16/12 · `scripts/check-gateway.ps1` trên Windows, PostgreSQL thử 55432, cả 4 UP, GET /api/events trả 200 và [] sau khi Eureka đồng bộ. Gọi quá sớm từng trả 500. Lọc nháp chờ 10.2.
 
-- [ ] **6.4 · Kết nối bên ngoài** — Chủ tài khoản kiểm tra SePay Free, hạn mức, liên kết ngân hàng, Google OAuth, email, lưu ảnh và HTTPS. Ghi trạng thái từng dịch vụ và phương án 0 đồng. [Kiểm tra 16/12](docs/EXTERNAL-SERVICES.md) · Đã xác nhận Free và liên kết VPBank. Chờ kiểm soát phí vượt hạn mức, SMTP, OAuth, HTTPS và lưu ảnh.
+- [x] **6.4 · Kết nối bên ngoài** — Chủ tài khoản kiểm tra SePay Free, hạn mức, liên kết ngân hàng, Google OAuth, email, lưu ảnh và HTTPS. Ghi trạng thái từng dịch vụ và phương án 0 đồng. [Kiểm tra 16/12 & chốt 25/12](docs/EXTERNAL-SERVICES.md) · Chủ dự án xác nhận phương án mã QR thanh toán tĩnh VPBank (0 đồng, không cần SePay, đã triển khai tại `029d1f6`) đạt tiêu chí thanh toán cho 6.4; lưu ảnh đã lưu trong DB (10.1/11.4); Google OAuth, SMTP ngoài và HTTPS công khai để bên nhận cấu hình theo môi trường triển khai / kiểm tra ở 12.1–12.2.
 
 ## 17/12 · Sprint 7 · [Tài khoản, JWT và quyền truy cập](https://github.com/nguyenhai2510/ticket-booking-soa/issues/5)
 
@@ -122,7 +122,7 @@
   - 23/12 · [Đã đo trên main tại a05157c + thay đổi cục bộ](docs/TEST-PLAN.md#sprint-123). p95 xem 239,41 ms, giữ 1.822,79 ms. Không có lỗi ngoài dự kiến, 100 vé khác nhau, tồn 4.900. T07 giữ 10/20, trả đủ kho. Chủ dự án duyệt kết quả đo tải cục bộ R13 ngày 23/12/2026.
 
 - [ ] **12.4 · Bàn giao** — Có mã nguồn gắn phiên bản, tài liệu, bằng chứng test và khôi phục, danh sách giới hạn còn lại. Chủ dự án duyệt kết quả trước khi đóng đợt.
-  - 24/12 · [Bản v1.0.0-rc.2](docs/BAN-GIAO.md) (gồm Payment Simulator, showcase và VietQR cục bộ; đạt dựng sạch 5 JAR, 17/17 test frontend và `--acceptance`). [Đối chiếu T18](docs/TEST-PLAN.md#đóng-gói-và-kiểm-thử-v100-rc2-ngày-24122026). Còn kiểm tra trên máy nhận, 6.4, 12.1, 12.2 và duyệt bàn giao cuối.
+  - 24/12 · [Bản v1.0.0-rc.2](docs/BAN-GIAO.md) (gồm Payment Simulator, showcase và VietQR cục bộ; đạt dựng sạch 5 JAR, 17/17 test frontend và `--acceptance`). [Đối chiếu T18](docs/TEST-PLAN.md#đóng-gói-và-kiểm-thử-v100-rc2-ngày-24122026). Còn kiểm tra trên máy nhận, 12.1, 12.2 và duyệt bàn giao cuối.
 
 ## Quy trình cập nhật cho người và AI tiếp quản
 
