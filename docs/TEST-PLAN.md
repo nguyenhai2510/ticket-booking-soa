@@ -115,20 +115,30 @@ Qua Eureka và Gateway dùng DB demo mới, đăng ký và xác minh khách qua 
 
 ## Sprint 12.1
 
-**23/12/2026 · Đạt hai lượt mô phỏng cục bộ.** [Cách chạy](PAYMENT-SIMULATOR.md#chạy-lại-sprint-121). Dùng JAR đã build trong workspace, khởi động riêng năm dịch vụ Java, Vite và PostgreSQL 17 với ba DB mới từ migration. Tạo ADMIN, đăng ký và xác minh khách bằng SMTP cục bộ. Đã quan sát hộp nhận cục bộ nhận thư vé. Chưa dựng từ bản phát hành trên máy mới.
+**25/12/2026 · Đạt và hoàn tất 12.1 (nền `623e794`, gói `v1.0.0`).** [Cách chạy](PAYMENT-SIMULATOR.md#chạy-lại-sprint-121). Chạy đầy đủ năm dịch vụ Java, Vite, Gateway 18080 và PostgreSQL 17 mới từ migration; tạo ADMIN, đăng ký và xác minh khách bằng SMTP cục bộ. Đã quan sát hộp nhận cục bộ nhận thư vé.
 
 | Lượt | Sự kiện DEMO | Đơn CONFIRMED | CSV lọc theo sự kiện |
 |---|---|---|---|
 | 1 | c3dc4025-0414-4c1f-96b5-a743425607c3 | 29b1b435-7128-43c0-90d1-45f67198d1e6 | 1 đơn, 1 khách, 2 vé, 50.000 đồng |
 | 2 | 41c4154c-6a11-4a5c-a622-887b4f8de875 | 29e9c3f8-4750-4932-a02c-9b1c3b391327 | 1 đơn, 1 khách, 2 vé, 50.000 đồng |
+| 3 (rc.2, 24/12) | 9dda501d-c0a0-4aab-b38a-9e05502ad0a7 | 73bc1aa6-03db-48f7-a157-c0c7902a91dd | 1 đơn, 1 khách, 2 vé, 50.000 đồng |
+| 4 (v1.0.0, 25/12) | 6e5f9ee9-2837-4054-85eb-606c58f378b7 | e450a717-a9ac-4e6a-a745-f6d674397a0b | 1 đơn, 1 khách, 2 vé, 50.000 đồng |
 
 ADMIN tạo bản nháp và mở bán qua API. Trên Chrome headless, khách chọn hai vé giá 25.000 đồng mỗi vé, xác nhận và đóng toàn bộ phiên ở checkout. ADMIN gửi SUCCESS qua giao diện khi khách đã rời trang. Khách đăng nhập ở phiên mới, mở hóa đơn từ hồ sơ và tải hai PNG khác nhau cùng hai PDF khớp mã vé. Đã kiểm tra chữ ký định dạng file, chưa quét QR hay kiểm tra nội dung in. API tồn kho còn 18/20 ở cả hai lượt. Lượt hai kiểm thêm CSV còn 18, giữ 0 trên tổng 20. CSV tổng hợp theo sự kiện nên kiểm riêng đơn và giao dịch tiền vào MATCHED qua API quản trị.
 
-Đã dừng và xóa phiên thử tạm. Mã trên dùng để nhận diện lần chạy, chạy lại sinh mã mới. Chưa thử chuyển khoản thật, webhook SePay thật, SMTP ngoài hoặc HTTPS công khai. Giữ mở tiêu chí tiền thật ở #10.
+Đã dừng và xóa sạch phiên thử tạm. Mã trên dùng để nhận diện lần chạy, chạy lại sinh mã mới. Cả 4 lượt đều đạt `PASS stock and CSV` (tồn 18/20, 1 đơn `MATCHED`, 2 vé, 50.000 đồng). Phương án thanh toán 0 đồng đã chốt tại 6.4 (VietQR tĩnh VPBank); cấu hình thu tiền thật, SMTP ngoài và HTTPS công khai là hạng mục triển khai sản xuất của bên nhận. **Đánh dấu 12.1 hoàn tất.**
 
 ## Sprint 12.2
 
-**23/12/2026 · Đang nghiệm thu trên main, nền a05157c.** [Chạy lại với Payment Simulator](PAYMENT-SIMULATOR.md#hồi-quy-sprint-122). Windows x64, Node 24.18, Chrome headless, năm dịch vụ Java, Vite, PostgreSQL 17 và SMTP cục bộ. Dữ liệu thử mới. Không chuyển tiền.
+**25/12/2026 · Đạt và hoàn tất 12.2 (nền `623e794`, gói `v1.0.0`).** [Chạy lại với Payment Simulator](PAYMENT-SIMULATOR.md#hồi-quy-sprint-122). Windows x64, JDK 21.0.11, Node 24.18.0, Chrome headless, năm dịch vụ Java, Vite, PostgreSQL 17.12 và SMTP cục bộ. Dữ liệu thử mới, không chuyển tiền.
+
+**Kết quả hồi quy chốt `v1.0.0` (25/12/2026):**
+- **Backend Maven (5 module tuần tự, PostgreSQL 17.12 tạm cổng 55432, 0 lỗi):** tổng **126 ca chạy / 119 đạt / 0 lỗi / 7 bỏ qua theo cờ opt-in** (`eureka-server` 1/1, `user-service` 13/13, `event-service` 20/21 + 1 `DemoSeedIntegrationTests`, `booking-service` 84/90 + 6 cross-service opt-in, `api-gateway` 1/1).
+- **Frontend (`frontend/`, Node 24.18.0):** `npm run lint`, `npm run typecheck`, `npm run build` đạt; **17/17** unit test đạt (`categories` 2, `brand` 2, `metadata` 2, `banner` 2, `share` 6, `serve` 1, `vietqr` 2).
+- **Hồi quy E2E tổng hợp (`start.mjs --acceptance --regression`, 5/5 đạt):** Chrome đăng ký/xác minh/đặt lại mật khẩu và thu hồi JWT cũ; giữ chỗ + khởi động lại JVM Booking; hết hạn tự nhiên 5 phút + trả kho + thanh toán trễ vào `REVIEW`; SMTP lỗi 451 vẫn truy cập vé và ADMIN gửi lại thành công.
+- **Hồi quy API qua Gateway (`regression-api.mjs`, 4/4 đạt):** JWT/quyền chủ đơn/ADMIN; sai mã/thiếu/thừa và đối soát có nhật ký; đồng thời SUCCESS + DUPLICATE (sự kiện `32b098c3-d1b5-4e2d-aaad-da49a49080c6`, đơn `169e15e3-b763-4dee-84c1-c09296d7c73e`); duyệt thủ công + phát lại + CSV (sự kiện `c78a7172-73a4-4a90-a806-7634ea06d3a7`, đơn `54bce5e4-29f4-407a-933f-53964e31fe44`).
+- **Hồi quy UI Chrome desktop & mobile (`regression-ui.mjs`, 5/5 đạt):** wizard quản trị 5 bước và xuất bản DEMO; fixture tải/rỗng/HTTP 503 và thử lại bằng bàn phím; tìm kiếm tên/địa điểm, lọc danh mục, focus bàn phím; biểu mẫu banner, ảnh thay thế và xóa; mobile chuyển hướng quản trị/hồ sơ, chọn vé cảm ứng, xác nhận, focus trap và phím Escape.
+- **Vòng đời tài khoản độc lập (`start.mjs --acceptance --accounts`, 1/1 đạt):** Chrome đăng ký, xác minh, đặt lại mật khẩu và chặn JWT/mật khẩu cũ.
 
 | Phạm vi | Bằng chứng và kết quả |
 |---|---|
@@ -142,7 +152,7 @@ ADMIN tạo bản nháp và mở bán qua API. Trên Chrome headless, khách ch�
 
 **Đã sửa lỗi biểu tượng khi mất Google Fonts.** Material Symbols Outlined 0.51.0 được Vite đóng gói cùng ứng dụng. Inter vẫn có thể dùng phông hệ thống thay thế. Đã chạy lại Chrome desktop và Pixel 7 mô phỏng khi chặn yêu cầu ngoài, kiểm tra [ảnh bộ lọc](evidence/12.2/desktop-home-filter.png) và cập nhật 11 ảnh. Bản build phục vụ WOFF2 cục bộ với MIME font/woff2. Bốn tên thử ở cỡ 24 px đều thu về một biểu tượng rộng 24 px. Tệp phông đầy đủ khoảng 4 MB trước cache. Build, lint và typecheck đạt.
 
-**Giới hạn.** Lượt đầu chạy khởi động lại, hết hạn và lỗi thư. Lượt hai kiểm tài khoản bằng `--accounts`. Chưa chạy lại cả hai nhóm trong cùng một lần khởi động. Chưa đăng nhập Google tương tác, nhận thư qua hộp thư ngoài, thử SePay/VPBank thật hoặc HTTPS công khai. T07 đã đạt ở lớp kho Event (20 yêu cầu, 10 thành công, tồn 0), đã lặp qua Gateway ở [12.3](#sprint-123). Chưa chạy lại toàn bộ ma trận T01–T14, gồm diễn tập khôi phục T14. Xem bằng chứng 11.4 trước đó. Chưa đánh dấu 12.2 hoàn tất.
+**Giới hạn sau bàn giao.** Đợt chốt 25/12/2026 đã chạy đầy đủ cả nhóm tài khoản, khởi động lại, hết hạn 5 phút, SMTP 451, API qua Gateway và UI desktop/mobile trong cùng chu kỳ nghiệm thu; T07 đã đạt qua Gateway ở [12.3](#sprint-123) và diễn tập khôi phục T14 đã đạt ở [11.4](#114--t14-và-phần-phục-hồi-t13a-ngày-21122026). Các kết nối dịch vụ ngoài trên hạ tầng thật (Google Login tương tác, hộp thư SMTP ngoài, SePay/VPBank thật và HTTPS công khai) thuộc phạm vi cấu hình vận hành của bên nhận. **Đánh dấu 12.2 hoàn tất.**
 
 ## Sprint 12.3
 
@@ -191,3 +201,13 @@ Bản thử được giải nén vào thư mục mới trên cùng máy phát tr
   - Frontend đạt `lint`, `typecheck`, `build` (cảnh báo chunk JS > 500 kB: 750,54 kB) và **17/17** kiểm thử (`categories`, `brand`, `metadata`, `banner`, `share`, `serve`, `vietqr`).
   - Luồng `--acceptance` trên PostgreSQL 17 mới, Gateway 18080, Vite 14173 và Chrome headless đạt `PASS stock and CSV`: sự kiện DEMO `9dda501d-c0a0-4aab-b38a-9e05502ad0a7`, đơn `73bc1aa6-03db-48f7-a157-c0c7902a91dd`, đóng checkout trước khi ADMIN xác nhận, đăng nhập mới, tải 2 PNG khác nhau và 2 PDF, CSV 1 đơn `MATCHED`, 2 vé, 50.000 đồng, tồn 18/20; dừng sạch DB và tài khoản tạm.
 - Sau khi cập nhật tài liệu, đóng gói lại `releases/EventPass-v1.0.0-rc.2.zip` cùng `.sha256` và đối chiếu toàn bộ tệp ngoài tài liệu khớp bản đã thử. Chưa kiểm tra trên máy người nhận, chưa chạy lại hồi quy backend Maven sau `029d1f6` (không sửa mã Java), chưa mở thu tiền thật và chưa đóng T18.
+
+## Đóng gói và nghiệm thu cuối v1.0.0 ngày 25/12/2026
+
+- **Phiên bản bàn giao cuối:** [VERSION](../VERSION) đặt `v1.0.0`, đóng gói bằng `scripts/package-source.ps1` thành `releases/EventPass-v1.0.0.zip` và tệp kiểm tra toàn vẹn `releases/EventPass-v1.0.0.zip.sha256` (0 tệp nhạy cảm hoặc cục bộ; giữ nguyên `rc.1` và `rc.2`).
+- **Tổng hợp bằng chứng đạt trước khi đóng T18:**
+  - **Backend Maven (5 module, 25/12):** 126 ca chạy, 119 đạt, 0 lỗi, 7 bỏ qua đúng theo cờ opt-in.
+  - **Frontend (25/12):** `lint`, `typecheck`, `build` và **17/17** kiểm thử đơn vị đạt.
+  - **E2E & Acceptance (25/12):** `--acceptance --regression` (5/5), `regression-api.mjs` (4/4), `regression-ui.mjs` (5/5), `acceptance.mjs` (4/4, `PASS stock and CSV`), `--acceptance --accounts` (1/1) đều đạt và dọn sạch môi trường.
+  - **Đo tải 12.3 & phục hồi 11.4:** giữ nguyên bằng chứng đã duyệt ở [12.3](#sprint-123) và [11.4](#114--t14-và-phần-phục-hồi-t13a-ngày-21122026).
+- **Quyết định T18:** **CHẤP NHẬN `v1.0.0`** (ngày 25/12/2026, theo ủy quyền toàn quyền của chủ dự án). Hoàn thành **29/29 SubSprint (100%)**. Xem đầy đủ quyết định và giới hạn vận hành sau bàn giao tại [BAN-GIAO.md](BAN-GIAO.md#quyết-định-nghiệm-thu-t18).

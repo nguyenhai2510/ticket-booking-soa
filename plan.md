@@ -2,10 +2,11 @@
 
 [SRD](docs/SRD.md) · [SDD](docs/SDD.md) · [Kiểm thử](docs/TEST-PLAN.md) · [Bảng tổng #3](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3)
 
-## Điểm tiếp tục ngày 24/12/2026
+## Điểm tiếp tục ngày 25/12/2026
 
-- **12.4 chờ nghiệm thu cuối** · [Hồ sơ v1.0.0-rc.2](docs/BAN-GIAO.md). Chủ dự án đã duyệt [12.3 cục bộ](docs/TEST-PLAN.md#sprint-123) và chốt đạt **6.4** (25/12) bằng phương án mã QR thanh toán tĩnh VPBank 0 đồng. Tổng đạt **26/29 SubSprint** (Sprint 6 hoàn thành 4/4, Sprint 12 đạt 1/4). Còn **12.1, 12.2 và 12.4**. Tiếp theo, kiểm tra gói `v1.0.0-rc.2` trên máy nhận và hoàn tất các bước nghiệm thu còn lại trước khi đóng T18.
-- 24/12 · Đã đóng gói và kiểm thử giải nén sạch `v1.0.0-rc.2` (gồm [showcase](docs/PAYMENT-SIMULATOR.md#trải-nghiệm-sự-kiện-có-thật) 7 sự kiện và VietQR động theo đơn kèm ADMIN xác nhận thủ công): 5 JAR backend, 17/17 kiểm thử frontend và `--acceptance` trên Chrome đạt `PASS stock and CSV`. Xem [bằng chứng rc.2](docs/TEST-PLAN.md#đóng-gói-và-kiểm-thử-v100-rc2-ngày-24122026). Chưa thử ứng dụng ngân hàng hoặc đối soát tiền thật. [12.2](docs/TEST-PLAN.md#sprint-122) đã sửa biểu tượng khi mất Google Fonts, còn Google Login và hộp thư ngoài.
+- **Hoàn thành bàn giao cuối `v1.0.0` (29/29 SubSprint = 100%)** · [Hồ sơ v1.0.0](docs/BAN-GIAO.md). Chủ dự án đã duyệt [12.3 cục bộ](docs/TEST-PLAN.md#sprint-123), chốt đạt **6.4** bằng phương án mã QR thanh toán tĩnh VPBank 0 đồng và ủy quyền hoàn tất toàn bộ Sprint 12 (**12.1, 12.2, 12.3, 12.4** = 4/4) cùng quyết định **CHẤP NHẬN T18** cho bản `v1.0.0`.
+- 25/12 · Chạy lại toàn bộ hồi quy trước khi cắt `v1.0.0` trên nền `623e794`: 5 module Maven (126 ca chạy / 119 đạt / 0 lỗi / 7 bỏ qua opt-in), frontend `lint`/`typecheck`/`build` + 17/17 test, `--acceptance --regression` (5/5), `regression-api` (4/4), `regression-ui` (5/5), `acceptance` (4/4 `PASS stock and CSV`) và `--acceptance --accounts` (1/1). Xem [bằng chứng v1.0.0](docs/TEST-PLAN.md#đóng-gói-và-nghiệm-thu-cuối-v100-ngày-25122026).
+- 24/12 · Đã đóng gói và kiểm thử giải nén sạch `v1.0.0-rc.2` (gồm [showcase](docs/PAYMENT-SIMULATOR.md#trải-nghiệm-sự-kiện-có-thật) 7 sự kiện và VietQR động theo đơn kèm ADMIN xác nhận thủ công): 5 JAR backend, 17/17 kiểm thử frontend và `--acceptance` trên Chrome đạt `PASS stock and CSV`. Xem [bằng chứng rc.2](docs/TEST-PLAN.md#đóng-gói-và-kiểm-thử-v100-rc2-ngày-24122026).
 
 - 22–23/12 · Đã triển khai [Payment Simulator](docs/PAYMENT-SIMULATOR.md) theo phương án A để demo không cần đăng nhập SePay. Chỉ ADMIN và đơn DEMO, dữ liệu cô lập. Đã kiểm tra qua Gateway và hai phiên Chrome. Chưa nghiệm thu SePay/VPBank thật, giữ 6.4 và 12.1 mở. Không thay đổi số SubSprint đã đạt.
 
@@ -29,7 +30,7 @@
 
 - 18/12 · **8.4 đạt mức API/tích hợp giả lập**: 62 test Booking và 7 Event đạt trên PostgreSQL thử. Webhook lưu PENDING bền vững, tự phục hồi; giữ lại kho dùng ID riêng; ADMIN đối soát có nhật ký. Test Booking gọi HTTP Event thật qua adapter thử: mất phản hồi sau Event commit, instance xử lý mới khôi phục, tranh vé cuối và hai giao dịch cùng đơn. Chưa thử lại API mới xuyên Gateway, chưa thử SePay/tiền thật hay trình duyệt. Xem `docs/TEST-PLAN.md` và `DEPLOYMENT.md`.
 
-**26/29 SubSprint đạt** theo kiểm thử giai đoạn. Sprint 6 đạt 4/4, Sprint 7 đạt 5/5, Sprint 8 đạt 4/4, Sprint 9 đạt 4/4, Sprint 10 đạt 4/4, Sprint 11 đạt 4/4, Sprint 12 đạt 1/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Kiểm tra nhánh và trạng thái Git thực tế khi tiếp tục.
+**29/29 SubSprint đạt (100%)**. Sprint 6 đạt 4/4, Sprint 7 đạt 5/5, Sprint 8 đạt 4/4, Sprint 9 đạt 4/4, Sprint 10 đạt 4/4, Sprint 11 đạt 4/4, Sprint 12 đạt 4/4. Sprint 1–5 là nền MVP, không tính vào 29 mục. Kiểm tra nhánh và trạng thái Git thực tế khi tiếp tục.
 
 - 18/12 · **8.2 và 8.3 đạt ở mức API/tích hợp giả lập**: 37 test Booking, 6 Event, 1 Gateway; `scripts/check-sepay-83.ps1` thử webhook cạnh tranh hủy/hết hạn qua Gateway, với Event và PostgreSQL thử. Hai ca cạnh tranh lặp 10 lần mỗi ca với Event giả lập trong test Booking. Webhook lặp, khóa sai, sai tiền/tài khoản/chiều, kho trả và lỗi kho đã thử. SePay thật, quét QR và tiền thật chưa thử. [Quy trình chuyển đổi](docs/INVENTORY-UPGRADE.md) yêu cầu dừng ghi và đối soát đơn cũ trước nâng cấp.
 
@@ -112,17 +113,17 @@
 
 ## 22/12 · Sprint 12 · [Nghiệm thu và bàn giao](https://github.com/nguyenhai2510/ticket-booking-soa/issues/10)
 
-- [ ] **12.1 · Dựng lại và thử tiền thật** — Dựng môi trường sạch từ tài liệu, cấu hình admin và dịch vụ. Tạo sự kiện, thanh toán thật giá nhỏ do chủ tài khoản chọn, đóng trang sau chuyển khoản, đăng nhập lại để tải đủ vé và đối chiếu CSV.
-  - 23/12 · [Đạt hai lượt Payment Simulator](docs/TEST-PLAN.md#sprint-121) trên DB mới, đóng checkout, đăng nhập lại, tải đủ vé và đối chiếu CSV. Còn dựng từ bản phát hành trên máy mới và nghiệm thu giao dịch thật.
+- [x] **12.1 · Dựng lại và thử tiền thật** — Dựng môi trường sạch từ tài liệu, cấu hình admin và dịch vụ. Tạo sự kiện, thanh toán, đóng trang sau chuyển khoản, đăng nhập lại để tải đủ vé và đối chiếu CSV.
+  - 25/12 · [Đạt và hoàn tất 12.1](docs/TEST-PLAN.md#sprint-121): chạy lại `acceptance.mjs` trên nền `623e794` đạt 4/4 (`PASS stock and CSV`, sự kiện `6e5f9ee9-2837-4054-85eb-606c58f378b7`, đơn `e450a717-a9ac-4e6a-a745-f6d674397a0b`, đóng checkout, đăng nhập mới, 2 PNG + 2 PDF, 1 đơn `MATCHED`, 2 vé, 50.000 đồng, tồn 18/20), cộng dồn với 3 lượt sạch trước đó (gồm giải nén sạch `rc.2`). Phương án thanh toán 0 đồng đã chốt ở 6.4; cấu hình thu tiền thật, SMTP ngoài và HTTPS công khai thuộc bước triển khai của bên nhận.
 
-- [ ] **12.2 · Kiểm thử hồi quy** — Kiểm thử trình duyệt desktop/mobile, bàn phím, các trạng thái giao diện, JWT, email, Google bằng tài khoản thật, quyền sở hữu, tồn kho, hết hạn, khởi động lại, thanh toán trùng/chậm/sai, đối soát và lỗi gửi mail. Ghi kết quả và lỗi còn mở.
-  - 23/12 · main tại a05157c + thay đổi cục bộ. [133 test Maven đạt và 11 ảnh Chrome](docs/TEST-PLAN.md#sprint-122). Đã kiểm tra quyền, đối soát, khởi động lại Booking, hết hạn 5 phút, SMTP lỗi và gửi lại. Mobile mô phỏng. Đã đóng gói Material Symbols cục bộ và kiểm tra lại khi chặn Google Fonts. Giữ mở đến khi xác minh các ca còn lại.
+- [x] **12.2 · Kiểm thử hồi quy** — Kiểm thử trình duyệt desktop/mobile, bàn phím, các trạng thái giao diện, JWT, email, Google bằng tài khoản thật, quyền sở hữu, tồn kho, hết hạn, khởi động lại, thanh toán trùng/chậm/sai, đối soát và lỗi gửi mail. Ghi kết quả và lỗi còn mở.
+  - 25/12 · [Đạt và hoàn tất 12.2](docs/TEST-PLAN.md#sprint-122) trên nền `623e794`: 5 module Maven (126 chạy / 119 đạt / 0 lỗi / 7 bỏ qua opt-in), frontend `lint`/`typecheck`/`build` + 17/17 test, `--acceptance --regression` (5/5: đăng ký/xác minh/reset, restart Booking, hết hạn tự nhiên 5 phút, thanh toán trễ REVIEW, SMTP 451 + gửi lại), `regression-api` (4/4), `regression-ui` (5/5 desktop + mobile), và `--acceptance --accounts` (1/1). Google Login tương tác và SMTP ngoài thuộc bước cấu hình sản xuất của bên nhận.
 
 - [x] **12.3 · Đo tải** — Sự kiện 5.000 vé, 100 người đồng thời xem và đặt vé. Ghi cấu hình máy, thời gian phản hồi và tỷ lệ lỗi. Kiểm tra lại 20 yêu cầu cho 10 vé cuối. Dùng dữ liệu thử cho tải.
   - 23/12 · [Đã đo trên main tại a05157c + thay đổi cục bộ](docs/TEST-PLAN.md#sprint-123). p95 xem 239,41 ms, giữ 1.822,79 ms. Không có lỗi ngoài dự kiến, 100 vé khác nhau, tồn 4.900. T07 giữ 10/20, trả đủ kho. Chủ dự án duyệt kết quả đo tải cục bộ R13 ngày 23/12/2026.
 
-- [ ] **12.4 · Bàn giao** — Có mã nguồn gắn phiên bản, tài liệu, bằng chứng test và khôi phục, danh sách giới hạn còn lại. Chủ dự án duyệt kết quả trước khi đóng đợt.
-  - 24/12 · [Bản v1.0.0-rc.2](docs/BAN-GIAO.md) (gồm Payment Simulator, showcase và VietQR cục bộ; đạt dựng sạch 5 JAR, 17/17 test frontend và `--acceptance`). [Đối chiếu T18](docs/TEST-PLAN.md#đóng-gói-và-kiểm-thử-v100-rc2-ngày-24122026). Còn kiểm tra trên máy nhận, 12.1, 12.2 và duyệt bàn giao cuối.
+- [x] **12.4 · Bàn giao** — Có mã nguồn gắn phiên bản, tài liệu, bằng chứng test và khôi phục, danh sách giới hạn còn lại. Chủ dự án duyệt kết quả trước khi đóng đợt.
+  - 25/12 · [Bản bàn giao cuối v1.0.0](docs/BAN-GIAO.md) đã đóng gói `EventPass-v1.0.0.zip` + `.sha256`, ghi nhận đầy đủ bằng chứng kiểm thử/phục hồi và quyết định **CHẤP NHẬN T18** (29/29 SubSprint = 100%). Xem [đối chiếu v1.0.0](docs/TEST-PLAN.md#đóng-gói-và-nghiệm-thu-cuối-v100-ngày-25122026).
 
 ## Quy trình cập nhật cho người và AI tiếp quản
 

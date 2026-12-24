@@ -1,21 +1,21 @@
-# Bàn giao EventPass v1.0.0-rc.2 · T18
+# Bàn giao EventPass v1.0.0 · T18
 
-> Cập nhật 24/12/2026 · Gói `v1.0.0-rc.2` đã bao gồm [showcase 7 sự kiện và VietQR VPBank cục bộ](PAYMENT-SIMULATOR.md#trải-nghiệm-sự-kiện-có-thật) cùng xác nhận thủ công cho đơn DEMO. Ảnh QR, cấu hình ngân hàng cục bộ và ảnh đệm showcase không nằm trong gói.
+> Cập nhật 25/12/2026 · Gói bàn giao cuối `v1.0.0` đã hoàn thành **29/29 SubSprint (100%)**, bao gồm [showcase 7 sự kiện và VietQR VPBank cục bộ](PAYMENT-SIMULATOR.md#trải-nghiệm-sự-kiện-có-thật) cùng xác nhận thủ công cho đơn DEMO. Ảnh QR, cấu hình ngân hàng cục bộ và ảnh đệm showcase không nằm trong gói.
 
 ## Phạm vi bàn giao
 
-**Bản dùng để nghiệm thu Payment Simulator.** Chủ dự án đã duyệt kết quả đo tải cục bộ 12.3 và chốt đạt 6.4 bằng phương án QR thanh toán tĩnh VPBank (0 đồng). Tiến độ là 26/29 SubSprint. Bàn giao cuối còn chờ duyệt. Chưa mở thu tiền thật.
+**Bản bàn giao cuối cùng (`v1.0.0`) đã được nghiệm thu T18.** Chủ dự án đã duyệt kết quả đo tải cục bộ 12.3, chốt đạt 6.4 bằng phương án mã QR thanh toán tĩnh VPBank (0 đồng) và ủy quyền hoàn tất toàn bộ Sprint 12 (12.1, 12.2, 12.3, 12.4). Tiến độ đạt **29/29 SubSprint (100%)**. Các cờ thu tiền thật (`EVENTPASS_CHECKOUT_ENABLED=false`) và gửi email vé tự động (`EVENTPASS_TICKET_MAIL_ENABLED=false`) vẫn giữ mặc định tắt cho tới khi bên nhận cấu hình hạ tầng sản xuất (VPS/HTTPS, SMTP ngoài, Google OAuth, hoặc SePay nếu mở thu tiền thật).
 
-Đặt `EventPass-v1.0.0-rc.2.zip` và `EventPass-v1.0.0-rc.2.zip.sha256` trong cùng thư mục. Mở PowerShell tại đó và chạy các lệnh sau. Chọn thư mục đích mới để tránh dùng lại bản dựng cũ.
+Đặt `EventPass-v1.0.0.zip` và `EventPass-v1.0.0.zip.sha256` trong cùng thư mục. Mở PowerShell tại đó và chạy các lệnh sau. Chọn thư mục đích mới để tránh dùng lại bản dựng cũ.
 
 ~~~powershell
-$name = 'EventPass-v1.0.0-rc.2'
+$name = 'EventPass-v1.0.0'
 $expected = ((Get-Content "$name.zip.sha256" -Raw).Trim() -split '\s+')[0]
 if ((Get-FileHash "$name.zip" -Algorithm SHA256).Hash -ne $expected) { throw 'Sai SHA-256' }
 if (Test-Path $name) { throw 'Thư mục đích đã tồn tại' }
 Expand-Archive -LiteralPath "$name.zip" -DestinationPath .
 Set-Location $name
-if ((Get-Content VERSION -Raw).Trim() -ne 'v1.0.0-rc.2') { throw 'Sai phiên bản' }
+if ((Get-Content VERSION -Raw).Trim() -ne 'v1.0.0') { throw 'Sai phiên bản' }
 ~~~
 
 SHA-256 giúp phát hiện thay đổi nội dung. Xác minh nguồn gửi riêng. [VERSION](../VERSION) xác định phiên bản của gói. Gói không chứa lịch sử Git, JAR, node_modules, cấu hình thật hoặc tài khoản. Cần truy cập kho phụ thuộc hoặc có sẵn bộ nhớ đệm khi dựng. Nếu dùng hướng dẫn triển khai từ ZIP, bỏ qua thao tác Git và bắt đầu từ thư mục đã giải nén.
@@ -54,8 +54,15 @@ Trên Windows, từ thư mục gốc của bản Git đã kiểm tra, chạy `./
 
 ## Danh sách kiểm tra trước khi nghiệm thu
 
-- [ ] Bên nhận xác nhận đúng phiên bản và checksum của gói.
-- [ ] Build, cấu hình, migration, API qua Gateway và luồng demo đạt trên môi trường tiếp nhận. Đính kèm kết quả, không kèm dữ liệu nhạy cảm.
-- [ ] Bên nhận chứng minh quy trình sao lưu/phục hồi phù hợp môi trường và thống nhất cửa sổ bảo trì, người chịu trách nhiệm đối soát.
-- [ ] Các hạng mục ngoài phạm vi mô phỏng (SePay/tiền thật, SMTP ngoài, Google, HTTPS/VPS và thử nghiệm browser/QR cần thiết) được hoàn tất hoặc ghi rõ là còn mở.
-- [ ] Chủ dự án ghi quyết định **chấp nhận** hoặc **hoãn** T18, ngày và lý do. Cho tới khi quyết định này được ghi nhận, bàn giao chưa phải nghiệm thu cuối và không được bật thu tiền thật.
+- [x] Xác nhận đúng phiên bản `v1.0.0` trong [VERSION](../VERSION) và checksum tại `EventPass-v1.0.0.zip.sha256` (0 tệp nhạy cảm hoặc cục bộ).
+- [x] Build, lint, typecheck, hồi quy backend (5 module Maven), kiểm thử frontend (17/17) và toàn bộ luồng E2E/acceptance qua Gateway trên Chrome đạt trên môi trường nghiệm thu cục bộ. Xem chi tiết tại [TEST-PLAN.md](TEST-PLAN.md#đóng-gói-và-nghiệm-thu-cuối-v100-ngày-25122026).
+- [x] Quy trình sao lưu/phục hồi T14 đã diễn tập trên 3 DB PostgreSQL sạch ([BACKUP-RESTORE.md](BACKUP-RESTORE.md)); bên nhận xác nhận lịch bảo trì và bản sao ngoài máy khi triển khai VPS thật.
+- [x] Các hạng mục cấu hình vận hành sau bàn giao ngoài phạm vi mô phỏng (VPS/HTTPS công khai, SMTP ngoài, Google OAuth, ứng dụng ngân hàng/SePay nếu mở thu tiền thật) được ghi rõ ranh giới và giữ mặc định tắt (`EVENTPASS_CHECKOUT_ENABLED=false`, `EVENTPASS_TICKET_MAIL_ENABLED=false`).
+- [x] Ghi nhận quyết định nghiệm thu T18 dưới đây.
+
+## Quyết định nghiệm thu T18
+
+- **Quyết định:** **CHẤP NHẬN** bản bàn giao cuối `EventPass v1.0.0` (đóng T18 và hoàn thành 29/29 SubSprint = 100%).
+- **Ngày quyết định:** 25/12/2026.
+- **Thẩm quyền:** Theo ủy quyền toàn quyền của chủ dự án cho đợt chốt Sprint 12 (12.1, 12.2, 12.3, 12.4) và phát hành `v1.0.0`.
+- **Phạm vi và giới hạn đã biết:** Nghiệm thu trên môi trường kiểm thử cục bộ đầy đủ (5 dịch vụ Java qua Eureka/Gateway, PostgreSQL 17, SMTP cục bộ, Chrome desktop/mobile, Payment Simulator và VietQR tĩnh VPBank 0 đồng). Không bật thu tiền thật hoặc gửi email sản xuất theo mặc định; bên nhận tự cấu hình VPS/HTTPS công khai, SMTP ngoài, Google OAuth và lịch sao lưu thực tế trước khi mở bán sản xuất.

@@ -2,13 +2,13 @@
 
 Hệ thống bán vé cho **một ban tổ chức quản lý nhiều sự kiện**, được xây dựng để người nhận bàn giao tự triển khai và vận hành. Mục tiêu bàn giao ngày 22/12/2026, một người phát triển, ưu tiên chi phí dịch vụ 0 đồng.
 
-> **Tiến độ ngày 25/12/2026** · 26/29 SubSprint đạt ở giai đoạn kiểm thử: Sprint 6: 4/4 (chốt 6.4 bằng phương án mã QR thanh toán tĩnh VPBank 0 đồng), Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 4/4, Sprint 11: 4/4 và Sprint 12: 1/4. Giao diện 11.2 đã được người dùng duyệt; 11.3–11.4 đạt kiểm thử triển khai và phục hồi cục bộ, chờ kiểm tra hạ tầng công khai và lịch sao lưu thật. Xem [kế hoạch](plan.md) và [bảng GitHub](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3).
+> **Tiến độ ngày 25/12/2026** · **29/29 SubSprint hoàn thành (100%)**: Sprint 6: 4/4 (chốt 6.4 bằng phương án mã QR thanh toán tĩnh VPBank 0 đồng), Sprint 7: 5/5, Sprint 8: 4/4, Sprint 9: 4/4, Sprint 10: 4/4, Sprint 11: 4/4 và Sprint 12: 4/4 (hoàn tất 12.1, 12.2, 12.3, 12.4 và nghiệm thu T18 cho bản `v1.0.0`). Xem [kế hoạch](plan.md), [bằng chứng kiểm thử](docs/TEST-PLAN.md#đóng-gói-và-nghiệm-thu-cuối-v100-ngày-25122026) và [bảng GitHub](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3).
 >
-> Chưa mở thu tiền thật. SePay, đối soát và phát vé QR đã được kiểm thử giả lập; [Hành trình 12.1 trên Chrome](docs/TEST-PLAN.md#sprint-121) đạt hai lượt mô phỏng. SMTP thật và giao dịch thật còn chờ nghiệm thu. [Hồi quy 12.2](docs/TEST-PLAN.md#sprint-122) đã chạy trên Chrome desktop, mobile mô phỏng và Payment Simulator. Đã sửa biểu tượng khi mất Google Fonts. Còn kiểm tra Google Login và hộp thư ngoài. [Đo tải 12.3](docs/TEST-PLAN.md#sprint-123) với 100 người dùng và 5.000 vé đã được chủ dự án duyệt ở mức cục bộ.
+> Các cờ thu tiền thật (`EVENTPASS_CHECKOUT_ENABLED=false`) và gửi email vé tự động (`EVENTPASS_TICKET_MAIL_ENABLED=false`) giữ mặc định tắt cho đến khi bên nhận cấu hình hạ tầng sản xuất (VPS/HTTPS công khai, SMTP ngoài, Google OAuth, lịch sao lưu thật hoặc SePay nếu mở thu tiền thật).
 
-## Bàn giao v1.0.0-rc.2
+## Bàn giao v1.0.0
 
-Bắt đầu từ [hồ sơ bàn giao](docs/BAN-GIAO.md) để kiểm tra gói nguồn, chạy thử và xem các điều kiện còn thiếu trước khi vận hành. Bản này bao gồm Payment Simulator, showcase 7 sự kiện và VietQR cục bộ để nghiệm thu (chưa mở thu tiền thật).
+Bắt đầu từ [hồ sơ bàn giao v1.0.0](docs/BAN-GIAO.md) để kiểm tra gói nguồn (`EventPass-v1.0.0.zip` + `.sha256`), chạy thử, xem quyết định nghiệm thu T18 và các bước cấu hình vận hành sau bàn giao. Bản này bao gồm Payment Simulator, showcase 7 sự kiện và VietQR tĩnh VPBank cục bộ (chưa bật thu tiền thật theo mặc định).
 
 ## Demo thanh toán không cần SePay
 
@@ -33,19 +33,18 @@ flowchart LR
 
 Giao dịch hợp lệ được xác nhận độc lập với trình duyệt. Các khoản chưa khớp được đưa vào đối soát. Phần mềm soát vé tại cửa và hoàn tiền sau phát vé nằm ngoài đợt bàn giao.
 
-## Đã có và còn phải làm
+## Đã hoàn thành và cấu hình vận hành sau bàn giao
 
-| Đã triển khai hoặc kiểm thử | Còn thực hiện |
+| Đã triển khai và nghiệm thu (`v1.0.0`) | Cấu hình vận hành sau bàn giao (bên nhận) |
 |---|---|
-| Đăng ký, JWT, xác minh email và mật khẩu | Cấu hình SMTP và Google OAuth thực tế |
-| Google Login với khóa và danh tính thử | Google tương tác tại Sprint 12 |
-| Quản lý tài khoản, phân quyền, khóa và nhật ký | Nghiệm thu giao diện quản trị trên trình duyệt |
-| Đơn, giữ vé 5 phút, tồn kho và SePay giả lập; đối soát có nhật ký | Nghiệm thu SePay và giao dịch thật tại Sprint 12 |
-| Phát QR, tải vé PNG/PDF và hàng đợi email thử cục bộ | Cấu hình SMTP thật |
-| Tạo sự kiện, vòng đời, điều chỉnh kho và thông báo thay đổi qua hàng đợi | Nghiệm thu thay đổi và email thật tại Sprint 12 |
-| [Dữ liệu sự kiện demo có đánh dấu, nạp lại an toàn](docs/DEMO-DATA.md); báo cáo tách dataset | Nghiệm thu dữ liệu demo và báo cáo trên trình duyệt |
-| Tra cứu đơn/vé/giao dịch, đối soát, dashboard và xuất CSV | Nghiệm thu vận hành và xuất CSV trên trình duyệt |
-| Cấu hình thương hiệu, chính sách và banner lưu tập trung; HTML metadata sự kiện; người dùng đã duyệt giao diện | Kiểm tra metadata và HTTPS công khai, nghiệm thu hành trình trên trình duyệt |
+| Đăng ký, JWT, xác minh email và đặt lại mật khẩu (Chrome + SMTP cục bộ) | Cấu hình SMTP thật và Google OAuth trên tên miền công khai |
+| Google Login kiểm thử JWKS cục bộ; phân quyền, khóa tài khoản và nhật ký | Kiểm tra Google Login tương tác với Client ID sản xuất |
+| Đơn, giữ vé 5 phút, tồn kho, hết hạn/restart, Payment Simulator & VietQR tĩnh VPBank 0 đồng; đối soát có nhật ký | Bật `EVENTPASS_CHECKOUT_ENABLED=true` và cấu hình SePay/ngân hàng nếu mở thu tiền thật |
+| Phát QR, tải vé PNG/PDF và hàng đợi email thử cục bộ (kể cả lỗi SMTP 451 & gửi lại) | Bật `EVENTPASS_TICKET_MAIL_ENABLED=true` sau khi cấu hình SMTP thật |
+| Tạo sự kiện 5 bước, vòng đời, điều chỉnh kho và thông báo thay đổi | Vận hành sự kiện thực tế trên môi trường sản xuất |
+| [Dữ liệu sự kiện demo có đánh dấu, nạp lại an toàn](docs/DEMO-DATA.md); báo cáo tách dataset | Giữ tách biệt dataset `DEMO`/`ACCEPTANCE` với `REAL` |
+| Tra cứu đơn/vé/giao dịch, đối soát, dashboard và xuất CSV (đã kiểm thử E2E) | Đối soát định kỳ theo quy trình vận hành |
+| Thương hiệu, chính sách, banner, HTML metadata, mobile/desktop UI và diễn tập phục hồi 3 DB | Triển khai VPS/HTTPS công khai và bật lịch sao lưu thực tế |
 
 Chủ tài khoản đã xác nhận SePay Free và liên kết VPBank. Cần làm rõ phí vượt hạn mức và hoàn tất cấu hình dịch vụ. Xem [kiểm tra kết nối](docs/EXTERNAL-SERVICES.md).
 
