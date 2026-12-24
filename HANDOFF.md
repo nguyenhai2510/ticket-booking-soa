@@ -2,7 +2,7 @@
 
 ## 1. Thông tin bàn giao
 
-25/12/2026 +0700 · Nhánh `main`, tag `v1.0.0`. Đã hoàn thành toàn bộ **29/29 SubSprint (100%)**, đóng gói và xác minh giải nén sạch bản bàn giao cuối `EventPass-v1.0.0.zip` (379 tệp, SHA-256 `40d57921a8b6ad786b450b8071ca0039e1b67bd27e99cb19b6cf566f5bd9a9fc`) với quyết định **CHẤP NHẬN T18** theo ủy quyền toàn quyền của chủ dự án. Bản bàn giao này được commit lên `main`, gắn tag `v1.0.0`, đẩy lên `origin` và đồng bộ đóng Issue `#10` (Sprint 12) cùng Bảng tổng `#3`.
+25/12/2026 01:22 +0700 · Nhánh `main` (mốc phát hành `35dab90`, tag `v1.0.0` tại `298a1a0`). Đã hoàn thành toàn bộ **29/29 SubSprint (100%)**, đóng gói và xác minh giải nén sạch bản bàn giao cuối `EventPass-v1.0.0.zip` (379 tệp, SHA-256 `40d57921a8b6ad786b450b8071ca0039e1b67bd27e99cb19b6cf566f5bd9a9fc`) với quyết định **CHẤP NHẬN T18** theo ủy quyền toàn quyền của chủ dự án. Đã đẩy `main` và tag `v1.0.0` lên `origin`, đồng bộ bảng nội dung chính và đóng [Bảng tổng #3](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3), [Sprint 6 #4](https://github.com/nguyenhai2510/ticket-booking-soa/issues/4) và [Sprint 12 #10](https://github.com/nguyenhai2510/ticket-booking-soa/issues/10). Bản bàn giao kết thúc phiên này được commit và đẩy lên `origin/main`.
 
 ## 2. Cách bắt đầu phiên mới
 
@@ -14,9 +14,11 @@
 
 ## 4. Công việc đã thực hiện
 
+- Trong phiên 24–25/12: đóng gói & kiểm thử sạch `v1.0.0-rc.2` (`56d8334`, bổ sung `System.IO.Compression` vào `scripts/package-source.ps1` cho PowerShell 5.1); chốt SubSprint 6.4 đạt bằng phương án mã QR thanh toán tĩnh VPBank 0 đồng và đóng Sprint 6 `#4` (`623e794`).
 - Hoàn tất kiểm thử hồi quy chốt `v1.0.0` trên nền `623e794` cho cả 5 module backend Maven, frontend (`lint`/`typecheck`/`build` + 17/17 unit test) và toàn bộ luồng E2E/acceptance qua Gateway trên Chrome.
-- Tăng [VERSION](VERSION) lên `v1.0.0`, cập nhật [docs/BAN-GIAO.md](docs/BAN-GIAO.md) (ghi quyết định **CHẤP NHẬN T18**), [docs/TEST-PLAN.md](docs/TEST-PLAN.md), [README.md](README.md), [plan.md](plan.md) và [HANDOFF.md](HANDOFF.md).
+- Tăng [VERSION](VERSION) lên `v1.0.0`, cập nhật [docs/BAN-GIAO.md](docs/BAN-GIAO.md) (ghi quyết định **CHẤP NHẬN T18**), [docs/TEST-PLAN.md](docs/TEST-PLAN.md), [README.md](README.md), [plan.md](plan.md) và [HANDOFF.md](HANDOFF.md) (`35dab90`, tag `v1.0.0`).
 - Chạy `scripts/package-source.ps1` tạo `releases/EventPass-v1.0.0.zip` và `releases/EventPass-v1.0.0.zip.sha256` (giữ nguyên `rc.1` và `rc.2`). Không đưa ảnh QR, cấu hình cá nhân, `HANDOFF.md`, `SPEC-DRIVEN-DEVELOPMENT.md` hay ảnh đệm showcase vào ZIP.
+- Đóng Issue `#10` (4/4), đồng bộ lại bảng nội dung chính của [Bảng tổng #3](https://github.com/nguyenhai2510/ticket-booking-soa/issues/3) lên **29/29 (100%)** (Sprint 6: 4/4, Sprint 12: 4/4) và đóng `#3`.
 
 ## 5. Kiểm thử và nghiệm thu
 
