@@ -42,9 +42,11 @@ export default function Login() {
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
     try {
-      saveSession(await authService.login(data));
+      const session = await authService.login(data);
+      saveSession(session);
       toast.success("Đăng nhập thành công!");
-      navigate(redirectTo);
+      const openAdmin = import.meta.env.VITE_EVENT_SHOWCASE === 'true' && session.role === 'ADMIN' && redirectTo === '/';
+      navigate(openAdmin ? '/admin/dashboard' : redirectTo);
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.";
       toast.error(errorMessage);

@@ -1,3 +1,4 @@
+import { bankMemo } from '@/lib/bank-memo';
 import { Button } from '@/components/ui/button';
 import { useBrand } from '@/components/BrandProvider';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -9,7 +10,52 @@ import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useReservationCountdown } from '@/hooks/useReservationCountdown';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { formatCurrency, formatEventDate } from '@/lib/format';
-import { paymentSimulatorEnabled, paymentSimulatorOrderUrl } from '@/lib/payment-simulator';
+import { currentToken } from '@/api/session';
+import { QRCodeSVG } from 'qrcode.react';
+import { demoQrText, demoReference, paymentSimulatorEnabled } from '@/lib/payment-simulator';
+
+function DemoCode({ id, reference, amount, copy }: {
+  id: string; reference: string; amount: number; copy: (value: string) => Promise<void>;
+}) {
+  const local = import.meta.env.DEV && import.meta.env.VITE_EVENT_SHOWCASE === 'true';
+  const [qr, setQr] = useState<{ payload: string; memo: string } | null | 'error' | undefined>(local ? undefined : null);
+  useEffect(() => {
+    if (!local) return;
+    const controller = new AbortController();
+    const token = currentToken();
+    fetch('/local-bank-qr/' + id, {
+      headers: { Authorization: 'Bearer ' + token }, signal: controller.signal, redirect: 'error', cache: 'no-store',
+    }).then(async response => {
+      if (response.status === 204) return null;
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (data.amount !== amount || data.memo !== bankMemo(id) || !data.payload) throw new Error();
+      return data;
+    }).then(data => { if (!controller.signal.aborted) setQr(data); })
+      .catch(() => { if (!controller.signal.aborted) setQr('error'); });
+    return () => controller.abort();
+  }, [id, amount, local]);
+
+  if (qr === undefined) return <p role="status">Đang tạo mã QR…</p>;
+  if (qr === 'error') return <p role="alert">Không thể tạo VietQR. Không chuyển tiền. Hãy tải lại trang hoặc kiểm tra ảnh QR VPBank gốc.</p>;
+  const memo = qr?.memo ?? reference;
+  return <>
+    <div className="space-y-2 text-center">
+      <p className="font-bold text-brand-ink">{qr ? 'VietQR · VPBank' : 'QR mô phỏng · Chỉ xem thông tin đơn'}</p>
+      <QRCodeSVG value={qr?.payload ?? demoQrText(reference, amount)} size={qr ? 280 : 210} level="M" marginSize={4}
+        role="img" aria-label={qr ? 'Mã QR ngân hàng VPBank' : 'Mã QR đơn hàng mô phỏng'} className="mx-auto h-auto max-w-full" />
+    </div>
+    <div className="min-w-0 space-y-3 text-sm">
+      <div><p className="text-on-surface-variant">{qr ? 'Số tiền' : 'Số tiền mô phỏng'}</p>
+        <p className="mt-1 text-2xl font-bold text-brand-ink">{formatCurrency(amount)}</p></div>
+      <div><p className="text-on-surface-variant">{qr ? 'Nội dung chuyển khoản' : 'Mã tham chiếu'}</p>
+        <p className="my-1 break-all font-mono font-semibold">{memo}</p>
+        <Button type="button" variant="outline" onClick={() => void copy(memo)}>Sao chép mã</Button></div>
+      {qr && <p className="rounded-lg bg-amber-50 p-2 font-bold text-amber-950">QR ngân hàng thật. Chỉ quét để xem, không xác nhận chuyển tiền khi demo.</p>}
+      <p>Gửi mã cho quản trị viên để nhận vé thử. Hệ thống không tự kiểm tra tiền vào.</p>
+    </div>
+  </>;
+}
 
 export default function Checkout() {
   const brand = useBrand();
@@ -146,11 +192,13 @@ export default function Checkout() {
             {isReserved && isExpired && !review && !processing && <div role="status" className="rounded-xl bg-amber-50 p-4 text-amber-900">Đã hết thời gian giữ vé. Đang kiểm tra trạng thái với máy chủ.</div>}
             {mayShowPayment && demoContext && <section className="space-y-3 rounded-2xl border border-primary/25 bg-primary/5 p-5 sm:p-6" aria-labelledby="demo-payment-heading">
               <h2 id="demo-payment-heading" className="text-lg font-bold">Thanh toán mô phỏng</h2>
-              <p role="status" className="text-sm font-semibold">Đơn Demo. Vui lòng không chuyển tiền thật.</p>
-              {showInstructions && demo && <p className="text-sm">Tham chiếu mô phỏng <strong className="break-all">{payment.content}</strong></p>}
-              {paymentSimulatorEnabled && <p className="text-sm">Giữ trang này mở. Trong cửa sổ riêng tư khác, đăng nhập bằng tài khoản quản trị rồi mở <span className="break-all font-mono">{paymentSimulatorOrderUrl(booking.id)}</span> để chạy kịch bản. Trạng thái đơn sẽ tự cập nhật tại đây.</p>}
-              {!paymentSimulatorEnabled && <p className="text-sm">Quản trị viên thực hiện mô phỏng trong phiên riêng. Trạng thái đơn sẽ tự cập nhật tại đây.</p>}
-              {!showInstructions && <p className="text-sm">Chưa xác minh được tham chiếu mô phỏng. <Button variant="link" size="auto" type="button" onClick={() => setPaymentAttempt(value => value + 1)}>Thử lại</Button></p>}
+              {showInstructions && demo && paymentSimulatorEnabled && booking.dataset === 'DEMO'
+                && booking.id === bookingId && payment.content === demoReference(booking.id) ? (
+                <div className="grid items-center gap-5 rounded-xl border border-outline-variant/60 bg-white p-4 sm:grid-cols-[minmax(220px,288px)_minmax(0,1fr)]">
+                  <DemoCode key={booking.id + ':' + payment.amount} id={booking.id} reference={payment.content} amount={payment.amount} copy={copy} />
+                </div>
+              ) : <div role="status" className="text-sm">Chưa xác minh được mã QR mô phỏng. <Button variant="link" size="auto" type="button" onClick={() => setPaymentAttempt(value => value + 1)}>Thử lại</Button></div>}
+              <p className="text-sm text-on-surface-variant">Chờ quản trị viên xác nhận trong mục <strong>Mô phỏng thanh toán</strong>. Trang này tự cập nhật khi đơn được xác nhận.</p>
             </section>}
             {mayShowPayment && !demoContext && <section className="rounded-2xl border border-outline-variant bg-white p-5 sm:p-6">
               <h2 className="text-lg font-bold">{showInstructions ? 'Chuyển khoản bằng mã QR' : 'Thông tin thanh toán'}</h2>
@@ -163,7 +211,7 @@ export default function Checkout() {
             </section>}
             {isReserved && !isExpired && !review && !processing && !syncError && !stale && <section className="rounded-2xl border border-outline-variant bg-white p-5"><p className="text-sm text-on-surface-variant">{demoContext ? 'Hủy đơn để giải phóng vé đang giữ.' : 'Chỉ hủy nếu bạn chưa chuyển tiền. Nếu đã chuyển, hãy chờ cập nhật để tránh phát sinh đối soát.'}</p>{confirmCancel ? <div className="mt-3 flex gap-3"><Button variant="unstyled" size="auto" type="button" disabled={cancelling} onClick={() => setConfirmCancel(false)} className="rounded-lg border border-outline-variant px-4 py-2">Quay lại</Button><Button variant="unstyled" size="auto" type="button" disabled={cancelling} onClick={() => void cancel()} className="rounded-lg bg-error px-4 py-2 text-white">{cancelling ? 'Đang hủy…' : 'Xác nhận hủy đơn'}</Button></div> : <Button variant="unstyled" size="auto" type="button" onClick={() => setConfirmCancel(true)} className="mt-3 rounded-lg border border-outline-variant px-4 py-2">Hủy đơn</Button>}</section>}
           </div>
-          <aside className="rounded-2xl border border-outline-variant bg-white p-5 sm:p-6"><h2 className="text-lg font-bold">Tóm tắt đơn hàng</h2><p className="mt-3 font-semibold">{event?.title ?? 'Sự kiện'}</p>{event && <p className="mt-1 text-sm text-on-surface-variant">{formatEventDate(event.eventDate)} · {event.location}</p>}<p className="mt-3 break-all text-xs text-on-surface-variant">Mã đơn: {booking.id}</p><div className="mt-4 space-y-3 border-t border-outline-variant pt-4">{booking.items.map(item => <div key={item.id} className="flex justify-between gap-3 text-sm"><span>{event?.ticketCategories?.find(category => category.id === item.ticketCategoryId)?.name ?? `Hạng vé ${item.ticketCategoryId.slice(0, 8)}`} × {item.quantity}</span><strong>{formatCurrency(Number(item.price) * item.quantity)}</strong></div>)}</div><div className="mt-5 flex justify-between border-t border-outline-variant pt-4 font-bold"><span>Tổng cộng</span><span className="text-brand-ink">{formatCurrency(Number(booking.totalAmount))}</span></div><p className="mt-2 text-xs text-on-surface-variant">Không có phụ phí.</p></aside>
+          <aside className="rounded-2xl border border-outline-variant bg-white p-5 sm:p-6"><h2 className="text-lg font-bold">Tóm tắt đơn hàng</h2><p className="mt-3 font-semibold">{event?.title ?? 'Sự kiện'}</p>{event && <p className="mt-1 text-sm text-on-surface-variant">{import.meta.env.VITE_EVENT_SHOWCASE === 'true' && 'Lịch mô phỏng · '}{formatEventDate(event.eventDate)} · {event.location}</p>}<p className="mt-3 break-all text-xs text-on-surface-variant">Mã đơn: {booking.id}</p><div className="mt-4 space-y-3 border-t border-outline-variant pt-4">{booking.items.map(item => <div key={item.id} className="flex justify-between gap-3 text-sm"><span>{event?.ticketCategories?.find(category => category.id === item.ticketCategoryId)?.name ?? `Hạng vé ${item.ticketCategoryId.slice(0, 8)}`} × {item.quantity}</span><strong>{formatCurrency(Number(item.price) * item.quantity)}</strong></div>)}</div><div className="mt-5 flex justify-between border-t border-outline-variant pt-4 font-bold"><span>Tổng cộng</span><span className="text-brand-ink">{formatCurrency(Number(booking.totalAmount))}</span></div><p className="mt-2 text-xs text-on-surface-variant">Không có phụ phí.</p></aside>
         </div>
       </main>
     </div>

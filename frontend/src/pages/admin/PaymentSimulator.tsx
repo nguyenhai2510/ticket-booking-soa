@@ -1,3 +1,4 @@
+import { bankMemo } from '@/lib/bank-memo';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
@@ -9,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { formatCurrency } from '@/lib/format';
-import { paymentSimulatorOrderUrl, paymentSimulatorPath } from '@/lib/payment-simulator';
+import { parseDemoOrder, demoReference, paymentSimulatorOrderUrl, paymentSimulatorPath } from '@/lib/payment-simulator';
 
 const scenarios: Record<SimulatorScenario, { label: string; detail: string }> = {
   SUCCESS: { label: 'Đúng số tiền', detail: 'Gửi đúng số tiền và nội dung thanh toán của đơn đang giữ vé.' },
@@ -72,7 +73,7 @@ function OrderSearch({ bookingId, onSearch }: { bookingId: string; onSearch: (id
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const id = draft.trim().toLowerCase();
+    const id = parseDemoOrder(draft);
     setInvalid(!uuid.test(id));
     if (uuid.test(id)) onSearch(id);
   }
@@ -80,12 +81,12 @@ function OrderSearch({ bookingId, onSearch }: { bookingId: string; onSearch: (id
   return <form onSubmit={submit} className="space-y-2">
     <label htmlFor="simulator-booking-id" className="text-sm font-semibold">Mã đơn hàng</label>
     <div className="flex flex-col gap-2 sm:flex-row">
-      <Input id="simulator-booking-id" value={draft} maxLength={64} autoComplete="off" spellCheck={false}
-        placeholder="Nhập mã UUID của đơn Demo" aria-invalid={invalid} aria-describedby={invalid ? 'simulator-id-error' : undefined}
+      <Input id="simulator-booking-id" value={draft} maxLength={160} autoComplete="off" spellCheck={false}
+        placeholder="Dán nội dung chuyển khoản, mã EP hoặc mã đơn" aria-invalid={invalid} aria-describedby={invalid ? 'simulator-id-error' : undefined}
         onChange={event => { setDraft(event.target.value); setInvalid(false); }} />
       <Button type="submit" variant="outline">Tra cứu</Button>
     </div>
-    {invalid && <p id="simulator-id-error" role="alert" className="text-sm text-red-800">Nhập mã đơn hàng UUID đầy đủ.</p>}
+    {invalid && <p id="simulator-id-error" role="alert" className="text-sm text-red-800">Nhập đủ 25 ký tự chuyển khoản, mã EP hoặc mã đơn.</p>}
   </form>;
 }
 
@@ -102,21 +103,22 @@ function SimulatorControls({ bookingId, order, onRefresh }: {
   const needsReservation = scenario !== 'DUPLICATE' && scenario !== 'LATE';
   const ready = order?.dataset === 'DEMO' && (!needsReservation || order.status === 'RESERVED');
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>, action = scenario) {
     event.preventDefault();
-    if (!ready || inFlight.current) return;
+    if (!order || order.dataset !== 'DEMO' || inFlight.current) return;
+    if (action !== 'DUPLICATE' && action !== 'LATE' && order.status !== 'RESERVED') return;
     inFlight.current = true;
     setBusy(true);
     setError('');
     setResult(undefined);
     try {
-      const data = await simulatePayment(bookingId, scenario);
-      setResult({ scenario, data });
+      const data = await simulatePayment(bookingId, action);
+      setResult({ scenario: action, data });
     } catch (cause) {
       const status = isAxiosError(cause) ? cause.response?.status : undefined;
       if (status === 409) {
-        const message = scenario === 'LATE' ? 'Đơn chưa đủ điều kiện thanh toán quá hạn. Kiểm tra hạn giữ vé.'
-          : scenario === 'DUPLICATE' ? 'Chưa có giao dịch phù hợp để gửi lại. Kiểm tra kết quả của lần chạy Đúng số tiền.'
+        const message = action === 'LATE' ? 'Đơn chưa đủ điều kiện thanh toán quá hạn. Kiểm tra hạn giữ vé.'
+          : action === 'DUPLICATE' ? 'Chưa có giao dịch phù hợp để gửi lại. Kiểm tra kết quả của lần chạy Đúng số tiền.'
             : 'Trạng thái hiện tại của đơn không cho phép kịch bản này.';
         setError(message);
       } else if (status === 403) {
@@ -132,6 +134,19 @@ function SimulatorControls({ bookingId, order, onRefresh }: {
   }
 
   return <section className={panel} aria-labelledby="simulator-scenario-heading">
+    {order?.status === 'RESERVED' && order.dataset === 'DEMO' && <form onSubmit={event => void submit(event, 'SUCCESS')} className="mb-5 space-y-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
+      <h3 className="font-bold">Xác nhận thủ công · Demo</h3>
+      {import.meta.env.DEV && import.meta.env.VITE_EVENT_SHOWCASE === 'true' && <div>
+        <p>Nội dung chuyển khoản VPBank</p>
+        <p className="break-all font-mono font-bold">{bankMemo(bookingId)}</p>
+        <p className="text-sm">Hệ thống không kiểm tra tiền vào. Hãy tự đối chiếu mã và số tiền trước khi xác nhận.</p>
+      </div>}
+      <p className="break-all font-mono text-sm">{demoReference(bookingId)}</p>
+      <p className="text-xl font-bold text-brand-ink">{formatCurrency(Number(order.total_amount))}</p>
+      <label className="flex items-start gap-2 text-sm"><input className="mt-1" type="checkbox" required disabled={busy} />
+        Tôi đã đối chiếu mã và số tiền mô phỏng. Xác nhận sẽ phát vé thử.</label>
+      <Button type="submit" disabled={busy}>Xác nhận thanh toán mô phỏng</Button>
+    </form>}
     <h3 id="simulator-scenario-heading" className="text-lg font-bold">Kịch bản thanh toán</h3>
     <form className="mt-4 space-y-3" onSubmit={submit} aria-busy={busy}>
       <label htmlFor="simulator-scenario" className="text-sm font-semibold">Chọn kịch bản</label>

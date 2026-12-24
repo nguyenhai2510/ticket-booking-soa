@@ -1,0 +1,86 @@
+[
+  {
+    "id": "12400000-0000-4000-8000-000000000001",
+    "title": "Lễ hội Pháo hoa Quốc tế Đà Nẵng 2025",
+    "location": "Đà Nẵng",
+    "originalDate": "31/05 – 12/07/2025",
+    "category": "Arts",
+    "description": "Sáu đêm thi, mười đội pháo hoa và một bầu trời rực sáng. DIFF 2025 kết hợp ánh sáng với âm nhạc trong những màn trình diễn kỷ niệm 50 năm giải phóng Đà Nẵng.",
+    "price": 250000,
+    "source": "https://vietnam.travel/things-to-do/festival-event/da-nang-international-fireworks-festival-2025/",
+    "photo": "https://images.vietnam.travel/2025-05/35-1-1024x576.jpg",
+    "file": "0.jpg"
+  },
+  {
+    "id": "12400000-0000-4000-8000-000000000002",
+    "title": "Festival Hoa Đà Lạt lần thứ XI",
+    "location": "Đà Lạt, Lâm Đồng",
+    "originalDate": "01 – 31/12/2026",
+    "category": "Arts",
+    "description": "Từ trung tâm Đà Lạt đến những vùng trồng hoa lân cận, lễ hội giới thiệu vẻ đẹp của các loài hoa và nghề trồng hoa trên cao nguyên Lâm Đồng.",
+    "price": 120000,
+    "source": "https://vietnam.travel/things-to-do/festival-event/11th-da-lat-flower-festival-2026/",
+    "photo": "https://images.vietnam.travel/2026-03/Dalat-Flower-Festival.jpg",
+    "file": "1.jpg"
+  },
+  {
+    "id": "12400000-0000-4000-8000-000000000003",
+    "title": "Hội chợ Du lịch Quốc tế VITM Hà Nội 2026",
+    "location": "Trung tâm I.C.E, Hà Nội",
+    "originalDate": "10 – 12/04/2026",
+    "category": "Conference",
+    "description": "Khám phá các điểm đến và gặp gỡ doanh nghiệp lữ hành, hãng hàng không cùng các cơ quan xúc tiến du lịch. Kỳ hội chợ này tập trung vào chuyển đổi số và tăng trưởng xanh.",
+    "price": 80000,
+    "source": "https://vietnam.travel/things-to-do/festival-event/vitm-hanoi-2026-vietnam-international-travel-mart/",
+    "photo": "https://images.vietnam.travel/2026-03/232312122525060650503535.jpg",
+    "file": "2.jpg"
+  },
+  {
+    "id": "12400000-0000-4000-8000-000000000004",
+    "title": "Lễ hội Sông nước TP.HCM lần thứ 3",
+    "location": "TP. Hồ Chí Minh",
+    "originalDate": "Tháng 4/2026",
+    "category": "Other",
+    "description": "Một góc nhìn về thành phố từ bến cảng và những dòng sông. Chương trình giới thiệu không gian trên bến dưới thuyền, triển lãm, nghệ thuật đường phố và diễu hành.",
+    "price": 150000,
+    "source": "https://vietnam.travel/things-to-do/festival-event/3rd-ho-chi-minh-city-river-festival-2026/",
+    "photo": "https://images.vietnam.travel/2026-03/tourism.jpg",
+    "file": "3.png"
+  },
+  {
+    "id": "12400000-0000-4000-8000-000000000005",
+    "title": "Carnaval Hạ Long 2026",
+    "location": "Quảng trường Sun Carnival, Bãi Cháy, Quảng Ninh",
+    "originalDate": "25/04 – 03/05/2026",
+    "category": "Arts",
+    "description": "Âm nhạc, vũ điệu và những đoàn diễu hành đưa câu chuyện miền biển và vùng mỏ Quảng Ninh lên sân khấu ngoài trời tại Bãi Cháy.",
+    "price": 180000,
+    "source": "https://vietnam.travel/things-to-do/festival-event/ha-long-carnival-2026/",
+    "photo": "https://images.vietnam.travel/2026-03/0c169822-carnaval-ha-long-1-min.jpg",
+    "file": "4.jpg"
+  },
+  {
+    "id": "12400000-0000-4000-8000-000000000006",
+    "title": "Lễ hội Khèn Mông và Festival Hoa Tớ Dày",
+    "location": "Mù Cang Chải, Lào Cai",
+    "originalDate": "31/12/2025 – 20/01/2026",
+    "category": "Music",
+    "description": "Nghe tiếng khèn Mông giữa mùa hoa tớ dày ở Mù Cang Chải. Không gian hội kết nối các màn diễn khèn với trò chơi dân gian và phiên chợ vùng cao.",
+    "price": 90000,
+    "source": "https://vietnam.travel/things-to-do/festival-event/mong-khen-festival-and-day-flower-festival-2026/",
+    "photo": "https://images.vietnam.travel/2026-02/5-1767488612.jpg",
+    "file": "5.jpg"
+  },
+  {
+    "id": "12400000-0000-4000-8000-000000000007",
+    "title": "Lễ hội Du lịch làng nghề và Ẩm thực Hà Nội",
+    "location": "Hà Nội",
+    "originalDate": "Tháng 10/2026",
+    "category": "Other",
+    "description": "Tìm hiểu nghề thủ công Hà Nội qua câu chuyện của các nghệ nhân và khám phá ẩm thực địa phương. Lễ hội tạo dịp để du khách gặp gỡ những người gìn giữ nghề truyền thống.",
+    "price": 65000,
+    "source": "https://vietnam.travel/things-to-do/festival-event/hanoi-craft-village-tourism-gastronomy-festival-2026/",
+    "photo": "https://images.vietnam.travel/2026-03/z5968192187367a14aada9423d8e409548706ef630560b-1765243293793616686129.jpg",
+    "file": "6.jpg"
+  }
+]

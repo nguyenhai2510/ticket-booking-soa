@@ -16,6 +16,7 @@ const work = mkdtempSync(join(tmpdir(), 'eventpass-payment-'))
 const bin = join(here, 'node_modules/@embedded-postgres/windows-x64/native/bin')
 const host = '127.0.0.1'
 const acceptance = process.argv.includes('--acceptance')
+const showcase = !acceptance && process.argv.includes('--showcase')
 const regression = acceptance && process.argv.includes('--regression')
 const port = acceptance ? 55437 : 55438
 const offset = acceptance ? 10000 : 0
@@ -95,8 +96,12 @@ async function init() {
     await sql('postgres', 'CREATE DATABASE ' + database)
     const files = migrations.find(line => line.startsWith('for file in ' + service + '-service/')).split(';')[0].split(' ').slice(3)
     if (service !== 'user') files.unshift('deployment/bootstrap/' + service + '-base.sql')
-    if (service === 'event') files.push('event-service/demo/seed.sql')
+    if (service === 'event' && !showcase) files.push('event-service/demo/seed.sql')
     for (const file of files) await sql(database, readFileSync(join(root, file), 'utf8'))
+    if (service === 'event' && showcase) {
+      const { seedShowcase } = await import('./showcase.mjs')
+      await seedShowcase(root, statement => sql(database, statement))
+    }
     // Only the disposable database created above may default new events to DEMO.
     if (service === 'event') await sql(database, "ALTER TABLE events ALTER COLUMN dataset SET DEFAULT 'DEMO'")
   }
@@ -208,7 +213,7 @@ async function main() {
   const otherPassword = secret()
   if (acceptance) await register('simother', otherPassword)
   start('frontend', process.execPath, [vite, '--host', host, '--strictPort', '--port', String(webPort)],
-    { VITE_API_BASE_URL: apiOrigin, VITE_PAYMENT_SIMULATOR: 'true', VITE_GOOGLE_CLIENT_ID: '' }, join(root, 'frontend'))
+    { VITE_API_BASE_URL: apiOrigin, VITE_EVENT_SHOWCASE: String(showcase), VITE_PAYMENT_SIMULATOR: 'true', VITE_GOOGLE_CLIENT_ID: '' }, join(root, 'frontend'))
   await waitUntil(() => ready(origin))
   writeFileSync(credentials, 'simadmin ' + adminPassword + '\nsimbuyer ' + buyerPassword + '\n' + (acceptance ? 'simother ' + otherPassword + '\n' : ''), { mode: 0o600 })
   if (acceptance && (regression || process.argv.includes('--accounts'))) {

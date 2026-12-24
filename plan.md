@@ -5,7 +5,7 @@
 ## Điểm tiếp tục ngày 24/12/2026
 
 - **12.4 chờ nghiệm thu cuối** · [Hồ sơ v1.0.0-rc.1](docs/BAN-GIAO.md). Chủ dự án đã duyệt [12.3 cục bộ](docs/TEST-PLAN.md#sprint-123). Sprint 12 đạt 1/4. Còn 6.4, 12.1, 12.2 và 12.4. Tiếp theo, kiểm tra trên máy nhận và hoàn tất các dịch vụ ngoài trước khi mở thu tiền thật.
-- 24/12 · Phiên chạy thử dùng dữ liệu DEMO. Chưa chuyển sang dữ liệu sự kiện thật. [12.2](docs/TEST-PLAN.md#sprint-122) đã sửa biểu tượng khi mất Google Fonts, còn Google Login và hộp thư ngoài.
+- 24/12 · Đã chạy [showcase](docs/PAYMENT-SIMULATOR.md#trải-nghiệm-sự-kiện-có-thật) với thông tin công khai của bảy sự kiện, lịch bán và vé DEMO. Đã kiểm thử VietQR động theo đơn và ADMIN xác nhận thủ công. Chưa thử ứng dụng ngân hàng hoặc đối soát tiền thật. Gói rc.1 cũ chưa có phần này. [12.2](docs/TEST-PLAN.md#sprint-122) đã sửa biểu tượng khi mất Google Fonts, còn Google Login và hộp thư ngoài.
 
 - 22–23/12 · Đã triển khai [Payment Simulator](docs/PAYMENT-SIMULATOR.md) theo phương án A để demo không cần đăng nhập SePay. Chỉ ADMIN và đơn DEMO, dữ liệu cô lập. Đã kiểm tra qua Gateway và hai phiên Chrome. Chưa nghiệm thu SePay/VPBank thật, giữ 6.4 và 12.1 mở. Không thay đổi số SubSprint đã đạt.
 

@@ -1,5 +1,7 @@
 # Bàn giao EventPass v1.0.0-rc.1 · T18
 
+> Cập nhật 24/12/2026 · ZIP rc.1 đã thử trước khi có [showcase và VietQR cục bộ](PAYMENT-SIMULATOR.md). Nếu bàn giao các thay đổi này, cần đóng gói lại, tạo SHA-256 mới và kiểm tra trên máy nhận. Không đưa ảnh QR hoặc cấu hình cá nhân vào gói.
+
 ## Phạm vi bàn giao
 
 **Bản dùng để nghiệm thu Payment Simulator.** Chủ dự án đã duyệt kết quả đo tải cục bộ 12.3. Tiến độ là 25/29 SubSprint. Bàn giao cuối còn chờ duyệt. Chưa mở thu tiền thật.

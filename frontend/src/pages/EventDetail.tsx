@@ -5,7 +5,8 @@ import { useBrand } from '@/components/BrandProvider';
 import { userService } from '@/api/userService';
 import { clearSession } from '@/api/session';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
 import { eventService, eventImageSrc, type Event, type TicketCategory } from '@/api/eventService';
 import { bookingService } from '@/api/bookingService';
@@ -15,15 +16,26 @@ import { formatCurrency, formatEventDate, cleanDescription } from '@/lib/format'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { setPageMetadata } from '@/lib/page-metadata';
 import { TicketPicker } from '@/components/TicketPicker';
+import { ShowcaseDetail, ShowcaseLayout } from '@/components/EventShowcase';
+import { getShowcase } from '@/lib/showcase';
+import { paymentSimulatorEnabled } from '@/lib/payment-simulator';
 import type { User } from '@/api/userService';
 
+const eventShowcaseEnabled = import.meta.env.VITE_EVENT_SHOWCASE === 'true';
+
 export default function EventDetail() {
-  const brand = useBrand();
   const { id } = useParams<{ id: string }>();
+  return <EventDetailPage id={id} key={eventShowcaseEnabled ? id : undefined} />;
+}
+
+function EventDetailPage({ id }: { id?: string }) {
+  const brand = useBrand();
   const navigate = useNavigate();
 
   const [event, setEvent] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [selectionOpen, setSelectionOpen] = useState(false);
@@ -41,6 +53,7 @@ export default function EventDetail() {
 
   useEffect(() => {
     if (!id) return;
+    if (eventShowcaseEnabled) window.scrollTo(0, 0);
     let mounted = true;
 
     const run = async () => {
@@ -57,7 +70,8 @@ export default function EventDetail() {
         setQuantities(initial);
       } catch (e) {
         if (!mounted) return;
-        toast.error(getApiErrorMessage(e, 'Không thể tải sự kiện'));
+        if (eventShowcaseEnabled) setLoadFailed(!isAxiosError(e) || e.response?.status !== 404);
+        else toast.error(getApiErrorMessage(e, 'Không thể tải sự kiện'));
       } finally {
         if (!mounted) return;
         setLoading(false);
@@ -68,7 +82,7 @@ export default function EventDetail() {
     return () => {
       mounted = false;
     };
-  }, [id]);
+  }, [id, loadAttempt]);
 
   useEffect(() => {
     if (!event) return;
@@ -93,6 +107,7 @@ export default function EventDetail() {
   );
 
   const count = lineItems.reduce((sum, line) => sum + line.quantity, 0);
+  const canBookShowcase = paymentSimulatorEnabled && event?.dataset === 'DEMO' && event.id === id;
   const limit = event?.maxTicketsPerOrder ?? 10;
   const now = Date.now();
   const saleMessage = event?.publicationStatus === 'CANCELLED' ? 'Sự kiện đã bị hủy.'
@@ -115,6 +130,7 @@ export default function EventDetail() {
   };
 
   const handleContinue = async () => {
+    if (eventShowcaseEnabled && !canBookShowcase) return;
     const userId = getUserId();
     if (!userId || !event?.id) {
       toast.error('Vui lòng đăng nhập để đặt vé');
@@ -147,6 +163,7 @@ export default function EventDetail() {
 
   const handleBook = async (formEvent: FormEvent<HTMLFormElement>) => {
     formEvent.preventDefault();
+    if (eventShowcaseEnabled && !canBookShowcase) return;
     if (!account || !event || submitting || count === 0) return;
     const name = contactName.trim();
     const phone = contactPhone.trim();
@@ -190,6 +207,25 @@ export default function EventDetail() {
     }
   };
 
+  if (eventShowcaseEnabled && (loading || !event || event.id !== id || event.dataset !== 'DEMO')) {
+    const pending = loading && !!id;
+    return (
+      <ShowcaseLayout>
+        <main className="mx-auto w-full max-w-container-max px-4 py-12 sm:px-gutter">
+          {pending ? <p role="status">Đang tải thông tin sự kiện…</p> : (
+            <>
+              <h1 role={loadFailed ? 'alert' : undefined} className="text-2xl font-bold">{loadFailed ? 'Không thể tải thông tin sự kiện' : 'Không tìm thấy sự kiện'}</h1>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                {loadFailed && <Button className="bg-primary text-on-primary" onClick={() => { setLoadFailed(false); setLoading(true); setLoadAttempt(value => value + 1); }}>Thử lại</Button>}
+                <Link to="/" className="rounded-lg px-3 py-2 text-sm font-semibold text-brand-ink hover:bg-surface-container-low">Tất cả sự kiện</Link>
+              </div>
+            </>
+          )}
+        </main>
+      </ShowcaseLayout>
+    );
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-surface flex flex-col items-center justify-center gap-4">
@@ -215,6 +251,33 @@ export default function EventDetail() {
   }
 
   const categories = event.ticketCategories ?? [];
+
+  const ticketPicker = <TicketPicker categories={categories} quantities={quantities} limit={limit} total={total} count={count} submitting={submitting} saleMessage={saleMessage} increment={incrementQuantity} decrement={decrementQuantity} onContinue={handleContinue} />;
+
+  const confirmationDialog = (
+    <Dialog open={confirmationOpen} onOpenChange={open => { if (!submitting) setConfirmationOpen(open); }}>
+      <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+        <DialogTitle className="text-xl font-bold">Xác nhận thông tin đặt vé</DialogTitle>
+        <DialogDescription className="mt-1 text-sm text-on-surface-variant">{eventShowcaseEnabled ? 'Kiểm tra thông tin trước khi giữ vé mô phỏng trong 5 phút.' : 'Kiểm tra thông tin trước khi giữ vé trong 5 phút.'}</DialogDescription>
+        <form onSubmit={handleBook} className="mt-5 flex flex-col gap-4">
+          <label className="text-sm font-semibold">Họ và tên<Input required maxLength={120} autoComplete="name" value={contactName} onChange={e => setContactName(e.target.value)} className="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 font-normal" /></label>
+          <label className="text-sm font-semibold">Email đã xác minh<Input readOnly value={account?.email ?? ''} type="email" className="mt-1 block w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 font-normal" /></label>
+          <label className="text-sm font-semibold">Số điện thoại<Input required type="tel" autoComplete="tel" minLength={8} maxLength={25} value={contactPhone} onChange={e => setContactPhone(e.target.value)} className="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 font-normal" /></label>
+          <div className="rounded-xl bg-surface-container-low p-4 text-sm">
+            <h3 className="font-semibold">{event.title}</h3>
+            {lineItems.map(line => <div key={line.category.id} className="mt-2 flex justify-between gap-3"><span>{line.category.name} × {line.quantity}</span><span>{formatCurrency(line.subtotal)}</span></div>)}
+            <div className="mt-3 flex justify-between border-t border-outline-variant pt-3 font-bold"><span>{eventShowcaseEnabled ? 'Tổng tiền mô phỏng' : 'Tổng tạm tính'}</span><span>{formatCurrency(total)}</span></div>
+          </div>
+          <p className="text-xs text-on-surface-variant">{eventShowcaseEnabled ? 'Giá và số chỗ dùng để mô phỏng. Không chuyển tiền.' : 'Giá và tình trạng vé được kiểm tra lại khi xác nhận; không có phụ phí.'}</p>
+          <div className="flex gap-3"><Button variant="unstyled" size="auto" type="button" disabled={submitting} onClick={() => setConfirmationOpen(false)} className="flex-1 rounded-xl border border-outline-variant px-4 py-3">Quay lại</Button><Button variant="unstyled" size="auto" type="submit" disabled={submitting} className="flex-1 rounded-xl bg-primary px-4 py-3 font-semibold text-on-primary disabled:opacity-50">{submitting ? 'Đang giữ vé…' : 'Xác nhận và giữ vé'}</Button></div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+
+  if (eventShowcaseEnabled) {
+    return <ShowcaseDetail event={event} info={getShowcase(event.id)} booking={canBookShowcase ? <>{ticketPicker}{confirmationDialog}</> : undefined} />;
+  }
 
   return (
     <div className="bg-surface text-on-surface font-body-base antialiased min-h-screen flex flex-col pt-16">
@@ -376,7 +439,7 @@ export default function EventDetail() {
 
           <aside className="hidden w-full lg:block lg:w-[35%]">
             <div className="sticky top-24 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
-              <TicketPicker categories={categories} quantities={quantities} limit={limit} total={total} count={count} submitting={submitting} saleMessage={saleMessage} increment={incrementQuantity} decrement={decrementQuantity} onContinue={handleContinue} />
+              {ticketPicker}
             </div>
           </aside>
         </div>
@@ -392,28 +455,11 @@ export default function EventDetail() {
           <DialogContent className="left-0 top-auto bottom-0 w-full max-w-none translate-x-0 translate-y-0 max-h-[90dvh] overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl lg:hidden">
             <div className="mb-3"><DialogTitle className="font-bold">Chọn vé</DialogTitle></div>
             <DialogDescription className="sr-only">Chọn số lượng cho từng hạng vé.</DialogDescription>
-            <TicketPicker categories={categories} quantities={quantities} limit={limit} total={total} count={count} submitting={submitting} saleMessage={saleMessage} increment={incrementQuantity} decrement={decrementQuantity} onContinue={handleContinue} />
+            {ticketPicker}
           </DialogContent>
       </Dialog>
 
-      <Dialog open={confirmationOpen} onOpenChange={open => { if (!submitting) setConfirmationOpen(open); }}>
-          <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-            <DialogTitle className="text-xl font-bold">Xác nhận thông tin đặt vé</DialogTitle>
-            <DialogDescription className="mt-1 text-sm text-on-surface-variant">Kiểm tra thông tin trước khi giữ vé trong 5 phút.</DialogDescription>
-            <form onSubmit={handleBook} className="mt-5 flex flex-col gap-4">
-              <label className="text-sm font-semibold">Họ và tên<Input required maxLength={120} autoComplete="name" value={contactName} onChange={e => setContactName(e.target.value)} className="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 font-normal" /></label>
-              <label className="text-sm font-semibold">Email đã xác minh<Input readOnly value={account?.email ?? ''} type="email" className="mt-1 block w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 font-normal" /></label>
-              <label className="text-sm font-semibold">Số điện thoại<Input required type="tel" autoComplete="tel" minLength={8} maxLength={25} value={contactPhone} onChange={e => setContactPhone(e.target.value)} className="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 font-normal" /></label>
-              <div className="rounded-xl bg-surface-container-low p-4 text-sm">
-                <h3 className="font-semibold">{event.title}</h3>
-                {lineItems.map(line => <div key={line.category.id} className="mt-2 flex justify-between gap-3"><span>{line.category.name} × {line.quantity}</span><span>{formatCurrency(line.subtotal)}</span></div>)}
-                <div className="mt-3 flex justify-between border-t border-outline-variant pt-3 font-bold"><span>Tổng tạm tính</span><span>{formatCurrency(total)}</span></div>
-              </div>
-              <p className="text-xs text-on-surface-variant">Giá và tình trạng vé được kiểm tra lại khi xác nhận; không có phụ phí.</p>
-              <div className="flex gap-3"><Button variant="unstyled" size="auto" type="button" disabled={submitting} onClick={() => setConfirmationOpen(false)} className="flex-1 rounded-xl border border-outline-variant px-4 py-3">Quay lại</Button><Button variant="unstyled" size="auto" type="submit" disabled={submitting} className="flex-1 rounded-xl bg-primary px-4 py-3 font-semibold text-on-primary disabled:opacity-50">{submitting ? 'Đang giữ vé…' : 'Xác nhận và giữ vé'}</Button></div>
-            </form>
-          </DialogContent>
-      </Dialog>
+      {confirmationDialog}
 
       {/* Footer */}
       <footer className="w-full py-8 px-gutter flex flex-col md:flex-row justify-between items-center max-w-container-max mx-auto bg-surface-container-highest border-t border-outline-variant mt-auto">

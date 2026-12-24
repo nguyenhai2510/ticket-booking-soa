@@ -9,8 +9,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { eventService, eventImageSrc, type Event } from '@/api/eventService';
 import { formatEventDate, cleanDescription } from '@/lib/format';
+import { ShowcaseHome } from '@/components/EventShowcase';
+
+const eventShowcaseEnabled = import.meta.env.VITE_EVENT_SHOWCASE === 'true';
 
 export default function Home() {
+  return eventShowcaseEnabled ? <ShowcaseHome /> : <StandardHome />;
+}
+
+function StandardHome() {
   const brand = useBrand();
   const navigate = useNavigate();
   const [events, setEvents] = useState<Event[]>([]);

@@ -1,6 +1,14 @@
-# Trình diễn thanh toán không dùng ngân hàng
+# Trình diễn thanh toán không cần SePay
 
-Chỉ dùng dữ liệu giả trên máy cá nhân. Bản trình diễn Windows x64 dùng PostgreSQL 17 riêng, hai tài khoản tạm và hộp nhận SMTP cục bộ. Không đăng nhập SePay, không mở tunnel, không chuyển tiền. QR tải về sau xác nhận là QR của vé thử.
+Dùng đơn hàng thử trên máy cá nhân. Mặc định QR chỉ chứa văn bản. Nếu cấu hình ảnh VPBank riêng trong chế độ showcase, QR có thể chuyển tiền thật. Bản trình diễn Windows x64 dùng PostgreSQL 17 riêng, hai tài khoản tạm và hộp nhận SMTP cục bộ. Không đăng nhập SePay, không mở tunnel, không chuyển tiền. QR tải về sau xác nhận là QR của vé thử.
+
+## Trải nghiệm sự kiện có thật
+
+Sau bước [chuẩn bị](#khởi-chạy-lại), chạy `node scripts/payment-demo/start.mjs --showcase` từ gốc dự án thay cho lệnh demo thường. Hai chế độ dùng chung cổng 4173 nên chỉ chạy một phiên. Khi thấy **Demo ready**, mở [trang chủ](http://127.0.0.1:4173/) và dùng hai vai trò như hướng dẫn dưới đây. Chọn sự kiện bất kỳ từ trang chủ thay cho liên kết mẫu của chế độ thường.
+
+Dữ liệu tham khảo từ [Vietnam Tourism](https://vietnam.travel/event/). Xem lịch công bố, địa điểm và liên kết nguồn từng sự kiện trong [danh mục](../frontend/src/lib/showcase.json). Đây là ảnh chụp thông tin tại thời điểm chuẩn bị, gồm cả chương trình đã qua. Không phản ánh tình trạng mở bán. Một số lễ hội có thể miễn phí ngoài đời. Ngày trải nghiệm, hai hạng vé, quyền lợi, giá, số chỗ và giao dịch chỉ dùng để thử. Vé không có giá trị vào cửa.
+
+Chế độ này chỉ dùng Vite cục bộ và DB tạm. Ảnh từ trang nguồn được lưu đệm tại `frontend/src/assets/showcase/`, bỏ qua khi lưu Git. Lần đầu cần mạng để tải ảnh. Nếu không tải được, dùng ảnh thay thế. Kiểm tra quyền sử dụng trước khi công bố lại hình ảnh. Chế độ `--acceptance` giữ bộ sự kiện thử riêng.
 
 ## Trình diễn trong hai cửa sổ
 
@@ -9,6 +17,16 @@ Chỉ dùng dữ liệu giả trên máy cá nhân. Bản trình diễn Windows 
 3. Trong cửa sổ riêng tư hoặc hồ sơ trình duyệt khác, đăng nhập **simadmin** tại [Mô phỏng thanh toán](http://127.0.0.1:4173/admin/payment-simulator). Hai tab thường dùng chung phiên đăng nhập. Nếu đã mở trang trước khi đặt, bấm **Tải lại đơn**.
 4. Chọn đúng đơn theo mã, thời gian và số tiền. Có thể đi từ trang vận hành qua nút **Mô phỏng**. Chọn **Đúng số tiền** rồi **Gửi mô phỏng**. Chờ checkout cập nhật sau khoảng 5 giây. Mở vé và tải PNG/PDF. Nếu đã đóng checkout, đăng nhập lại và vào hồ sơ để xem đơn.
 5. Trên cùng đơn, chọn **Gửi trùng giao dịch**. Mã giao dịch không đổi và không phát thêm vé. Trong báo cáo chọn bộ dữ liệu DEMO. Email vé chỉ đi tới hộp nhận trong tiến trình Node, terminal báo `Demo ticket email received locally`.
+
+## QR và xác nhận thủ công trong demo
+
+Trong phiên `--showcase` cục bộ, đặt đường dẫn tuyệt đối tới ảnh JPEG VietQR tĩnh chuyển khoản VPBank trong `scripts/payment-demo/bank-qr-path.local.txt`. Không đưa ảnh hoặc đường dẫn cá nhân vào Git. Máy chủ Vite kiểm tra quyền xem đơn qua Gateway, đọc thông tin người nhận từ ảnh và tạo VietQR với số tiền của đơn và nội dung 25 ký tự (UUID viết ở hệ cơ số 36). Không gọi SePay. Nếu ảnh sai định dạng, hệ thống dừng tạo mã. Bỏ tệp cấu hình rồi tải lại để dùng QR mô phỏng.
+
+**VietQR có thể chuyển tiền thật.** Khi demo, chỉ quét để kiểm tra người nhận, số tiền và nội dung rồi thoát ứng dụng ngân hàng. Không xác nhận chuyển tiền. Ảnh chụp QR có thể vẫn dùng được sau khi đơn hết hạn. Không chia sẻ ảnh QR. Hệ thống không kiểm tra biến động số dư.
+
+Khi không dùng ảnh ngân hàng, khách giữ vé, mở checkout và chọn **Sao chép mã** hoặc dùng camera đọc QR mô phỏng. QR là văn bản gồm cảnh báo DEMO, mã EP và số tiền thử. QR không chứa thông tin tài khoản hay lệnh VietQR. Việc quét không làm thay đổi trạng thái đơn.
+
+Trong cửa sổ riêng tư, ADMIN vào [Mô phỏng thanh toán](http://127.0.0.1:4173/admin/payment-simulator), dán nội dung chuyển khoản 25 ký tự, mã EP hoặc toàn bộ văn bản QR mô phỏng, chọn **Tra cứu**. So khớp mã và số tiền với đơn, đánh dấu đã đối chiếu rồi chọn **Xác nhận thanh toán mô phỏng**. Hệ thống dùng kịch bản SUCCESS hiện có và chỉ nhận đơn DEMO đủ điều kiện. Không dùng quy trình này để xác nhận tiền thật. Trang khách tự cập nhật và hiển thị vé thử.
 
 ## Sáu kịch bản
 

@@ -12,6 +12,10 @@ Bắt đầu từ [hồ sơ bàn giao](docs/BAN-GIAO.md) để kiểm tra gói n
 
 ## Demo thanh toán không cần SePay
 
+Để xem bảy sự kiện có thật với lịch đặt thử, chạy `node scripts/payment-demo/start.mjs --showcase` sau khi [chuẩn bị môi trường](docs/PAYMENT-SIMULATOR.md#khởi-chạy-lại). Xem [nguồn và giới hạn](docs/PAYMENT-SIMULATOR.md#trải-nghiệm-sự-kiện-có-thật).
+
+Chế độ này hỗ trợ [VietQR VPBank theo đơn và xác nhận thủ công](docs/PAYMENT-SIMULATOR.md#qr-và-xác-nhận-thủ-công-trong-demo) khi có ảnh QR riêng trên máy. **QR này có thể chuyển tiền thật.** Chỉ xem thông tin rồi thoát ứng dụng ngân hàng. ADMIN xác nhận để phát vé thử.
+
 [Hướng dẫn chạy Payment Simulator](docs/PAYMENT-SIMULATOR.md) trên Windows x64. Hai phiên khách và ADMIN có thể thử thanh toán, đối soát, phát vé và email cục bộ. Dữ liệu tạm được tách khỏi DB phát triển. Không dùng để thu tiền. Xem [cách chạy lại 12.1](docs/PAYMENT-SIMULATOR.md#chạy-lại-sprint-121) và [bằng chứng đối soát](docs/TEST-PLAN.md#sprint-121).
 
 ## Hành trình mục tiêu

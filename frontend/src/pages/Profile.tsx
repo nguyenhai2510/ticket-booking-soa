@@ -216,7 +216,7 @@ export default function Profile() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-4 border-b border-outline-variant pb-4 gap-4">
             <div>
               <h1 className="font-h1 text-h1 text-on-surface font-bold text-2xl md:text-3xl">Lịch sử đặt vé</h1>
-              <p className="font-body-base text-body-base text-on-surface-variant mt-2">Xem và tiếp tục các đơn đặt vé của bạn.</p>
+              <p className="font-body-base text-body-base text-on-surface-variant mt-2">{import.meta.env.VITE_EVENT_SHOWCASE === 'true' ? 'Lịch và vé trong tài khoản này chỉ dùng để trải nghiệm, không có giá trị vào cửa.' : 'Xem và tiếp tục các đơn đặt vé của bạn.'}</p>
             </div>
 
             <div className="flex gap-2 bg-surface-container-low p-1 rounded-xl border border-outline-variant h-fit">

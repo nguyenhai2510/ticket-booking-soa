@@ -175,3 +175,10 @@ Máy Windows x64, Intel Core i5-12450H 8 nhân 12 luồng, RAM khả dụng cho 
 | Bằng chứng đã có | [12.2](#sprint-122) có 133 test Maven cùng ảnh Chrome. [12.3](#sprint-123) đã được chủ dự án duyệt cục bộ. Xem T14 ngày 21/12 ở trên và [quy trình phục hồi](BACKUP-RESTORE.md). Không chạy lại tải hoặc khôi phục trong lần đóng gói này. |
 
 Bản thử được giải nén vào thư mục mới trên cùng máy phát triển. Sau khi thử, cập nhật tài liệu và đối chiếu nội dung các tệp ngoài tài liệu giữa hai ZIP. Chưa thử trên máy người nhận. Còn 6.4, 12.1 và 12.2 với dịch vụ ngoài, giao dịch thật, hạ tầng và các bước duyệt trong hồ sơ. Chưa đủ căn cứ đóng T18 hoặc mở bán thật.
+
+## Kiểm tra VietQR cục bộ ngày 24/12/2026
+
+- [Chế độ showcase](PAYMENT-SIMULATOR.md#qr-và-xác-nhận-thủ-công-trong-demo) trên Windows, Vite và Gateway. Chrome chạy hai phiên khách và ADMIN. Đơn DEMO 120.000 đồng. Yêu cầu QR không đăng nhập trả 403.
+- ZXing đọc ảnh QR hiển thị ở chiều rộng màn hình 390 và 1280 px. Hai kết quả trùng nhau, đúng khối người nhận của ảnh gốc, số tiền, nội dung 25 ký tự và CRC. ADMIN tra được đơn bằng nội dung này, xác nhận thủ công và trang khách chuyển sang vé thử có nút tải PNG.
+- Từ frontend chạy `node --experimental-strip-types --test vietqr.test.mjs` với Node 24. Hai kiểm thử đạt, gồm khôi phục UUID từ mã, kiểm tra số tiền và CRC bằng dữ liệu giả. Typecheck, lint và build đạt.
+- Chưa kiểm tra trên ứng dụng ngân hàng. Không chuyển tiền, không gọi SePay và không nghiệm thu đối soát thật. Không lưu ảnh QR ngân hàng trong bằng chứng công khai.
