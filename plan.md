@@ -4,8 +4,8 @@
 
 ## Điểm tiếp tục ngày 24/12/2026
 
-- **12.4 chờ nghiệm thu cuối** · [Hồ sơ v1.0.0-rc.1](docs/BAN-GIAO.md). Chủ dự án đã duyệt [12.3 cục bộ](docs/TEST-PLAN.md#sprint-123). Sprint 12 đạt 1/4. Còn 6.4, 12.1, 12.2 và 12.4. Tiếp theo, kiểm tra trên máy nhận và hoàn tất các dịch vụ ngoài trước khi mở thu tiền thật.
-- 24/12 · Đã chạy [showcase](docs/PAYMENT-SIMULATOR.md#trải-nghiệm-sự-kiện-có-thật) với thông tin công khai của bảy sự kiện, lịch bán và vé DEMO. Đã kiểm thử VietQR động theo đơn và ADMIN xác nhận thủ công. Chưa thử ứng dụng ngân hàng hoặc đối soát tiền thật. Gói rc.1 cũ chưa có phần này. [12.2](docs/TEST-PLAN.md#sprint-122) đã sửa biểu tượng khi mất Google Fonts, còn Google Login và hộp thư ngoài.
+- **12.4 chờ nghiệm thu cuối** · [Hồ sơ v1.0.0-rc.2](docs/BAN-GIAO.md). Chủ dự án đã duyệt [12.3 cục bộ](docs/TEST-PLAN.md#sprint-123). Sprint 12 đạt 1/4. Còn 6.4, 12.1, 12.2 và 12.4. Tiếp theo, kiểm tra gói `v1.0.0-rc.2` trên máy nhận và hoàn tất các dịch vụ ngoài trước khi mở thu tiền thật.
+- 24/12 · Đã đóng gói và kiểm thử giải nén sạch `v1.0.0-rc.2` (gồm [showcase](docs/PAYMENT-SIMULATOR.md#trải-nghiệm-sự-kiện-có-thật) 7 sự kiện và VietQR động theo đơn kèm ADMIN xác nhận thủ công): 5 JAR backend, 17/17 kiểm thử frontend và `--acceptance` trên Chrome đạt `PASS stock and CSV`. Xem [bằng chứng rc.2](docs/TEST-PLAN.md#đóng-gói-và-kiểm-thử-v100-rc2-ngày-24122026). Chưa thử ứng dụng ngân hàng hoặc đối soát tiền thật. [12.2](docs/TEST-PLAN.md#sprint-122) đã sửa biểu tượng khi mất Google Fonts, còn Google Login và hộp thư ngoài.
 
 - 22–23/12 · Đã triển khai [Payment Simulator](docs/PAYMENT-SIMULATOR.md) theo phương án A để demo không cần đăng nhập SePay. Chỉ ADMIN và đơn DEMO, dữ liệu cô lập. Đã kiểm tra qua Gateway và hai phiên Chrome. Chưa nghiệm thu SePay/VPBank thật, giữ 6.4 và 12.1 mở. Không thay đổi số SubSprint đã đạt.
 
@@ -122,7 +122,7 @@
   - 23/12 · [Đã đo trên main tại a05157c + thay đổi cục bộ](docs/TEST-PLAN.md#sprint-123). p95 xem 239,41 ms, giữ 1.822,79 ms. Không có lỗi ngoài dự kiến, 100 vé khác nhau, tồn 4.900. T07 giữ 10/20, trả đủ kho. Chủ dự án duyệt kết quả đo tải cục bộ R13 ngày 23/12/2026.
 
 - [ ] **12.4 · Bàn giao** — Có mã nguồn gắn phiên bản, tài liệu, bằng chứng test và khôi phục, danh sách giới hạn còn lại. Chủ dự án duyệt kết quả trước khi đóng đợt.
-  - 23/12 · [Bản v1.0.0-rc.1](docs/BAN-GIAO.md) dùng Payment Simulator. [Đối chiếu T18](docs/TEST-PLAN.md#sprint-124). Còn 6.4, 12.1, 12.2 và duyệt bàn giao cuối.
+  - 24/12 · [Bản v1.0.0-rc.2](docs/BAN-GIAO.md) (gồm Payment Simulator, showcase và VietQR cục bộ; đạt dựng sạch 5 JAR, 17/17 test frontend và `--acceptance`). [Đối chiếu T18](docs/TEST-PLAN.md#đóng-gói-và-kiểm-thử-v100-rc2-ngày-24122026). Còn kiểm tra trên máy nhận, 6.4, 12.1, 12.2 và duyệt bàn giao cuối.
 
 ## Quy trình cập nhật cho người và AI tiếp quản
 

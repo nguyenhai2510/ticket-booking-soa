@@ -182,3 +182,12 @@ Bản thử được giải nén vào thư mục mới trên cùng máy phát tr
 - ZXing đọc ảnh QR hiển thị ở chiều rộng màn hình 390 và 1280 px. Hai kết quả trùng nhau, đúng khối người nhận của ảnh gốc, số tiền, nội dung 25 ký tự và CRC. ADMIN tra được đơn bằng nội dung này, xác nhận thủ công và trang khách chuyển sang vé thử có nút tải PNG.
 - Từ frontend chạy `node --experimental-strip-types --test vietqr.test.mjs` với Node 24. Hai kiểm thử đạt, gồm khôi phục UUID từ mã, kiểm tra số tiền và CRC bằng dữ liệu giả. Typecheck, lint và build đạt.
 - Chưa kiểm tra trên ứng dụng ngân hàng. Không chuyển tiền, không gọi SePay và không nghiệm thu đối soát thật. Không lưu ảnh QR ngân hàng trong bằng chứng công khai.
+
+## Đóng gói và kiểm thử v1.0.0-rc.2 ngày 24/12/2026
+
+- Nền `main` tại `6902bef` (gồm showcase 7 sự kiện và VietQR cục bộ từ `029d1f6`), tăng [VERSION](../VERSION) lên `v1.0.0-rc.2` và bổ sung nạp `System.IO.Compression` trong `scripts/package-source.ps1` để chạy ổn định trên Windows PowerShell 5.1.
+- Gói thử gồm 379 tệp, SHA-256 khớp, 0 tệp nhạy cảm hoặc cục bộ (`bank-qr-path.local.txt`, `accounts.local.txt`, `frontend/src/assets/showcase/`, `SPEC-DRIVEN-DEVELOPMENT.md`, `.env`, `node_modules`, `target`, `dist`).
+- Giải nén sạch sang thư mục mới trên Windows x64 (Node 24.18.0, Maven Wrapper dựng đủ 5 JAR, `npm ci` cho `frontend` và `scripts/payment-demo`):
+  - Frontend đạt `lint`, `typecheck`, `build` (cảnh báo chunk JS > 500 kB: 750,54 kB) và **17/17** kiểm thử (`categories`, `brand`, `metadata`, `banner`, `share`, `serve`, `vietqr`).
+  - Luồng `--acceptance` trên PostgreSQL 17 mới, Gateway 18080, Vite 14173 và Chrome headless đạt `PASS stock and CSV`: sự kiện DEMO `9dda501d-c0a0-4aab-b38a-9e05502ad0a7`, đơn `73bc1aa6-03db-48f7-a157-c0c7902a91dd`, đóng checkout trước khi ADMIN xác nhận, đăng nhập mới, tải 2 PNG khác nhau và 2 PDF, CSV 1 đơn `MATCHED`, 2 vé, 50.000 đồng, tồn 18/20; dừng sạch DB và tài khoản tạm.
+- Sau khi cập nhật tài liệu, đóng gói lại `releases/EventPass-v1.0.0-rc.2.zip` cùng `.sha256` và đối chiếu toàn bộ tệp ngoài tài liệu khớp bản đã thử. Chưa kiểm tra trên máy người nhận, chưa chạy lại hồi quy backend Maven sau `029d1f6` (không sửa mã Java), chưa mở thu tiền thật và chưa đóng T18.

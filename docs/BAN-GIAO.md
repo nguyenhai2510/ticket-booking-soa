@@ -1,21 +1,21 @@
-# Bàn giao EventPass v1.0.0-rc.1 · T18
+# Bàn giao EventPass v1.0.0-rc.2 · T18
 
-> Cập nhật 24/12/2026 · ZIP rc.1 đã thử trước khi có [showcase và VietQR cục bộ](PAYMENT-SIMULATOR.md). Nếu bàn giao các thay đổi này, cần đóng gói lại, tạo SHA-256 mới và kiểm tra trên máy nhận. Không đưa ảnh QR hoặc cấu hình cá nhân vào gói.
+> Cập nhật 24/12/2026 · Gói `v1.0.0-rc.2` đã bao gồm [showcase 7 sự kiện và VietQR VPBank cục bộ](PAYMENT-SIMULATOR.md#trải-nghiệm-sự-kiện-có-thật) cùng xác nhận thủ công cho đơn DEMO. Ảnh QR, cấu hình ngân hàng cục bộ và ảnh đệm showcase không nằm trong gói.
 
 ## Phạm vi bàn giao
 
 **Bản dùng để nghiệm thu Payment Simulator.** Chủ dự án đã duyệt kết quả đo tải cục bộ 12.3. Tiến độ là 25/29 SubSprint. Bàn giao cuối còn chờ duyệt. Chưa mở thu tiền thật.
 
-Đặt `EventPass-v1.0.0-rc.1.zip` và `EventPass-v1.0.0-rc.1.zip.sha256` trong cùng thư mục. Mở PowerShell tại đó và chạy các lệnh sau. Chọn thư mục đích mới để tránh dùng lại bản dựng cũ.
+Đặt `EventPass-v1.0.0-rc.2.zip` và `EventPass-v1.0.0-rc.2.zip.sha256` trong cùng thư mục. Mở PowerShell tại đó và chạy các lệnh sau. Chọn thư mục đích mới để tránh dùng lại bản dựng cũ.
 
 ~~~powershell
-$name = 'EventPass-v1.0.0-rc.1'
+$name = 'EventPass-v1.0.0-rc.2'
 $expected = ((Get-Content "$name.zip.sha256" -Raw).Trim() -split '\s+')[0]
 if ((Get-FileHash "$name.zip" -Algorithm SHA256).Hash -ne $expected) { throw 'Sai SHA-256' }
 if (Test-Path $name) { throw 'Thư mục đích đã tồn tại' }
 Expand-Archive -LiteralPath "$name.zip" -DestinationPath .
 Set-Location $name
-if ((Get-Content VERSION -Raw).Trim() -ne 'v1.0.0-rc.1') { throw 'Sai phiên bản' }
+if ((Get-Content VERSION -Raw).Trim() -ne 'v1.0.0-rc.2') { throw 'Sai phiên bản' }
 ~~~
 
 SHA-256 giúp phát hiện thay đổi nội dung. Xác minh nguồn gửi riêng. [VERSION](../VERSION) xác định phiên bản của gói. Gói không chứa lịch sử Git, JAR, node_modules, cấu hình thật hoặc tài khoản. Cần truy cập kho phụ thuộc hoặc có sẵn bộ nhớ đệm khi dựng. Nếu dùng hướng dẫn triển khai từ ZIP, bỏ qua thao tác Git và bắt đầu từ thư mục đã giải nén.

@@ -6,9 +6,9 @@ Hệ thống bán vé cho **một ban tổ chức quản lý nhiều sự kiện
 >
 > Chưa mở thu tiền thật. SePay, đối soát và phát vé QR đã được kiểm thử giả lập; [Hành trình 12.1 trên Chrome](docs/TEST-PLAN.md#sprint-121) đạt hai lượt mô phỏng. SMTP thật và giao dịch thật còn chờ nghiệm thu. [Hồi quy 12.2](docs/TEST-PLAN.md#sprint-122) đã chạy trên Chrome desktop, mobile mô phỏng và Payment Simulator. Đã sửa biểu tượng khi mất Google Fonts. Còn kiểm tra Google Login và hộp thư ngoài. [Đo tải 12.3](docs/TEST-PLAN.md#sprint-123) với 100 người dùng và 5.000 vé đã được chủ dự án duyệt ở mức cục bộ.
 
-## Bàn giao v1.0.0-rc.1
+## Bàn giao v1.0.0-rc.2
 
-Bắt đầu từ [hồ sơ bàn giao](docs/BAN-GIAO.md) để kiểm tra gói nguồn, chạy thử và xem các điều kiện còn thiếu trước khi vận hành. Bản này chỉ dùng Payment Simulator để nghiệm thu.
+Bắt đầu từ [hồ sơ bàn giao](docs/BAN-GIAO.md) để kiểm tra gói nguồn, chạy thử và xem các điều kiện còn thiếu trước khi vận hành. Bản này bao gồm Payment Simulator, showcase 7 sự kiện và VietQR cục bộ để nghiệm thu (chưa mở thu tiền thật).
 
 ## Demo thanh toán không cần SePay
 

@@ -22,6 +22,7 @@ foreach ($file in $files) {
     if ($file -match '(^|/)(\.git|node_modules|dist|target|\.env(?!\.production\.example$))(/|$|\.)|\.local(\.|$)|\.(pem|key|pfx|dump|log|zip|jar)$|SPEC-DRIVEN-DEVELOPMENT|(^|/)\.\.(/|$)') { throw "Review excluded path $file" }
     if (!(Test-Path -LiteralPath $file -PathType Leaf) -or ((Get-Item -Force -LiteralPath $file).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw "Invalid file $file" }
 }
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::Open($archive, [IO.Compression.ZipArchiveMode]::Create)
 try {
