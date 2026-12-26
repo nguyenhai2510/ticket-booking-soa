@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.ticketbooking.booking_service.SqaQuantityBoundaryTests" time="0.163" tests="9" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="BVA01" classname="com.ticketbooking.booking_service.SqaQuantityBoundaryTests" time="0.097">
+    <system-out><![CDATA[quantity=0 rejected: Each ticket quantity must be positive
+]]></system-out>
+  </testcase>
+  <testcase name="BVA02" classname="com.ticketbooking.booking_service.SqaQuantityBoundaryTests" time="0.006">
+    <system-out><![CDATA[quantity=1 accepted: 50000
+]]></system-out>
+  </testcase>
+  <testcase name="BVA03" classname="com.ticketbooking.booking_service.SqaQuantityBoundaryTests" time="0.003">
+    <system-out><![CDATA[quantity=2 accepted: 100000
+]]></system-out>
+  </testcase>
+  <testcase name="BVA04" classname="com.ticketbooking.booking_service.SqaQuantityBoundaryTests" time="0.003">
+    <system-out><![CDATA[quantity=9 accepted: 450000
+]]></system-out>
+  </testcase>
+  <testcase name="BVA05" classname="com.ticketbooking.booking_service.SqaQuantityBoundaryTests" time="0.001">
+    <system-out><![CDATA[quantity=10 accepted: 500000
+]]></system-out>
+  </testcase>
+  <testcase name="BVA06" classname="com.ticketbooking.booking_service.SqaQuantityBoundaryTests" time="0.003">
+    <system-out><![CDATA[quantity=11 rejected: A booking may contain at most 10 tickets
+]]></system-out>
+  </testcase>
+  <testcase name="BVA07" classname="com.ticketbooking.booking_service.SqaQuantityBoundaryTests" time="0.006">
+    <system-out><![CDATA[VIP=4, Standard=5, accepted: 3000000
+]]></system-out>
+  </testcase>
+  <testcase name="BVA08" classname="com.ticketbooking.booking_service.SqaQuantityBoundaryTests" time="0.003">
+    <system-out><![CDATA[VIP=5, Standard=5, accepted: 3500000
+]]></system-out>
+  </testcase>
+  <testcase name="BVA09" classname="com.ticketbooking.booking_service.SqaQuantityBoundaryTests" time="0.003">
+    <system-out><![CDATA[VIP=6, Standard=5, rejected: A booking may contain at most 10 tickets
+]]></system-out>
+  </testcase>
+</testsuite>
